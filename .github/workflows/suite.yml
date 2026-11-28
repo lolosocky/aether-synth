@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 env:
-  PLUGINS: LGN_EQ LGN_Compressor LGN_DeEsser LGN_Saturator LGN_Reverb LGN_Delay LGN_Limiter LGN_Gravity LGN_Duck LGN_Distance LGN_Era LGN_Swing LGN_Mood LGN_Flipside LGN_Fret LGN_Haze LGN_Strike
+  PLUGINS: LGN_EQ LGN_Compressor LGN_DeEsser LGN_Saturator LGN_Reverb LGN_Delay LGN_Limiter LGN_Gravity LGN_Duck LGN_Distance LGN_Era LGN_Swing LGN_Mood LGN_Flipside LGN_Fret LGN_Haze LGN_Strike LGN_Chop
 
 jobs:
   test:
@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v5
       - name: DSP tests
         run: |
-          g++ -std=c++17 -O2 -Isuite/dsp suite/tests/dsp_test.cpp -o dsp_test
+          g++ -std=c++17 -O2 -Isuite/dsp -Isuite/third_party/signalsmith suite/tests/dsp_test.cpp -o dsp_test
           ./dsp_test
 
   macos:
@@ -38,18 +38,32 @@ jobs:
             cp -R build/${p}_artefacts/Release/VST3/*.vst3 dist/
             cp -R build/${p}_artefacts/Release/AU/*.component dist/
           done
+          # LGN Chop's stem model ships inside its VST3 (the AU finds it there)
+          curl -sSL -o model.bin https://github.com/${{ github.repository }}/releases/download/models/ggml-model-htdemucs-4s-f16.bin
+          mkdir -p "dist/LGN Chop.vst3/Contents/Resources" && cp model.bin "dist/LGN Chop.vst3/Contents/Resources/ggml-model-htdemucs-4s-f16.bin"
           for b in dist/*.vst3 dist/*.component; do codesign --force --deep --sign - "$b"; done
           ls dist
           cp suite/packaging/INSTALL-mac.txt dist/
           cp suite/packaging/install-mac.command dist/ && chmod +x dist/install-mac.command
           cd dist && ditto -c -k --keepParent . ../LGN-Suite-mac.zip
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Stem separation check (Accelerate)
+        shell: bash
+        run: |
+          cmake --build build --config Release --target lgn_stems_bench -- -quiet
+          curl -sSL -o song.ogg https://raw.githubusercontent.com/librosa/data/main/audio/Karissa_Hobbs_-_Lets_Go_Fishin.hq.ogg
+          python -m pip install -q soundfile numpy
+          python -c "import soundfile as sf, numpy as np; x,sr=sf.read('song.ogg',dtype='float32',always_2d=True); assert sr==44100; x[28*sr:48*sr].astype(np.float32).tofile('bench20.f32')"
+          ./build/Release/lgn_stems_bench model.bin bench20.f32 3 suite/tests/stems_expected.txt | grep -v -E "Loading|tensor|magic|model_file"
       - name: Validate AUs
         continue-on-error: true
         run: |
           mkdir -p ~/Library/Audio/Plug-Ins/Components
           cp -R dist/*.component ~/Library/Audio/Plug-Ins/Components/
           killall -9 AudioComponentRegistrar || true
-          for c in LgEq LgCp LgDs LgSt LgRv LgDl LgLm LgGv Duck LgDt LgEr LgSw LgMd; do auval -v aufx $c Lgnx | tail -3; done; auval -v aumf LgFs Lgnx | tail -3; auval -v aumu Fret Lgnx | tail -3; auval -v aumu LgHz Lgnx | tail -3; auval -v aumu LgSk Lgnx | tail -3
+          for c in LgEq LgCp LgDs LgSt LgRv LgDl LgLm LgGv Duck LgDt LgEr LgSw LgMd; do auval -v aufx $c Lgnx | tail -3; done; auval -v aumf LgFs Lgnx | tail -3; auval -v aumu Fret Lgnx | tail -3; auval -v aumu LgHz Lgnx | tail -3; auval -v aumu LgSk Lgnx | tail -3; auval -v aumu LgCh Lgnx | tail -3
       - uses: actions/upload-artifact@v4
         with:
           name: LGN-Suite-mac
@@ -72,9 +86,23 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force dist | Out-Null
           foreach ($p in $env:PLUGINS.Split(' ')) { Copy-Item -Recurse "build/$($p)_artefacts/Release/VST3/*.vst3" dist/ }
+          Invoke-WebRequest "https://github.com/${{ github.repository }}/releases/download/models/ggml-model-htdemucs-4s-f16.bin" -OutFile model.bin
+          New-Item -ItemType Directory -Force "dist/LGN Chop.vst3/Contents/Resources" | Out-Null
+          Copy-Item model.bin "dist/LGN Chop.vst3/Contents/Resources/ggml-model-htdemucs-4s-f16.bin"
           Copy-Item suite/packaging/INSTALL-windows.txt dist/
           Get-ChildItem dist
           Compress-Archive -Path dist/* -DestinationPath LGN-Suite-windows.zip
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Stem separation check (AVX2)
+        shell: bash
+        run: |
+          cmake --build build --config Release --target lgn_stems_bench
+          curl -sSL -o song.ogg https://raw.githubusercontent.com/librosa/data/main/audio/Karissa_Hobbs_-_Lets_Go_Fishin.hq.ogg
+          python -m pip install -q soundfile numpy
+          python -c "import soundfile as sf, numpy as np; x,sr=sf.read('song.ogg',dtype='float32',always_2d=True); assert sr==44100; x[28*sr:48*sr].astype(np.float32).tofile('bench20.f32')"
+          ./build/Release/lgn_stems_bench.exe model.bin bench20.f32 3 suite/tests/stems_expected.txt | grep -v -E "Loading|tensor|magic|model_file"
       - uses: actions/upload-artifact@v4
         with:
           name: LGN-Suite-windows
@@ -97,5 +125,5 @@ jobs:
           name: LGN Mixing Suite (latest build)
           prerelease: true
           make_latest: false
-          body: "Automatic build from ${{ github.sha }}. LGN-Suite-mac.zip: all fourteen plugins (thirteen effects + the Fret guitar) as VST3 + AU for Mac. LGN-Suite-windows.zip: VST3 for Windows."
+          body: "Automatic build from ${{ github.sha }}. LGN-Suite-mac.zip: every LGN plugin (effects plus the Haze, Strike, Fret and Chop instruments) as VST3 + AU for Mac. LGN-Suite-windows.zip: VST3 for Windows."
           files: out/**/*.zip

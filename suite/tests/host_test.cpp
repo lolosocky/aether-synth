@@ -243,10 +243,32 @@ int bench(const juce::String& outFile) {
 }
 }
 
+// Runs the plugin with its editor open for a while, pumping the message loop (for background work such as
+// LGN Chop's stem separation), then saves a snapshot.
+int snapshotAfter(double seconds, const juce::String& dir) {
+    std::unique_ptr<juce::AudioProcessor> p(createPluginFilter());
+    p->prepareToPlay(48000, 512);
+    std::unique_ptr<juce::AudioProcessorEditor> ed(p->createEditor());
+    juce::AudioBuffer<float> buf(2, 512); juce::MidiBuffer midi;
+    const auto t0 = juce::Time::getMillisecondCounterHiRes();
+    while (juce::Time::getMillisecondCounterHiRes() - t0 < seconds * 1000) {
+        p->processBlock(buf, midi);
+        juce::MessageManager::getInstance()->runDispatchLoopUntil(20);
+    }
+    juce::File d(juce::File::getCurrentWorkingDirectory().getChildFile(dir)); d.createDirectory();
+    const auto img = ed->createComponentSnapshot(ed->getLocalBounds(), true, 2.0f);
+    const auto f = d.getChildFile(p->getName().replace(" ", "-").toLowerCase() + "-after.png"); f.deleteFile();
+    { juce::FileOutputStream os(f); juce::PNGImageFormat().writeImageToStream(img, os); }
+    std::cout << "snapshot -> " << f.getFullPathName() << "\n";
+    ed.reset(); p->releaseResources();
+    return 0;
+}
+
 int main(int argc, char** argv) {
     juce::ScopedJuceInitialiser_GUI init;
     if (argc > 2 && juce::String(argv[1]) == "--bench") return bench(argv[2]);
     if (argc > 2 && juce::String(argv[1]) == "--demos") return demos(argv[2]);
+    if (argc > 3 && juce::String(argv[1]) == "--after") return snapshotAfter(juce::String(argv[2]).getDoubleValue(), argv[3]);
     if (argc > 2 && juce::String(argv[1]) == "--levels") return levels(argv[2], argc > 3 ? juce::String(argv[3]) : juce::String());
     std::unique_ptr<juce::AudioProcessor> p(createPluginFilter());
     const juce::String name = p->getName();

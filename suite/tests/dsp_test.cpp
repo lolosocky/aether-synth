@@ -15,6 +15,7 @@
 #include "Flipside.h"
 #include "Haze.h"
 #include "Strike.h"
+#include "Chop.h"
 #include <set>
 #include <cstdio>
 #include <functional>
@@ -658,8 +659,105 @@ static void testStrike() {
     expect(chOk, "all eight machine characters (Clean .. SP-1200 .. Vinyl .. Modern) run clean and stay under 0 dBFS");
 }
 
+static void testChop() {
+    using namespace lgn::chop;
+    std::printf("Chop\n");
+    const double sr = 44100; const int n = (int)(4 * sr);
+    // a 120 BPM loop: a kick on every beat over a quiet 440 Hz pad
+    auto set = std::make_shared<SampleSet>(); set->sr = sr; set->len = n;
+    for (int c = 0; c < 2; c++) set->ch[c].assign((size_t)n, 0.0f);
+    std::vector<float> kick((size_t)n, 0.0f), pad((size_t)n, 0.0f);
+    std::vector<int> beats; for (int b = 0; b < 8; b++) beats.push_back((int)(b * 0.5 * sr) + 300);
+    for (int b : beats) for (int i = 0; i < (int)(0.3 * sr) && b + i < n; i++) {
+        const double t = i / sr; kick[(size_t)(b + i)] += (float)(0.8 * std::sin(2 * lgn::kPi * (55 + 120 * std::exp(-t * 40)) * t) * std::exp(-t * 9));
+    }
+    for (int i = 0; i < n; i++) pad[(size_t)i] = (float)(0.1 * std::sin(2 * lgn::kPi * 440 * i / sr));
+    for (int c = 0; c < 2; c++) for (int i = 0; i < n; i++) set->ch[c][(size_t)i] = kick[(size_t)i] + pad[(size_t)i];
+    // stems: kick as drums, pad as other
+    set->hasStems = true;
+    for (int k = 0; k < kStems; k++) for (int c = 0; c < 2; c++) set->stem[k][c].assign((size_t)n, 0.0f);
+    for (int c = 0; c < 2; c++) { set->stem[0][c] = kick; set->stem[2][c] = pad; }
+
+    const auto tr = transients(set->ch[0].data(), n, sr, 0.5);
+    bool hit = tr.size() == beats.size();
+    for (size_t i = 0; hit && i < beats.size(); i++) hit = std::abs(tr[i] - beats[i]) < (int)(0.003 * sr);
+    expect(hit, "transients finds all 8 kicks within 3 ms (found " + std::to_string(tr.size()) + ")");
+    const double bpm = detectBpm(set->ch[0].data(), n, sr);
+    expect(std::abs(bpm - 120) < 0.5, "tempo detection finds 120 BPM (got " + std::to_string(bpm) + ")");
+
+    {   // resampler: a 1 kHz tone survives 48k -> 44.1k -> 48k; content above the new Nyquist is removed
+        std::vector<float> t(48000); for (int i = 0; i < 48000; i++) t[(size_t)i] = (float)std::sin(2 * lgn::kPi * 1000 * i / 48000.0);
+        auto d = resample(t.data(), 48000, 48000, 44100), u = resample(d.data(), (int)d.size(), 44100, 48000);
+        double e = 0, p = 0; for (int i = 2000; i < 44000; i++) { e += std::pow(u[(size_t)i] - t[(size_t)i], 2); p += t[(size_t)i] * t[(size_t)i]; }
+        std::vector<float> hi(48000); for (int i = 0; i < 48000; i++) hi[(size_t)i] = (float)std::sin(2 * lgn::kPi * 23000 * i / 48000.0);
+        auto hd = resample(hi.data(), 48000, 48000, 44100); double hp = 0; for (size_t i = 2000; i < hd.size() - 2000; i++) hp = std::max(hp, (double)std::abs(hd[i]));
+        expect(10 * std::log10(e / p) < -60 && hp < 0.01, "resampler round trip is clean (" + std::to_string((int)(10 * std::log10(e / p))) + " dB) and filters above Nyquist"); }
+    std::shared_ptr<const SampleSet> src = set;
+    RenderSpec r; r.start = beats[2]; r.end = beats[4];
+    { auto b = renderPad(src, r); expect(b->L == src->ch[0].data() + r.start && b->len == r.end - r.start && b->own[0].empty(), "a plain pad plays straight from the sample (no copy)"); }
+    { auto q = r; q.reverse = true; auto b = renderPad(src, q); bool ok = b->len == r.end - r.start;
+      for (int i = 0; ok && i < b->len; i++) ok = b->L[i] == src->ch[0][(size_t)(r.end - 1 - i)]; expect(ok, "reverse plays the region backwards"); }
+    { auto q = r; for (auto& s : q.stems) s = 0; q.stems[0] = 1; auto b = renderPad(src, q); bool ok = true;
+      for (int i = 0; ok && i < b->len; i++) ok = std::abs(b->L[i] - kick[(size_t)(r.start + i)]) < 1e-6f; expect(ok, "a stem-soloed pad plays only that stem (drums)"); }
+    auto zcHz = [&](const float* x, int a, int len) { int c = 0; for (int i = a + 1; i < a + len; i++) c += x[i - 1] < 0 && x[i] >= 0; return c * sr / len; };
+    auto preEcho = [&](const PadBuffer& b, int at) { float pk = 0, pre = 0; for (int i = at - 400; i < at + 400; i++) if (i >= 0 && i < b.len) pk = std::max(pk, std::abs(b.L[i]));
+        for (int i = at - (int)(0.02 * sr); i < at - (int)(0.002 * sr); i++) if (i >= 0) pre = std::max(pre, std::abs(b.L[i])); return 20 * std::log10(pre / std::max(1e-9f, pk) + 1e-9); };
+    for (int algo = 0; algo < 2; algo++) {
+        auto q = r; for (auto& s : q.stems) s = 0; q.stems[0] = 1; q.time = TimeMode::warp; q.sampleBpm = 120; q.hostBpm = 90; q.algo = (Algo)algo;
+        auto b = renderPad(src, q);
+        const int want = (int)std::lround((r.end - r.start) * 120.0 / 90.0);
+        const int second = (int)std::lround((beats[3] - r.start) * 120.0 / 90.0);
+        float pk = 0; int at = 0; for (int i = second - 2000; i < second + 2000; i++) if (std::abs(b->L[i]) > pk) { pk = std::abs(b->L[i]); at = i; }
+        const double pe = preEcho(*b, second);
+        expect(b->len == want && std::abs(at - second) < (int)(0.012 * sr) && (algo == 0 || pe < -40),
+               std::string(algo ? "Beats" : "Tonal") + " warp 120 -> 90 BPM: exact length, hits land on the new grid" + (algo ? ", attacks stay clean (pre-echo " : " (pre-echo ") + std::to_string((int)pe) + " dB)");
+    }
+    { auto q = r; for (auto& s : q.stems) s = 0; q.stems[2] = 1; q.time = TimeMode::stretch; q.stretch = 1; q.semis = 12; auto b = renderPad(src, q);
+      expect(b->len == r.end - r.start && std::abs(zcHz(b->L, 4000, 20000) - 880) < 6, "pitch shift without changing length (+12 st: 440 -> 880 Hz)"); }
+    { auto q = r; for (auto& s : q.stems) s = 0; q.stems[2] = 1; q.time = TimeMode::stretch; q.stretch = 2; auto b = renderPad(src, q);
+      expect(b->len == 2 * (r.end - r.start) && std::abs(zcHz(b->L, 4000, 40000) - 440) < 4, "time stretch x2 keeps the pitch (440 Hz)"); }
+
+    // playback
+    auto play = [&](std::function<void(ChopEngine&, std::vector<std::unique_ptr<PadBuffer>>&)> setup, std::vector<std::tuple<double, int, bool>> ev, double secs) {
+        ChopEngine e; e.prepare(sr); std::vector<std::unique_ptr<PadBuffer>> bufs; setup(e, bufs);
+        const int N = (int)(secs * sr); std::vector<float> L((size_t)N, 0.0f), R((size_t)N, 0.0f); size_t k = 0;
+        for (int o = 0; o < N; o += 64) {
+            while (k < ev.size() && std::get<0>(ev[k]) * sr <= o) { if (std::get<2>(ev[k])) e.noteOn(std::get<1>(ev[k]), 1.0f); else e.noteOff(std::get<1>(ev[k])); k++; }
+            e.process(L.data() + o, R.data() + o, std::min(64, N - o));
+        }
+        return L;
+    };
+    auto padFrom = [&](RenderSpec q) { return renderPad(src, q); };
+    auto lastSound = [](const std::vector<float>& x) { for (int i = (int)x.size() - 1; i >= 0; i--) if (std::abs(x[(size_t)i]) > 1e-4f) return i; return -1; };
+    auto plain = [&](RenderSpec q, PadPlay pp) { return [=, &padFrom](ChopEngine& e, std::vector<std::unique_ptr<PadBuffer>>& bufs) { bufs.push_back(padFrom(q)); e.buffers[0] = bufs.back().get(); e.pads[0] = pp; }; };
+    { PadPlay pp; pp.note = 36; pp.velSens = 0; auto o = play(plain(r, pp), { { 0.0, 36, true }, { 0.01, 36, false } }, 1.5);
+      const int end = lastSound(o); expect(std::abs(end - (r.end - r.start)) < 200, "one-shot plays the whole chop and stops at its end"); }
+    { PadPlay pp; pp.note = 36; pp.mode = PlayMode::noteOn; pp.releaseMs = 20; auto o = play(plain(r, pp), { { 0.0, 36, true }, { 0.2, 36, false } }, 1.5);
+      const int end = lastSound(o); expect(end > (int)(0.2 * sr) && end < (int)(0.24 * sr), "note-on mode releases on note-off"); }
+    { PadPlay pp; pp.note = 36; pp.mode = PlayMode::loop; auto o = play(plain(r, pp), { { 0.0, 36, true }, { 2.5, 36, false } }, 3.0);
+      expect(lastSound(o) > (int)(2.45 * sr), "loop mode keeps looping while held"); }
+    { PadPlay pp; pp.note = 36; pp.tune = 12; auto o = play(plain(r, pp), { { 0.0, 36, true } }, 1.5);
+      expect(std::abs(lastSound(o) - (r.end - r.start) / 2) < 200, "repitch +12 plays twice as fast"); }
+    {   // mute group: pad 2 cuts pad 1
+        auto setup = [&](ChopEngine& e, std::vector<std::unique_ptr<PadBuffer>>& bufs) {
+            auto q = r; q.start = 0; q.end = n; bufs.push_back(padFrom(q)); e.buffers[0] = bufs.back().get();
+            auto q2 = r; bufs.push_back(padFrom(q2)); e.buffers[1] = bufs.back().get();
+            e.pads[0].note = 36; e.pads[0].mute = 1; e.pads[1].note = 37; e.pads[1].mute = 1; };
+        auto o = play(setup, { { 0.0, 36, true }, { 0.5, 37, true } }, 3.0);
+        expect(lastSound(o) < (int)(0.5 * sr) + (r.end - r.start) + 400, "mute group: a new pad cuts the other pad in its group"); }
+    {   // a chop starting mid-waveform does not click
+        auto q = r; q.start = beats[2] + 777; q.end = q.start + 5000; for (auto& s : q.stems) s = 0; q.stems[2] = 1;
+        PadPlay pp; pp.note = 36; auto o = play(plain(q, pp), { { 0.0, 36, true } }, 0.3);
+        double st = 0; for (size_t i = 1; i < o.size(); i++) st = std::max(st, (double)std::abs(o[i] - o[i - 1])); expect(st < 0.03, "chop edges are de-clicked"); }
+    {   // every voice gives its buffer back
+        ChopEngine e; e.prepare(sr); auto b = padFrom(r); e.buffers[0] = b.get(); e.pads[0].note = 36;
+        std::vector<float> L(4096), R(4096); for (int k = 0; k < 40; k++) { e.noteOn(36, 1); e.process(L.data(), R.data(), 64); }
+        for (int k = 0; k < 2000; k++) e.process(L.data(), R.data(), 64);
+        expect(b->users.load() == 0 && e.activeVoices() == 0, "voices release their buffers (40 overlapping hits, voice stealing)"); }
+}
+
 int main() {
-    testEq(); testComp(); testDeEss(); testSat(); testVerb(); testDelay(); testLimit(); testGravity(); testDuck(); testGuitar(); testDistance(); testEra(); testSwing(); testMood(); testFlipside(); testHaze(); testStrike();
+    testEq(); testComp(); testDeEss(); testSat(); testVerb(); testDelay(); testLimit(); testGravity(); testDuck(); testGuitar(); testDistance(); testEra(); testSwing(); testMood(); testFlipside(); testHaze(); testStrike(); testChop();
     std::printf(fails ? "FAILED (%d)\n" : "ALL PASS\n", fails);
     return fails ? 1 : 0;
 }

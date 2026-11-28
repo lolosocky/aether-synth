@@ -359,6 +359,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from haze_presets import HAZE
 import strike_presets
 from strike_presets import STRIKE
+from chop_presets import CHOP, KEEP as CHOP_KEEP
 
 PLUGINS = {
     "eq": (EQ, ["spectrum"]),
@@ -377,6 +378,7 @@ PLUGINS = {
     "mood": (MOOD, ["key"]),
     "haze": (HAZE, []),
     "strike": (STRIKE, []),
+    "chop": (CHOP, CHOP_KEEP),
 }
 
 def num(x):
@@ -394,7 +396,7 @@ for folder, (presets, keep) in PLUGINS.items():
              "    static const V vals[] = {"]
     heads, start = [], 0
     for cat, name, vals in presets:
-        lines.append("        " + ", ".join(f'{{"{k}",{num(v)}}}' for k, v in vals.items()) + ",")
+        if vals: lines.append("        " + ", ".join(f'{{"{k}",{num(v)}}}' for k, v in vals.items()) + ",")
         heads.append(f'        {{ "{cat}", "{name}", {start}, {len(vals)} }},')
         start += len(vals)
     if start == 0: lines.append('        { "", 0.0f },')

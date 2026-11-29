@@ -226,8 +226,8 @@ void IoMeters::paint(juce::Graphics& g) {
     for (int i = 0; i < 2; i++) {
         auto row = r.removeFromTop(rowH).reduced(0, 3);
         g.setFont(mono(9.5f)); g.setColour(faint); g.drawText(names[i], row.removeFromLeft(28), juce::Justification::centredLeft);
-        auto bar = row.withSizeKeepingCentre(row.getWidth(), 4);
-        g.setColour(track); g.fillRoundedRectangle(bar, 2);
+        auto bar = row.withSizeKeepingCentre(row.getWidth(), 5);
+        drawWell(g, bar, 2.5f);
         g.setColour(vals[i] > 0.995f ? juce::Colour(0xffe5352e) : graphite); g.fillRoundedRectangle(bar.withWidth(bar.getWidth() * vals[i]), 2);
     }
 }
@@ -261,10 +261,15 @@ void Editor::resized() {
     layout(r);
 }
 void Editor::Body::paint(juce::Graphics& g) {
-    g.fillAll(hull);
+    // brushed aluminium chassis, a touch lighter at the top
+    const auto all = getLocalBounds().toFloat();
+    g.setGradientFill(juce::ColourGradient(hull.brighter(0.06f), 0, 0, hull.darker(0.04f), 0, all.getHeight(), false)); g.fillAll();
+    drawBrushed(g, all, 0, 1.0f);
     auto r = getLocalBounds().reduced(16);
     auto head = r.removeFromTop(52).toFloat();
     drawModule(g, head, {}, ed->accent);
+    drawScrew(g, { head.getX() + 9.0f, head.getCentreY() }, 3.6f, 0.5f);
+    drawScrew(g, { head.getRight() - 9.0f, head.getCentreY() }, 3.6f, 2.1f);
     drawWordmark(g, head.reduced(18, 0).withTrimmedRight(200), ed->name, ed->subtitle, ed->accent);
     ed->paintBody(g);
 }

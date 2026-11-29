@@ -7,17 +7,18 @@
 namespace station {
 
 // ---------------------------------------------------------------- palette
-const juce::Colour hull{ 0xffeef0f3 },     // window background
-    module{ 0xffffffff },                   // raised white panels
-    hairline{ 0xffdfe3e8 },                 // panel and control edges
-    hairlineHi{ 0xffc8ced6 },               // hovered edges
-    well{ 0xfff4f6f8 },                     // recessed areas: displays, inputs, tracks
-    wellLine{ 0xffe4e8ec },
-    track{ 0xffe4e7eb },                    // unlit arcs and slider tracks
+const juce::Colour hull{ 0xffd3d7dc },     // window background: brushed aluminium
+    module{ 0xffeceef1 },                   // raised satin-metal panels (top of their gradient)
+    moduleLow{ 0xffdee1e5 },                // bottom of a panel's gradient
+    hairline{ 0xffc1c6cd },                 // panel and control edges
+    hairlineHi{ 0xffa6adb6 },               // hovered edges
+    well{ 0xffe3e6ea },                     // recessed areas: displays, inputs, tracks
+    wellLine{ 0xffc6cbd2 },
+    track{ 0xffc4c9d0 },                    // unlit arcs and slider grooves
     ink{ 0xff15181d },                      // primary text
-    dim{ 0xff7a828d },                      // secondary text
-    faint{ 0xffb3b9c1 },                    // tertiary text, grid lines
-    graphite{ 0xff2a2e35 };                 // meters, black keys
+    dim{ 0xff626a75 },                      // secondary text
+    faint{ 0xff98a0aa },                    // tertiary text, grid lines
+    graphite{ 0xff2a2e35 };                 // meters, black keys, dark anodised keys
 
 // One accent per product.
 namespace accents {
@@ -57,6 +58,13 @@ void drawWordmark(juce::Graphics&, juce::Rectangle<float>, const juce::String& n
 void drawCaps(juce::Graphics&, const juce::String&, juce::Rectangle<float>, juce::Justification, float size, juce::Colour, Face f = medium);
 // Soft drop shadow under a rounded rectangle.
 void drawShadow(juce::Graphics&, juce::Rectangle<float>, float radius, float strength = 1.0f);
+// A raised satin-metal plate: soft shadow, vertical light falloff, fine brushed grain, a highlight along the
+// top edge and a machined edge. For pads, tiles and anything that should read as a solid part.
+void drawPlate(juce::Graphics&, juce::Rectangle<float>, float radius, float shadow = 1.0f, juce::Colour top = module, juce::Colour bottom = moduleLow);
+// The brushed grain on its own (horizontal streaks), clipped to a rounded rectangle.
+void drawBrushed(juce::Graphics&, juce::Rectangle<float>, float radius, float amount = 1.0f);
+// A small recessed screw head.
+void drawScrew(juce::Graphics&, juce::Point<float> centre, float radius, float angle = 0.6f);
 
 // ---------------------------------------------------------------- look and feel
 class Look : public juce::LookAndFeel_V4 {

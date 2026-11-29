@@ -107,7 +107,7 @@ public:
             const auto col = juce::Rectangle<float>(a.getX() + i * w, a.getY(), w, a.getHeight()).reduced(4, 0);
             // activity
             const float lv = std::sqrt(shown[(size_t)pc] / mx);
-            g.setColour(black ? juce::Colour(0xffe3e6ea) : juce::Colours::white); g.fillRoundedRectangle(col, 5);
+            station::drawPlate(g, col, 5, 0.4f, black ? juce::Colour(0xffdadde2) : juce::Colour(0xfff1f3f5), black ? juce::Colour(0xffc9cdd3) : juce::Colour(0xffe2e5e9));
             g.setColour(hairline); g.drawRoundedRectangle(col, 5, 1);
             const bool moves = fl.shift[(size_t)i] != 0;
             g.setColour((moves ? accent : station::graphite).withAlpha(0.25f + 0.55f * lv));

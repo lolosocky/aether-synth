@@ -335,7 +335,7 @@ public:
         const float w = r.getWidth() / names.size();
         for (int i = 0; i < names.size(); i++) {
             auto t = juce::Rectangle<float>(r.getX() + i * w, r.getY(), w, r.getHeight()).reduced(3);
-            if (i == current) { station::drawShadow(g, t, 6, 0.6f); g.setColour(juce::Colours::white); g.fillRoundedRectangle(t, 6); g.setColour(accent); g.fillRoundedRectangle(t.removeFromBottom(2.5f).reduced(t.getWidth() * 0.3f, 0), 1.2f); }
+            if (i == current) { station::drawPlate(g, t, 6, 0.6f); g.setColour(accent); g.fillRoundedRectangle(t.removeFromBottom(2.5f).reduced(t.getWidth() * 0.3f, 0), 1.2f); }
             station::drawCaps(g, names[i], juce::Rectangle<float>(r.getX() + i * w, r.getY(), w, r.getHeight()), juce::Justification::centred, 10.0f, i == current ? ink : dim);
         }
     }
@@ -367,11 +367,11 @@ public:
             auto col = colRect(i);
             if (i == cur) { g.setColour(accent.withAlpha(0.10f)); g.fillRoundedRectangle(col.expanded(1, 4), 5); }
             // on
-            auto c0 = cell(i, 0); g.setColour((on ? accent : juce::Colours::white).withMultipliedAlpha(alpha)); g.fillRoundedRectangle(c0, 4);
+            auto c0 = cell(i, 0); g.setColour((on ? accent : station::module).withMultipliedAlpha(alpha)); g.fillRoundedRectangle(c0, 4);
             g.setColour(on ? accent.darker(0.2f) : hairline); g.drawRoundedRectangle(c0, 4, 1);
             g.setFont(station::mono(9.0f, true)); g.setColour((on ? juce::Colours::white : dim).withMultipliedAlpha(alpha)); g.drawText(juce::String(i + 1), c0, juce::Justification::centred);
             // pitch bar from the centre
-            auto c1 = cell(i, 1); g.setColour(juce::Colours::white.withMultipliedAlpha(alpha)); g.fillRoundedRectangle(c1, 4); g.setColour(hairline); g.drawRoundedRectangle(c1, 4, 1);
+            auto c1 = cell(i, 1); g.setColour(station::module.withMultipliedAlpha(alpha)); g.fillRoundedRectangle(c1, 4); g.setColour(hairline); g.drawRoundedRectangle(c1, 4, 1);
             const float pv = val(i, "pitch") / 24.0f, cy = c1.getCentreY();
             g.setColour(hairline); g.drawHorizontalLine((int)cy, c1.getX() + 2, c1.getRight() - 2);
             auto bar = pv >= 0 ? juce::Rectangle<float>(c1.getX() + 4, cy - pv * (c1.getHeight() / 2 - 3), c1.getWidth() - 8, pv * (c1.getHeight() / 2 - 3))
@@ -383,7 +383,7 @@ public:
             // accent / slide
             for (int k = 2; k <= 3; k++) {
                 auto c = cell(i, k); const bool lit = val(i, k == 2 ? "acc" : "slide") > 0.5f;
-                g.setColour((lit ? (k == 2 ? ink : accent) : juce::Colours::white).withMultipliedAlpha(alpha)); g.fillRoundedRectangle(c, 4);
+                g.setColour((lit ? (k == 2 ? ink : accent) : station::module).withMultipliedAlpha(alpha)); g.fillRoundedRectangle(c, 4);
                 g.setColour(lit ? juce::Colours::transparentBlack : hairline); g.drawRoundedRectangle(c, 4, 1);
                 if (lit) { g.setColour(juce::Colours::white); g.setFont(station::mono(9.0f, true)); g.drawText(k == 2 ? "ACC" : "SLD", c, juce::Justification::centred); }
             }

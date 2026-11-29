@@ -268,9 +268,9 @@ void Editor::Body::paint(juce::Graphics& g) {
     auto r = getLocalBounds().reduced(16);
     auto head = r.removeFromTop(52).toFloat();
     drawModule(g, head, {}, ed->accent);
-    drawScrew(g, { head.getX() + 9.0f, head.getCentreY() }, 3.6f, 0.5f);
-    drawScrew(g, { head.getRight() - 9.0f, head.getCentreY() }, 3.6f, 2.1f);
-    drawWordmark(g, head.reduced(18, 0).withTrimmedRight(200), ed->name, ed->subtitle, ed->accent);
+    drawScrew(g, { head.getX() + 12.0f, head.getCentreY() }, 3.8f, 0.5f);
+    drawScrew(g, { head.getRight() - 12.0f, head.getCentreY() }, 3.8f, 2.1f);
+    drawWordmark(g, head.reduced(28, 0).withTrimmedRight(200), ed->name, ed->subtitle, ed->accent);
     ed->paintBody(g);
 }
 void Editor::module(juce::Graphics& g, juce::Rectangle<int> r, const juce::String& title, const juce::String& code) { drawModule(g, r.toFloat(), title, accent, code); }

@@ -48,7 +48,7 @@ void drawBrushed(juce::Graphics& g, juce::Rectangle<float> r, float radius, floa
     juce::Graphics::ScopedSaveState s(g);
     juce::Path p; p.addRoundedRectangle(r, radius);
     g.reduceClipRegion(p);
-    g.setTiledImageFill(brushedImage(), (int)r.getX(), (int)r.getY(), juce::jlimit(0.0f, 1.0f, 0.22f * amount));
+    g.setTiledImageFill(brushedImage(), (int)r.getX(), (int)r.getY(), juce::jlimit(0.0f, 1.0f, 0.13f * amount));
     g.fillRect(r);
 }
 

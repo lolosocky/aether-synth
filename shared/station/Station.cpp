@@ -5,15 +5,15 @@ namespace station {
 
 const juce::Typeface::Ptr& typeface(Face f) {
     static const juce::Typeface::Ptr faces[5] = {
-        juce::Typeface::createSystemTypefaceFor(StationFontData::SpaceGrotesk_400Regular_ttf, (size_t)StationFontData::SpaceGrotesk_400Regular_ttfSize),
-        juce::Typeface::createSystemTypefaceFor(StationFontData::SpaceGrotesk_500Medium_ttf, (size_t)StationFontData::SpaceGrotesk_500Medium_ttfSize),
-        juce::Typeface::createSystemTypefaceFor(StationFontData::SpaceGrotesk_700Bold_ttf, (size_t)StationFontData::SpaceGrotesk_700Bold_ttfSize),
+        juce::Typeface::createSystemTypefaceFor(StationFontData::Orbitron_400Regular_ttf, (size_t)StationFontData::Orbitron_400Regular_ttfSize),
+        juce::Typeface::createSystemTypefaceFor(StationFontData::Orbitron_500Medium_ttf, (size_t)StationFontData::Orbitron_500Medium_ttfSize),
+        juce::Typeface::createSystemTypefaceFor(StationFontData::Orbitron_700Bold_ttf, (size_t)StationFontData::Orbitron_700Bold_ttfSize),
         juce::Typeface::createSystemTypefaceFor(StationFontData::IBMPlexMono_400Regular_ttf, (size_t)StationFontData::IBMPlexMono_400Regular_ttfSize),
         juce::Typeface::createSystemTypefaceFor(StationFontData::IBMPlexMono_500Medium_ttf, (size_t)StationFontData::IBMPlexMono_500Medium_ttfSize) };
     return faces[juce::jlimit(0, 4, (int)f)];
 }
 
-juce::Font caps(float h, Face f, float tracking) { return juce::Font(sans(h, f)).withExtraKerningFactor(tracking); }
+juce::Font caps(float h, Face f, float tracking) { return juce::Font(sans(h, f)).withExtraKerningFactor(tracking * 0.55f); }   // Orbitron is already wide
 
 void drawCaps(juce::Graphics& g, const juce::String& s, juce::Rectangle<float> r, juce::Justification j, float size, juce::Colour c, Face f) {
     g.setFont(caps(size, f)); g.setColour(c);

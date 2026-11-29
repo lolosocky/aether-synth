@@ -5,9 +5,9 @@ if(NOT TARGET StationFonts)
     HEADER_NAME StationFontData.h
     NAMESPACE StationFontData
     SOURCES
-      ${STATION_DIR}/fonts/SpaceGrotesk_400Regular.ttf
-      ${STATION_DIR}/fonts/SpaceGrotesk_500Medium.ttf
-      ${STATION_DIR}/fonts/SpaceGrotesk_700Bold.ttf
+      ${STATION_DIR}/fonts/Orbitron_400Regular.ttf
+      ${STATION_DIR}/fonts/Orbitron_500Medium.ttf
+      ${STATION_DIR}/fonts/Orbitron_700Bold.ttf
       ${STATION_DIR}/fonts/IBMPlexMono_400Regular.ttf
       ${STATION_DIR}/fonts/IBMPlexMono_500Medium.ttf)
   set_target_properties(StationFonts PROPERTIES POSITION_INDEPENDENT_CODE ON)

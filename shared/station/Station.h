@@ -37,7 +37,9 @@ const juce::Colour aether{ 0xffff5b1a },    // mission orange
 // ---------------------------------------------------------------- type
 enum Face { regular = 0, medium = 1, bold = 2, monoRegular = 3, monoMedium = 4 };
 const juce::Typeface::Ptr& typeface(Face);
-inline juce::FontOptions sans(float h, Face f = medium) { return juce::FontOptions(typeface(f)).withHeight(h); }
+// Orbitron is a wide face: sizes are scaled so text keeps roughly the width the layouts were drawn for.
+constexpr float kSansScale = 0.84f;
+inline juce::FontOptions sans(float h, Face f = medium) { return juce::FontOptions(typeface(f)).withHeight(h * kSansScale); }
 inline juce::FontOptions mono(float h, bool medium = false) { return juce::FontOptions(typeface(medium ? monoMedium : monoRegular)).withHeight(h); }
 // Small uppercase labels with open tracking, the signature of the look.
 juce::Font caps(float h, Face f = medium, float tracking = 0.14f);

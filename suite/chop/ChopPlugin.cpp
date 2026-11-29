@@ -348,7 +348,7 @@ public:
         for (int b = 0; b < kBanks; b++) { auto* bt = bankButtons.add(new juce::TextButton(bankName(b))); bt->getProperties().set("led", true); bt->onClick = [this, b] { setBank(b); }; body.addAndMakeVisible(bt); }
         const char* modes[4] = { "Transient", "Beat grid", "Equal", "Manual" };
         for (int m = 0; m < 4; m++) { auto* bt = modeButtons.add(new juce::TextButton(modes[m])); bt->getProperties().set("led", true); bt->onClick = [this, m] { cp.chopMode = m; refreshChopBar(); }; body.addAndMakeVisible(bt); }
-        const char* quick[6] = { "Full", "Drums", "Bass", "Other", "Vocals", "No vocals" };
+        const char* quick[6] = { "Full", "Drums", "Bass", "Other", "Vocals", "Instr" };
         for (int q = 0; q < 6; q++) { auto* bt = stemButtons.add(new juce::TextButton(quick[q])); bt->onClick = [this, q] { applyStems(q); }; body.addAndMakeVisible(bt); }
 
         load.onClick = [this] { openFile(); };

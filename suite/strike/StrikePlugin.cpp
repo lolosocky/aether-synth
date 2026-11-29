@@ -138,6 +138,7 @@ public:
             auto r = cell(i);
             const float lit = shown[(size_t)i];
             const bool sel = i == proc.selected;
+            station::drawGlow(g, r, 10, accent, lit);   // only while the pad sounds
             station::drawPlate(g, r, 10, sel ? 1.0f : 0.7f);
             if (lit > 0.01f) { g.setColour(accent.withAlpha(0.55f * lit)); g.fillRoundedRectangle(r, 10); }
             g.setColour(sel ? accent : hairline); g.drawRoundedRectangle(r.reduced(0.5f), 10, sel ? 2.0f : 1.0f);

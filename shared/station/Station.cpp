@@ -52,14 +52,21 @@ void drawBrushed(juce::Graphics& g, juce::Rectangle<float> r, float radius, floa
     g.fillRect(r);
 }
 
+// Hard offset shadow: a crisp, unblurred copy of the shape down and to the right.
+// strength scales the offset (panels ~6 px, keys ~4 px) and a little of the darkness.
 void drawShadow(juce::Graphics& g, juce::Rectangle<float> r, float radius, float k) {
-    // light and soft: a wide ambient falloff and a faint contact line
-    for (int i = 5; i >= 1; i--) {
-        g.setColour(juce::Colour(0xff10141c).withAlpha(0.010f * k * (6 - i)));
-        g.fillRoundedRectangle(r.translated(0, i * 0.9f + 0.5f).expanded(i * 0.8f), radius + i);
-    }
-    g.setColour(juce::Colour(0xff10141c).withAlpha(0.07f * k));
-    g.fillRoundedRectangle(r.translated(0, 1.0f), radius);
+    if (k <= 0) return;
+    const float off = 1.5f + 4.5f * juce::jmin(1.0f, k);
+    g.setColour(juce::Colour(0xff10141c).withAlpha(0.13f + 0.05f * juce::jmin(1.0f, k)));
+    g.fillRoundedRectangle(r.translated(off, off), radius);
+}
+
+void drawGlow(juce::Graphics& g, juce::Rectangle<float> r, float radius, juce::Colour c, float amount) {
+    if (amount <= 0.01f) return;
+    juce::Path p; p.addRoundedRectangle(r, radius);
+    const float a = juce::jlimit(0.0f, 1.0f, amount);
+    juce::DropShadow(c.withAlpha(0.85f * a), juce::roundToInt(26 * (0.6f + 0.4f * a)), {}).drawForPath(g, p);
+    juce::DropShadow(c.withAlpha(0.55f * a), 8, {}).drawForPath(g, p);
 }
 
 void drawPlate(juce::Graphics& g, juce::Rectangle<float> r, float radius, float shadow, juce::Colour top, juce::Colour bottom) {
@@ -220,7 +227,8 @@ void Look::drawRotarySlider(juce::Graphics& g, int x, int y, int w, int h, float
     // cap
     const float kr = R - stroke - juce::jmax(4.0f, R * 0.14f);
     const juce::Rectangle<float> body(cx - kr, cy - kr, kr * 2, kr * 2);
-    for (int i = 4; i >= 1; i--) { g.setColour(juce::Colour(0xff10141c).withAlpha(0.022f * (5 - i))); g.fillEllipse(body.translated(0, i * 0.8f + 0.4f).expanded(i * 0.55f)); }
+    {   const float off = juce::jmax(2.5f, kr * 0.12f);   // hard offset shadow
+        g.setColour(juce::Colour(0xff10141c).withAlpha(0.17f)); g.fillEllipse(body.translated(off, off)); }
     // chamfer: bright where it faces the light, dark underneath
     g.setGradientFill(juce::ColourGradient(juce::Colour(0xfffbfcfd), cx, cy - kr, juce::Colour(0xff9ea6b0), cx, cy + kr, false));
     g.fillEllipse(body);
@@ -265,7 +273,7 @@ void Look::drawLinearSlider(juce::Graphics& g, int x, int y, int w, int h, float
     }
     const float tw = 16.0f;
     const auto th = vert ? juce::Rectangle<float>(tr.getCentreX() - tw / 2, pos - tw / 2, tw, tw) : juce::Rectangle<float>(pos - tw / 2, tr.getCentreY() - tw / 2, tw, tw);
-    for (int i = 3; i >= 1; i--) { g.setColour(juce::Colour(0xff10141c).withAlpha(0.035f * (4 - i))); g.fillEllipse(th.translated(0, i * 0.7f).expanded(i * 0.4f)); }
+    g.setColour(juce::Colour(0xff10141c).withAlpha(0.17f)); g.fillEllipse(th.translated(2.5f, 2.5f));
     g.setGradientFill(juce::ColourGradient(juce::Colour(0xfffbfcfd), th.getCentreX(), th.getY(), juce::Colour(0xffa4abb4), th.getCentreX(), th.getBottom(), false));
     g.fillEllipse(th);
     const auto f = th.reduced(1.8f);
@@ -349,7 +357,7 @@ void Look::drawToggleButton(juce::Graphics& g, juce::ToggleButton& b, bool over,
     if (on) { g.setGradientFill(juce::ColourGradient(accent.darker(0.1f), tr.getX(), tr.getY(), accent.brighter(0.1f), tr.getX(), tr.getBottom(), false)); g.fillRoundedRectangle(tr.reduced(0.5f), th / 2); }
     const float d = th - 3;
     const juce::Rectangle<float> knob(on ? tr.getRight() - d - 1.5f : tr.getX() + 1.5f, tr.getY() + 1.5f, d, d);
-    g.setColour(juce::Colour(0xff10141c).withAlpha(0.18f)); g.fillEllipse(knob.translated(0, 1.0f));
+    g.setColour(juce::Colour(0xff10141c).withAlpha(0.18f)); g.fillEllipse(knob.translated(1.5f, 1.5f));
     g.setGradientFill(juce::ColourGradient(juce::Colour(0xfffbfcfd), knob.getCentreX(), knob.getY(), juce::Colour(0xffb5bcc4), knob.getCentreX(), knob.getBottom(), false));
     g.fillEllipse(knob);
     g.setColour(over ? hairlineHi : hairline); g.drawEllipse(knob.reduced(0.4f), 0.8f);

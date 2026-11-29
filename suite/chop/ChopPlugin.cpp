@@ -279,6 +279,7 @@ public:
             const int pad = bank * kPadsPerBank + i;
             auto r = cell(i);
             const bool sel = pad == proc.selected; const float lit = shown[(size_t)pad];
+            station::drawGlow(g, r, 9, kAccent, lit);   // only while the pad sounds
             station::drawPlate(g, r, 9, sel ? 1.0f : 0.7f);
             if (lit > 0.01f) { g.setColour(kAccent.withAlpha(0.5f * lit)); g.fillRoundedRectangle(r, 9); }
             g.setColour(sel ? kAccent : hairline); g.drawRoundedRectangle(r.reduced(0.5f), 9, sel ? 2.0f : 1.0f);

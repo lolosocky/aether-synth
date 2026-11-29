@@ -65,6 +65,8 @@ void drawShadow(juce::Graphics&, juce::Rectangle<float>, float radius, float str
 void drawPlate(juce::Graphics&, juce::Rectangle<float>, float radius, float shadow = 1.0f, juce::Colour top = module, juce::Colour bottom = moduleLow);
 // The brushed grain on its own (horizontal streaks), clipped to a rounded rectangle.
 void drawBrushed(juce::Graphics&, juce::Rectangle<float>, float radius, float amount = 1.0f);
+// A soft glow of colour c around a rounded rectangle (amount 0..1), for things that are lit right now.
+void drawGlow(juce::Graphics&, juce::Rectangle<float>, float radius, juce::Colour c, float amount);
 // A small recessed screw head.
 void drawScrew(juce::Graphics&, juce::Point<float> centre, float radius, float angle = 0.6f);
 

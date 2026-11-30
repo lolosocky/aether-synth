@@ -18,6 +18,11 @@
 #include "Chop.h"
 #include "Clip.h"
 #include "Freeze.h"
+#include "Snap.h"
+#include "Width.h"
+#include "Mod.h"
+#include "Loudness.h"
+#include "Multiband.h"
 #include <set>
 #include <cstdio>
 #include <functional>
@@ -875,8 +880,124 @@ static void testFreeze() {
         expect(crest < 15, "blur smears clicks into a wash (crest " + std::to_string((int)crest) + " dB, clicks are ~40 dB)"); }
 }
 
+// run a stereo pair through a processor in 256-sample blocks
+template <typename D> static void runStereo(D& d, std::vector<float>& L, std::vector<float>& R) {
+    for (size_t o = 0; o < L.size(); o += 256) { float* ch[2] = { L.data() + o, R.data() + o }; d.process(ch, 2, (int)std::min<size_t>(256, L.size() - o)); }
+}
+static double rmsOf(const std::vector<float>& x, int a, int b) { double e = 0; for (int i = a; i < b; i++) e += x[(size_t)i] * x[(size_t)i]; return std::sqrt(e / std::max(1, b - a)); }
+static double toneLevel(const std::vector<float>& x, int a, int b, double f, double sr) {   // amplitude of one sinusoid
+    double re = 0, im = 0; for (int i = a; i < b; i++) { re += x[(size_t)i] * std::cos(2 * lgn::kPi * f * i / sr); im += x[(size_t)i] * std::sin(2 * lgn::kPi * f * i / sr); }
+    return 2 * std::sqrt(re * re + im * im) / (b - a);
+}
+
+static void testSnap() {
+    using namespace lgn;
+    std::printf("Snap\n");
+    const double sr = 48000; const int N = (int)sr * 2;
+    // a snare-like hit every 0.5 s: noise burst with a 120 ms decay
+    std::vector<float> hit((size_t)N); std::mt19937 rng(3); std::uniform_real_distribution<float> u(-1, 1);
+    for (int i = 0; i < N; i++) { const int t = i % 24000; hit[(size_t)i] = (float)(0.5 * u(rng) * std::exp(-t / (0.12 * sr))); }
+    auto run = [&](SnapParams q) { SnapDsp d; d.set(q); d.prepare(sr); auto L = hit, R = hit; runStereo(d, L, R); return L; };
+    auto attackVsTail = [&](const std::vector<float>& y) { double a = 0, t = 0; for (int k = 1; k < 4; k++) { a += rmsOf(y, k * 24000, k * 24000 + 480); t += rmsOf(y, k * 24000 + 9600, k * 24000 + 14400); } return 20 * std::log10(a / t); };
+    SnapParams flat; flat.clipGuard = false;
+    { auto y = run(flat); double e = 0; for (int i = 0; i < N; i++) e = std::max(e, (double)std::abs(y[(size_t)i] - hit[(size_t)i])); expect(e < 1e-6, "neutral settings change nothing"); }
+    const double base = attackVsTail(hit);
+    { SnapParams q = flat; q.attack = 1; const double r = attackVsTail(run(q)); expect(r > base + 4, "Attack +100% lifts hits over their tails by " + std::to_string((int)(r - base)) + " dB"); }
+    { SnapParams q = flat; q.attack = -1; const double r = attackVsTail(run(q)); expect(r < base - 3, "Attack -100% softens hits (" + std::to_string((int)(r - base)) + " dB)"); }
+    { SnapParams q = flat; q.sustain = -1; const double r = attackVsTail(run(q)); expect(r > base + 4, "Sustain -100% tightens tails (" + std::to_string((int)(r - base)) + " dB)"); }
+    { SnapParams q = flat; q.sustain = 1; const double r = attackVsTail(run(q)); expect(r < base - 3, "Sustain +100% lengthens tails (" + std::to_string((int)(r - base)) + " dB)"); }
+    { SnapParams q; q.attack = 1; q.outputDb = 12; auto y = run(q); float pk = 0; for (float v : y) pk = std::max(pk, std::abs(v)); expect(pk <= 1.0f, "clip guard keeps boosted hits under 0 dBFS"); }
+}
+
+static void testWidth() {
+    using namespace lgn;
+    std::printf("Width\n");
+    const double sr = 48000; const int N = (int)sr;
+    std::vector<float> L((size_t)N), R((size_t)N);
+    for (int i = 0; i < N; i++) { const double lo = std::sin(2 * kPi * 50 * i / sr), hi = std::sin(2 * kPi * 2000 * i / sr);
+        L[(size_t)i] = (float)(0.3 * lo + 0.3 * hi); R[(size_t)i] = (float)(-0.3 * lo + 0.1 * hi); }   // wide bass, partly wide highs
+    auto run = [&](WidthParams q, std::vector<float>& a, std::vector<float>& b) { WidthDsp d; d.set(q); d.prepare(sr); a = L; b = R; runStereo(d, a, b); return d.correlation(); };
+    std::vector<float> a, b;
+    { WidthParams q; run(q, a, b); double e = 0; for (int i = 0; i < N; i++) e = std::max(e, (double)std::abs(a[(size_t)i] - L[(size_t)i]) + std::abs(b[(size_t)i] - R[(size_t)i])); expect(e < 1e-5, "100% width is untouched"); }
+    { WidthParams q; q.width = 0; run(q, a, b); double e = 0; for (int i = 4800; i < N; i++) e = std::max(e, (double)std::abs(a[(size_t)i] - b[(size_t)i])); expect(e < 1e-5, "0% width is mono"); }
+    {   WidthParams q; q.monoBass = true; q.monoHz = 150; run(q, a, b);
+        std::vector<float> side((size_t)N), sideIn((size_t)N); for (int i = 0; i < N; i++) { side[(size_t)i] = 0.5f * (a[(size_t)i] - b[(size_t)i]); sideIn[(size_t)i] = 0.5f * (L[(size_t)i] - R[(size_t)i]); }
+        const double lo = 20 * std::log10(toneLevel(side, 9600, N, 50, sr) / toneLevel(sideIn, 9600, N, 50, sr));
+        const double hi = 20 * std::log10(toneLevel(side, 9600, N, 2000, sr) / toneLevel(sideIn, 9600, N, 2000, sr));
+        expect(lo < -20 && std::abs(hi) < 0.3, "mono bass removes side below the crossover (50 Hz " + std::to_string((int)lo) + " dB, 2 kHz " + std::to_string(hi).substr(0, 5) + " dB)"); }
+    {   std::vector<float> s((size_t)N); for (int i = 0; i < N; i++) s[(size_t)i] = (float)std::sin(2 * kPi * 440 * i / sr);
+        WidthDsp d; WidthParams q; d.set(q); d.prepare(sr); auto x = s, y = s; runStereo(d, x, y); const double same = d.correlation();
+        WidthDsp d2; WidthParams q2; q2.flipR = true; d2.set(q2); d2.prepare(sr); x = s; y = s; runStereo(d2, x, y); const double opp = d2.correlation();
+        expect(same > 0.99 && opp < -0.99, "correlation reads +1 for mono, -1 for a flipped channel"); }
+}
+
+static void testMod() {
+    using namespace lgn;
+    std::printf("Mod\n");
+    const double sr = 48000; const int N = (int)sr * 2;
+    std::vector<float> s((size_t)N); for (int i = 0; i < N; i++) s[(size_t)i] = (float)(0.5 * std::sin(2 * kPi * 1000 * i / sr));
+    {   // vibrato: the pitch moves (zero-crossing rate varies across the LFO cycle)
+        ModDsp d; ModParams q; q.mode = ModMode::vibrato; q.rateHz = 2; q.depth = 1; d.set(q); d.prepare(sr); auto L = s, R = s; runStereo(d, L, R);
+        double lo = 1e9, hi = 0; for (int w = 0; w < 16; w++) { int c = 0; const int a = 4800 + w * 2400; for (int i = a + 1; i < a + 2400; i++) c += L[(size_t)i - 1] < 0 && L[(size_t)i] >= 0; const double f = c * sr / 2400; lo = std::min(lo, f); hi = std::max(hi, f); }
+        expect(hi - lo > 30, "vibrato wobbles the pitch (" + std::to_string((int)lo) + "-" + std::to_string((int)hi) + " Hz)"); }
+    {   // phaser: a moving notch makes a steady tone's level swing
+        ModDsp d; ModParams q; q.mode = ModMode::phaser; q.rateHz = 1; q.depth = 1; q.mix = 0.5; d.set(q); d.prepare(sr); auto L = s, R = s; runStereo(d, L, R);
+        double lo = 1e9, hi = 0; for (int w = 0; w < 40; w++) { const double r = rmsOf(L, 4800 + w * 1000, 5800 + w * 1000); lo = std::min(lo, r); hi = std::max(hi, r); }
+        expect(20 * std::log10(hi / lo) > 10, "phaser sweeps a notch (" + std::to_string((int)(20 * std::log10(hi / lo))) + " dB swing)"); }
+    {   // stability: maximum feedback on noise stays bounded
+        std::vector<float> nz((size_t)N); std::mt19937 rng(9); std::uniform_real_distribution<float> u(-0.5f, 0.5f); for (auto& v : nz) v = u(rng);
+        bool ok = true;
+        for (int m : { 1, 2 }) for (double fb : { 0.95, -0.95 }) { ModDsp d; ModParams q; q.mode = (ModMode)m; q.feedback = fb; q.depth = 1; q.rateHz = 0.3; q.mix = 1; d.set(q); d.prepare(sr);
+            auto L = nz, R = nz; runStereo(d, L, R); for (float v : L) ok = ok && std::isfinite(v) && std::abs(v) < 20; }
+        expect(ok, "flanger and phaser stay stable at full feedback"); }
+    {   ModDsp d; ModParams q; q.mode = ModMode::chorus; q.voices = 4; q.depth = 0.8; q.mix = 1; d.set(q); d.prepare(sr); auto L = s, R = s; runStereo(d, L, R);
+        double c = 0, l = 0, r = 0; for (int i = 4800; i < N; i++) { c += L[(size_t)i] * R[(size_t)i]; l += L[(size_t)i] * L[(size_t)i]; r += R[(size_t)i] * R[(size_t)i]; }
+        expect(c / std::sqrt(l * r) < 0.9, "chorus spread widens a mono source (correlation " + std::to_string(c / std::sqrt(l * r)).substr(0, 4) + ")"); }
+}
+
+static void testLoudness() {
+    using namespace lgn;
+    std::printf("Meter\n");
+    const double sr = 48000;
+    auto measure = [&](std::function<float(int, int)> sig, int len) { auto d = std::make_unique<LoudnessDsp>(); d->prepare(sr);
+        std::vector<float> L((size_t)len), R((size_t)len); for (int i = 0; i < len; i++) { L[(size_t)i] = sig(i, 0); R[(size_t)i] = sig(i, 1); }
+        for (int o = 0; o < len; o += 512) { const float* ch[2] = { L.data() + o, R.data() + o }; d->process(ch, 2, std::min(512, len - o)); }
+        return d; };
+    {   // BS.1770: a 997 Hz sine at -20 dBFS on both channels reads -20 LUFS
+        auto d = measure([&](int i, int) { return (float)(0.1 * std::sin(2 * kPi * 997 * i / sr)); }, (int)(sr * 10));
+        expect(std::abs(d->integrated() + 20) < 0.1 && std::abs(d->momentary() + 20) < 0.1 && std::abs(d->shortTermL() + 20) < 0.1,
+               "997 Hz at -20 dBFS reads -20.0 LUFS (integrated " + std::to_string(d->integrated()).substr(0, 6) + ")"); }
+    {   // gating: silence after the tone does not pull the integrated reading down
+        auto d = measure([&](int i, int) { return i < (int)(sr * 10) ? (float)(0.1 * std::sin(2 * kPi * 997 * i / sr)) : 0.0f; }, (int)(sr * 20));
+        expect(std::abs(d->integrated() + 20) < 0.15, "silence is gated out of integrated loudness"); }
+    {   // EBU Tech 3341 style: 20 s at -20 then 20 s at -30 (both above the gate) integrate to about -22.6 LUFS
+        auto d = measure([&](int i, int) { return (float)((i < (int)(sr * 20) ? 0.1 : 0.0316228) * std::sin(2 * kPi * 997 * i / sr)); }, (int)(sr * 40));
+        expect(std::abs(d->integrated() + 22.6) < 0.2, "integrated across a level change (" + std::to_string(d->integrated()).substr(0, 6) + " LUFS)");
+        expect(std::abs(d->range() - 10) < 1.0, "loudness range of a 10 dB step reads ~10 LU (" + std::to_string(d->range()).substr(0, 5) + ")"); }
+    {   // true peak: a quarter-rate sine phased between samples peaks at 0 dBTP while samples read -3 dB
+        auto d = measure([&](int i, int) { return (float)std::sin(2 * kPi * (sr / 4) * i / sr + kPi / 4); }, (int)sr);
+        expect(std::abs(d->truePeakDb()) < 0.3 && d->samplePeakDb() < -2.5, "true peak finds the inter-sample peak (" + std::to_string(d->truePeakDb()).substr(0, 5) + " dBTP, samples " + std::to_string(d->samplePeakDb()).substr(0, 5) + ")"); }
+}
+
+static void testMultiband() {
+    using namespace lgn;
+    std::printf("Multiband\n");
+    const double sr = 48000; const int N = (int)sr * 2;
+    std::vector<float> s((size_t)N); for (int i = 0; i < N; i++) s[(size_t)i] = (float)(0.25 * std::sin(2 * kPi * 60 * i / sr) + 0.25 * std::sin(2 * kPi * 800 * i / sr) + 0.25 * std::sin(2 * kPi * 6000 * i / sr));
+    auto run = [&](MultibandParams q) { auto d = std::make_unique<MultibandDsp>(); d->set(q); d->prepare(sr); d->set(q); auto L = s, R = s; runStereo(*d, L, R); return L; };
+    MultibandParams off; for (auto& b : off.band) { b.thresh = 0; b.ratio = 1; }
+    {   auto y = run(off); bool ok = true; for (double f : { 60.0, 800.0, 6000.0 }) ok = ok && std::abs(20 * std::log10(toneLevel(y, 9600, N, f, sr) / 0.25)) < 0.1;
+        expect(ok, "with no compression the three bands sum flat"); }
+    {   MultibandParams q = off; q.band[0].thresh = -30; q.band[0].ratio = 8; auto y = run(q);
+        const double lo = 20 * std::log10(toneLevel(y, 24000, N, 60, sr) / 0.25), mid = 20 * std::log10(toneLevel(y, 24000, N, 800, sr) / 0.25), hi = 20 * std::log10(toneLevel(y, 24000, N, 6000, sr) / 0.25);
+        expect(lo < -6 && std::abs(mid) < 0.5 && std::abs(hi) < 0.5, "compressing the low band leaves mids and highs alone (" + std::to_string((int)lo) + " dB on 60 Hz)"); }
+    {   MultibandParams q = off; q.band[2].solo = true; auto y = run(q);
+        const double lo = toneLevel(y, 9600, N, 60, sr), hi = toneLevel(y, 9600, N, 6000, sr);
+        expect(20 * std::log10(lo / 0.25) < -40 && std::abs(20 * std::log10(hi / 0.25)) < 0.3, "solo plays only that band"); }
+}
+
 int main() {
-    testEq(); testComp(); testDeEss(); testSat(); testVerb(); testDelay(); testLimit(); testGravity(); testDuck(); testGuitar(); testDistance(); testEra(); testSwing(); testMood(); testFlipside(); testHaze(); testStrike(); testChop(); testClip(); testFreeze();
+    testEq(); testComp(); testDeEss(); testSat(); testVerb(); testDelay(); testLimit(); testGravity(); testDuck(); testGuitar(); testDistance(); testEra(); testSwing(); testMood(); testFlipside(); testHaze(); testStrike(); testChop(); testClip(); testFreeze(); testSnap(); testWidth(); testMod(); testLoudness(); testMultiband();
     std::printf(fails ? "FAILED (%d)\n" : "ALL PASS\n", fails);
     return fails ? 1 : 0;
 }

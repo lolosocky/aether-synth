@@ -72,6 +72,15 @@ struct Svf {
     double gg = 1, kk = 1.41421356;
 };
 
+// 4th-order Linkwitz-Riley section (two Butterworth stages): a low-pass and high-pass pair at the same frequency
+// sum to an all-pass, which makes it the standard crossover for band splitting.
+struct LR4 {
+    Svf a, b;
+    void set(Svf::Type t, double sr, double f) { a.set(t, sr, f, 0.70710678); b.set(t, sr, f, 0.70710678); }
+    void reset() { a.reset(); b.reset(); }
+    double process(double x) { return b.process(a.process(x)); }
+};
+
 // Butterworth Q values for cascaded 2nd-order sections: 12 dB/oct = 1 section, 24 = 2, 48 = 4.
 inline double butterQ(int sections, int i) { return 1.0 / (2.0 * std::cos(kPi * (2.0 * i + 1.0) / (4.0 * sections))); }
 

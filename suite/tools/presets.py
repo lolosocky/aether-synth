@@ -418,6 +418,104 @@ MOOD = [
 FRET_VOLUME = {'Steel Strummer': 2.0, 'Campfire Dreadnought': 3.0, 'Bright Jumbo': 1.5, 'Parlor Fingerpicking': -2.5, 'Pop Acoustic': 3.0, 'Muted Acoustic Rhythm': 4.0, 'Soft Fingerstyle': -3.5, 'DADGAD Drone': 0.5, 'Open G Slide': 6.5, 'Bedroom Demo': 1.5, 'Classical Nylon': -2.0, 'Bossa Thumb': -4.5, 'Flamenco Bright': -1.0, 'Lo-Fi Nylon Loop': -3.0, 'Spanish Lead': 3.0, 'Nylon Wash': -3.0, 'Glassy Single Coil': -1.5, 'Neo-Soul Chorus': -4.0, 'Funk Scratch': -3.0, 'Clean Twin Reverb': 0.0, 'Bridge Twang': -0.5, 'Jazz Box': -10.0, 'Clean Arpeggio Delay': 0.0, 'Warm Neck Pickup': -5.0, 'Blues Crunch': -2.0, 'Classic Rock Rhythm': -4.5, 'Indie Jangle Crunch': 3.0, 'Palm Mute Chug': -2.0, 'Punk Power': -5.5, 'Edge of Breakup': 1.5, 'Singing Lead': -5.0, 'Shred Lead': -5.5, 'Blues Lead': 0.0, 'Slide Lead': 6.0, 'Fuzz Lead': -1.5, '80s Chorus Lead': 1.0, 'Drop D Metal Rhythm': -4.5, 'Dusty Soul Sample': -3.0, 'Rainy Window Nylon': -2.5, '70s Soul Rhythm': 1.0, 'Vinyl Jazz Chords': -10.0, 'Tape-Warped Acoustic': 1.5, 'Bedroom Lo-Fi Clean': -1.5, 'Boom Bap Loop': -5.5, 'Shimmer Swell': -5.0, 'Endless Pad': -4.0, 'Dreamy Arps': 1.0, 'Post-Rock Wall': -2.5, 'Glass Harmonics': -5.5, 'Night Drive': 0.5, 'Trap Guitar Loop': -1.5, 'Sad Trap Acoustic': -2.0, 'Melodic Drill Guitar': -4.0, 'Rage Fuzz Guitar': -2.5, 'Rage Stab': -2.5, 'Astro Wash': 1.5, 'Pluggnb Clean': -0.5, 'Dark Trap Nylon': -2.0, 'Jangle 12-String': -0.5, 'Electric 12-String': -2.0, 'Doubled Wall Acoustic': 0.0, 'Folk 12-String': 0.5, 'Chorus Doubles Clean': -3.5}
 for _c, _n, _v in FRET: _v.setdefault("volume", FRET_VOLUME.get(_n, 0.0))
 
+def sn(att=0, sus=0, speed=15, length=250, focus=20, mix=100, out=0, guard=1, delta=0):
+    return dict(attack=att, sustain=sus, speed=speed, length=length, focus=focus, mix=mix, output=out, guard=guard, delta=delta)
+SNAP = [
+    ("Drums", "Kick Punch",               sn(45, -10, speed=20, focus=20)),
+    ("Drums", "Kick Tighten",             sn(20, -45, length=180)),
+    ("Drums", "Snare Crack",              sn(55, 0, speed=10, focus=150)),
+    ("Drums", "Snare Fatten",             sn(10, 40, length=300, focus=150)),
+    ("Drums", "Clap Snap",                sn(60, -20, speed=8, focus=300)),
+    ("Drums", "Hats Tick",                sn(40, -30, speed=5, length=120, focus=500)),
+    ("Drums", "Hats Soften",              sn(-40, 0, speed=6, focus=500)),
+    ("Drums", "Room Kill",                sn(0, -70, length=200, focus=100)),
+    ("Drums", "Drum Bus Punch",           sn(30, -10, speed=15, focus=80, mix=70)),
+    ("Drums", "Boom Bap Knock",           sn(50, 15, speed=18, length=300, focus=60)),
+    ("Bass", "808 Click",                 sn(35, 0, speed=6, focus=120)),
+    ("Bass", "808 Shorten",               sn(0, -50, length=400, focus=20)),
+    ("Bass", "808 Bloom",                 sn(0, 40, length=600, focus=20)),
+    ("Samples", "Loop Punch",             sn(30, -15, focus=80, mix=60)),
+    ("Samples", "Dull Transients",        sn(-50, 20, speed=20)),
+    ("Samples", "Dry Out Reverb",         sn(10, -60, length=350, focus=150)),
+    ("Instruments", "Pluck Definition",   sn(35, -10, speed=8, focus=200)),
+    ("Instruments", "Keys Sustain",       sn(-10, 35, length=500)),
+    ("Utility", "Listen To Attack",       sn(60, 0, delta=1)),
+]
+
+def wd(w=100, mb=0, hz=120, bal=0, gain=0, fl=0, fr=0, swap=0, mode=0):
+    return dict(width=w, monobass=mb, monohz=hz, balance=bal, gain=gain, flipl=fl, flipr=fr, swap=swap, mode=mode)
+WIDTH = [
+    ("Mix", "Bypass Width",               wd()),
+    ("Mix", "Mono Bass 120",              wd(mb=1, hz=120)),
+    ("Mix", "808 Mono 150",               wd(mb=1, hz=150)),
+    ("Mix", "Master Width Safe",          wd(110, 1, 120)),
+    ("Wide", "Pad Wide",                  wd(150, 1, 200)),
+    ("Wide", "Hats Spread",               wd(140, 1, 300)),
+    ("Wide", "Sample Wide",               wd(130, 1, 150)),
+    ("Wide", "Extra Wide",                wd(180, 1, 250)),
+    ("Narrow", "Narrow 50",               wd(50)),
+    ("Narrow", "Mono",                    wd(mode=1)),
+    ("Narrow", "Tighten Sample",          wd(75, 1, 150)),
+    ("Check", "Mono Check",               wd(mode=1)),
+    ("Check", "Side Only",                wd(mode=4)),
+    ("Check", "Left Only",                wd(mode=2)),
+    ("Check", "Right Only",               wd(mode=3)),
+    ("Fix", "Flip Right Phase",           wd(fr=1)),
+    ("Fix", "Swap Channels",              wd(swap=1)),
+]
+
+def mo(mode, rate=0.6, depth=50, fb=0, spread=90, voices=1, stages=2, delay=12, tone=18000, mix=50, out=0, sync=0, div=2):
+    return dict(mode=mode, rate=rate, depth=depth, feedback=fb, spread=spread, voices=voices, stages=stages, delay=delay, tone=tone, mix=mix, output=out, sync=sync, div=div)
+MOD = [
+    ("Chorus", "Classic Chorus",          mo(0, 0.6, 45, voices=1, mix=45)),
+    ("Chorus", "Juno Wide",               mo(0, 0.5, 40, spread=180, voices=1, delay=8, mix=50)),
+    ("Chorus", "Lush Keys",               mo(0, 0.35, 60, voices=3, delay=14, tone=9000, mix=45)),
+    ("Chorus", "Guitar Shimmer",          mo(0, 0.9, 35, voices=2, delay=10, mix=35)),
+    ("Chorus", "Pad Ensemble",            mo(0, 0.25, 70, voices=3, delay=18, tone=8000, mix=55)),
+    ("Chorus", "Subtle Width",            mo(0, 0.4, 25, voices=1, delay=7, mix=25)),
+    ("Chorus", "Lo-Fi Detune",            mo(0, 1.6, 30, voices=0, delay=6, tone=5000, mix=40)),
+    ("Flanger", "Jet Sweep",              mo(1, 0.12, 80, 70, mix=50)),
+    ("Flanger", "Hat Flange",             mo(1, 0, 60, 50, sync=1, div=1, mix=40)),
+    ("Flanger", "Metal Flange",           mo(1, 0.3, 50, -80, mix=50)),
+    ("Flanger", "Slow Through Zero",      mo(1, 0.05, 90, 30, spread=0, mix=50)),
+    ("Phaser", "Classic Phase",           mo(2, 0.4, 70, 30, stages=1, mix=50)),
+    ("Phaser", "Keys Phase",              mo(2, 0.25, 60, 20, stages=2, tone=12000, mix=50)),
+    ("Phaser", "Deep Twelve",             mo(2, 0.15, 85, 60, stages=5, mix=50)),
+    ("Phaser", "Synced Phase",            mo(2, 0, 70, 40, stages=2, sync=1, div=2, mix=50)),
+    ("Vibrato", "Tape Warble",            mo(3, 0.7, 15, spread=0, tone=9000)),
+    ("Vibrato", "Lo-Fi Wobble",           mo(3, 3.5, 12, spread=0, tone=7000)),
+    ("Vibrato", "Seasick",                mo(3, 0.3, 60, spread=30)),
+    ("Vibrato", "Vibrato",                mo(3, 5.5, 20, spread=0)),
+]
+
+METER = [(cat, name, dict(target=i)) for i, (cat, name) in enumerate([
+    ("Targets", "Boom Bap"), ("Targets", "Lo-Fi"), ("Targets", "Trap"), ("Targets", "Drill"),
+    ("Targets", "Rage"), ("Targets", "Melodic"), ("Targets", "Streaming")])]
+
+def band(th, ra, at, rel, mk=0, solo=0, byp=0): return (th, ra, at, rel, mk, solo, byp)
+def mb(lo, hi, bands, inp=0, out=0, mix=100):
+    d = dict(lowhz=lo, highhz=hi, input=inp, output=out, mix=mix)
+    for b, (th, ra, at, rel, mk, solo, byp) in enumerate(bands):
+        d.update({f"thresh{b}": th, f"ratio{b}": ra, f"attack{b}": at, f"release{b}": rel, f"makeup{b}": mk, f"solo{b}": solo, f"bypass{b}": byp})
+    return d
+MULTIBAND = [
+    ("Master", "Gentle Glue",             mb(150, 2500, [band(-20, 2, 30, 200, 1), band(-22, 1.8, 15, 150, 1), band(-24, 1.8, 5, 100, 1)])),
+    ("Master", "Hip-Hop Master",          mb(120, 3000, [band(-18, 3, 30, 180, 2), band(-20, 2, 15, 120, 1), band(-22, 2, 5, 80, 1)])),
+    ("Master", "Trap Master",             mb(100, 4000, [band(-16, 4, 40, 200, 2), band(-20, 2.5, 12, 100, 1.5), band(-24, 2.5, 3, 60, 1)])),
+    ("Master", "Boom Bap Master",         mb(150, 2500, [band(-18, 2.5, 25, 220, 1.5), band(-20, 2, 20, 160, 1), band(-22, 3, 5, 80, 0)])),
+    ("Master", "Lo-Fi Master",            mb(180, 2000, [band(-20, 2, 40, 250, 1), band(-22, 2, 25, 200, 1), band(-26, 3, 10, 150, -1)])),
+    ("Master", "Low End Control",         mb(120, 2500, [band(-22, 4, 30, 160, 2), band(0, 1, 10, 100), band(0, 1, 5, 80)])),
+    ("Master", "Tame Harsh Top",          mb(200, 4500, [band(0, 1, 30, 200), band(0, 1, 10, 100), band(-26, 3, 2, 60)])),
+    ("Bus", "808 Bus Control",            mb(90, 1000, [band(-20, 4, 20, 150, 2), band(-22, 2.5, 8, 100, 1), band(0, 1, 5, 80)])),
+    ("Bus", "Drum Bus Tight",             mb(120, 4000, [band(-18, 3, 20, 120, 1), band(-22, 3, 10, 80, 1.5), band(-24, 2, 3, 60, 0)])),
+    ("Bus", "Sample Smoother",            mb(250, 3500, [band(-24, 2, 30, 200, 1), band(-22, 2.5, 15, 150, 1), band(-26, 3, 5, 80, 0)])),
+    ("Bus", "Mud Clamp",                  mb(200, 600, [band(0, 1, 30, 200), band(-26, 4, 10, 100, 0), band(0, 1, 5, 80)])),
+    ("Bus", "Beat Bus OTT-ish",           mb(120, 2500, [band(-30, 6, 5, 60, 6), band(-30, 6, 3, 50, 6), band(-30, 6, 1, 40, 6)], mix=40)),
+    ("Utility", "Solo Low",               mb(150, 2500, [band(0, 1, 30, 200, solo=1), band(0, 1, 10, 100), band(0, 1, 5, 80)])),
+    ("Utility", "Solo Mid",               mb(150, 2500, [band(0, 1, 30, 200), band(0, 1, 10, 100, solo=1), band(0, 1, 5, 80)])),
+    ("Utility", "Solo High",              mb(150, 2500, [band(0, 1, 30, 200), band(0, 1, 10, 100), band(0, 1, 5, 80, solo=1)])),
+]
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from haze_presets import HAZE
 import strike_presets
@@ -434,6 +532,11 @@ PLUGINS = {
     "limit": (LIMIT, []),
     "clip": (CLIP, []),
     "freeze": (FREEZE, []),
+    "snap": (SNAP, []),
+    "width": (WIDTH, []),
+    "mod": (MOD, []),
+    "meter": (METER, ["autoreset"]),
+    "multiband": (MULTIBAND, ["view"]),
     "gravity": (GRAVITY, ["key", "scale"]),
     "duck": (DUCK, []),
     "fret": (FRET, []),

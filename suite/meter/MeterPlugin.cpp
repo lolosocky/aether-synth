@@ -70,7 +70,7 @@ private:
 juce::String lufsText(float v) { return std::isfinite(v) && v > -70 ? juce::String(v, 1) : juce::String("--"); }
 
 // A labelled numeric readout on a dark well.
-class Readout : public juce::Component {
+class Readout : public juce::Component, public juce::SettableTooltipClient {
 public:
     Readout(juce::String l, juce::String u, bool big) : label(std::move(l)), unit(std::move(u)), large(big) {}
     juce::String text = "--"; juce::Colour colour = ink;

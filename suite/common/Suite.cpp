@@ -74,7 +74,7 @@ juce::NormalisableRange<float> logRange(float lo, float hi) {
              [](float a, float b, float v) { return juce::jlimit(a, b, v); } };
 }
 juce::NormalisableRange<float> skewRange(float lo, float hi, float centre) { juce::NormalisableRange<float> r(lo, hi); r.setSkewForCentre(centre); return r; }
-juce::String formatHz(float v) { return v >= 1000 ? juce::String(v / 1000.0f, v >= 10000 ? 1 : 2) + " kHz" : juce::String(juce::roundToInt(v)) + " Hz"; }
+juce::String formatHz(float v) { return v >= 1000 ? juce::String(v / 1000.0f, v >= 10000 ? 1 : 2) + " kHz" : v < 10 ? juce::String(v, 2) + " Hz" : juce::String(juce::roundToInt(v)) + " Hz"; }
 
 void add(Layout& l, const char* id, const char* name, juce::NormalisableRange<float> r, float def, const char* unit, int decimals) {
     const juce::String u(unit);

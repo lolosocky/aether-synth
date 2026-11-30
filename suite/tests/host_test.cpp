@@ -249,9 +249,11 @@ int snapshotAfter(double seconds, const juce::String& dir) {
     std::unique_ptr<juce::AudioProcessor> p(createPluginFilter());
     p->prepareToPlay(48000, 512);
     std::unique_ptr<juce::AudioProcessorEditor> ed(p->createEditor());
-    juce::AudioBuffer<float> buf(2, 512); juce::MidiBuffer midi;
+    juce::AudioBuffer<float> buf(juce::jmax(2, p->getTotalNumInputChannels(), p->getTotalNumOutputChannels()), 512); buf.clear(); juce::MidiBuffer midi;
+    Signal sig; sig.sr = 48000;
     const auto t0 = juce::Time::getMillisecondCounterHiRes();
     while (juce::Time::getMillisecondCounterHiRes() - t0 < seconds * 1000) {
+        sig.fill(buf, 512);   // the test music, so meters and displays show something real
         p->processBlock(buf, midi);
         juce::MessageManager::getInstance()->runDispatchLoopUntil(20);
     }

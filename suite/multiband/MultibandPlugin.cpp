@@ -19,8 +19,8 @@ public:
         param::Layout l;
         param::addHz(l, "lowhz", "Low / Mid", 40, 1000, 150);
         param::addHz(l, "highhz", "Mid / High", 600, 12000, 2500);
-        param::addDb(l, "input", "Input", -24, 24, 0);
-        param::addDb(l, "output", "Output", -24, 24, 0);
+        param::addDb(l, "input", "Input", -12, 12, 0);
+        param::addDb(l, "output", "Output", -18, 12, 0);
         param::addPct(l, "mix", "Mix", 100);
         param::addChoice(l, "view", "Band", { "Low", "Mid", "High" }, 0);
         static const float defThresh[] = { -18, -20, -22 }, defRatio[] = { 3, 2.5f, 2 }, defAtt[] = { 30, 15, 5 }, defRel[] = { 200, 120, 80 };
@@ -31,7 +31,7 @@ public:
             param::add(l, id("ratio").c_str(), nm("Ratio").c_str(), param::skewRange(1, 20, 4), defRatio[b], ":1", 1);
             param::addMs(l, id("attack").c_str(), nm("Attack").c_str(), 0.1f, 200, defAtt[b], 20);
             param::addMs(l, id("release").c_str(), nm("Release").c_str(), 10, 2000, defRel[b], 200);
-            param::addDb(l, id("makeup").c_str(), nm("Makeup").c_str(), -12, 24, 0);
+            param::addDb(l, id("makeup").c_str(), nm("Makeup").c_str(), -12, 12, 0);
             param::addBool(l, id("solo").c_str(), nm("Solo").c_str(), false);
             param::addBool(l, id("bypass").c_str(), nm("Bypass").c_str(), false);
         }
@@ -48,7 +48,7 @@ public:
         }
         return q;
     }
-    void prepareToPlay(double sr, int) override { dsp->prepare(sr); dsp->set(params()); }
+    void prepareToPlay(double sr, int) override { dsp->set(params()); dsp->prepare(sr); dsp->set(params()); }   // smoothers start from the current settings
     void processBlock(juce::AudioBuffer<float>& buf, juce::MidiBuffer&) override {
         juce::ScopedNoDenormals nd;
         const int n = buf.getNumSamples(), ch = juce::jmin(2, getTotalNumInputChannels());
@@ -112,7 +112,7 @@ public:
             g.setColour(hot ? kAccent : ink.withAlpha(0.7f)); g.fillRect(xs[k] - 1.0f, plot.getY(), 2.0f, plot.getHeight());
             g.setColour(ink); g.setFont(station::mono(9.5f));
             const float f = proc.p(k == 1 ? "lowhz" : "highhz");
-            g.drawText(f >= 1000 ? juce::String(f / 1000, 2) + "k" : juce::String((int)f), juce::Rectangle<float>(xs[k] - 30, plot.getY() + 18, 60, 12), juce::Justification::centred);
+            g.drawText(f >= 1000 ? juce::String(f / 1000, 2) + "k" : juce::String((int)f), juce::Rectangle<float>(xs[k] + 6, plot.getY() + 22, 60, 12), juce::Justification::centredLeft);
         }
     }
     void mouseDown(const juce::MouseEvent& e) override {

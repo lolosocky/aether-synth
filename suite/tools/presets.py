@@ -159,6 +159,40 @@ LIMIT = [
     ("Mixing", "Vocal Peak Control",      lm(3, -3.0, 50)),
 ]
 
+# ---------------------------------------------------------------- Clipper
+# shape: 0 Hard 1 Smooth 2 Soft 3 Analog 4 Tape; os: 0 1x .. 4 16x; split: 0 Off 1 60 2 90 3 120 4 180 5 250 Hz
+def cl(inp, shape, knee=25, ceil=-0.1, os=2, split=0, mix=100, out=0, auto=0, strict=1, delta=0):
+    return dict(input=inp, shape=shape, knee=knee, ceiling=ceil, os=os, split=split, mix=mix, output=out, autogain=auto, strict=strict, delta=delta)
+CLIP = [
+    ("Drums", "Drum Bus Punch",            cl(4, 0, 20, -1.0)),
+    ("Drums", "Snare Crack",               cl(6, 0, 10, -1.0)),
+    ("Drums", "Kick Click",                cl(5, 1, ceil=-1.0)),
+    ("Drums", "Boom Bap Grit",             cl(7, 3, mix=85, ceil=-1.0)),
+    ("Drums", "Breakbeat Crunch",          cl(9, 3, ceil=-1.0, os=1)),
+    ("Drums", "Trap Drums Loud",           cl(8, 0, 0, -0.5, os=3)),
+    ("Drums", "Parallel Smash",            cl(14, 0, 0, -1.0, mix=40)),
+    ("Drums", "Hat Tamer",                 cl(3, 2, ceil=-2.0)),
+    ("808", "808 Clip",                    cl(6, 0, 30, -1.0, os=3)),
+    ("808", "808 Warmth",                  cl(6, 4, ceil=-1.0)),
+    ("808", "808 Distorted",               cl(14, 3, ceil=-1.0, os=3)),
+    ("808", "808 Clean Sub, Dirty Top",    cl(8, 0, 20, -1.0, os=3, split=2)),
+    ("Master", "Hip-Hop Master Loud",      cl(5, 1, ceil=-0.3, os=4)),
+    ("Master", "Transparent Master",       cl(3, 1, ceil=-0.3, os=4)),
+    ("Master", "Trap Master",              cl(7, 0, 40, -0.3, os=3, split=2)),
+    ("Master", "Bass Split Master",        cl(5, 1, ceil=-0.3, os=3, split=3)),
+    ("Master", "Pre-Limiter Clip",         cl(3, 2, ceil=-1.5, os=3)),
+    ("Master", "Streaming Safe",           cl(2, 1, ceil=-1.0, os=4)),
+    ("Master", "Lo-Fi Master",             cl(6, 4, ceil=-1.0, os=1)),
+    ("Mix", "Vocal Peak Shave",            cl(3, 2, ceil=-3.0)),
+    ("Mix", "Soft Glue",                   cl(2, 2, ceil=-1.0)),
+    ("Mix", "Tape Saturation",             cl(6, 4, ceil=-1.0, auto=1)),
+    ("Mix", "Synth Bite",                  cl(10, 4, ceil=-1.0, auto=1)),
+    ("Mix", "Guitar Fuzz",                 cl(18, 3, ceil=-3.0, auto=1)),
+    ("Creative", "Digital Grit (No Oversampling)", cl(12, 0, 0, -1.0, os=0)),
+    ("Creative", "Sample Crunch",          cl(9, 0, 10, -1.0, os=0, mix=70)),
+    ("Creative", "Hear What You Cut",      cl(6, 0, 20, -1.0, delta=1)),
+]
+
 # ---------------------------------------------------------------- Gravity  (key and scale are left alone: they belong to the song)
 def gv(pull, drift, mass, floor, mix=100): return dict(pull=pull, drift=drift, mass=mass, floor=floor, mix=mix)
 GRAVITY = [
@@ -369,6 +403,7 @@ PLUGINS = {
     "verb": (VERB, ["freeze"]),
     "delay": (DELAY, []),
     "limit": (LIMIT, []),
+    "clip": (CLIP, []),
     "gravity": (GRAVITY, ["key", "scale"]),
     "duck": (DUCK, []),
     "fret": (FRET, []),

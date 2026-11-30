@@ -16,6 +16,7 @@
 #include "Haze.h"
 #include "Strike.h"
 #include "Chop.h"
+#include "Clip.h"
 #include <set>
 #include <cstdio>
 #include <functional>
@@ -756,8 +757,73 @@ static void testChop() {
         expect(b->users.load() == 0 && e.activeVoices() == 0, "voices release their buffers (40 overlapping hits, voice stealing)"); }
 }
 
+static void testClip() {
+    using namespace lgn;
+    std::printf("Clipper\n");
+    const double sr = 48000;
+    // curves: unity below the knee, never past the ceiling, continuous
+    bool ok = true;
+    for (int s = 0; s < 5; s++) for (double x = -4; x <= 4; x += 0.001) { const double y = clipCurve(x, (ClipShape)s, 0.5); ok = ok && std::abs(y) <= 1.0 + 1e-9; }
+    expect(ok, "every shape stays inside the ceiling");
+    ok = true; for (int s = 0; s < 5; s++) { double prev = clipCurve(-4, (ClipShape)s, 0.4); for (double x = -4; x <= 4; x += 0.0005) { const double y = clipCurve(x, (ClipShape)s, 0.4); ok = ok && std::abs(y - prev) < 0.002; prev = y; } }
+    expect(ok, "every shape is continuous");
+    expect(std::abs(clipCurve(0.3, ClipShape::hard, 0) - 0.3) < 1e-12 && std::abs(clipCurve(0.3, ClipShape::soft, 0) - 0.3) < 1e-12 && std::abs(clipCurve(0.01, ClipShape::tape, 0) - 0.01) < 1e-5,
+           "quiet signals pass at unity gain");
+    expect(std::abs(clipCurve(0.8, ClipShape::analog, 0) + clipCurve(-0.8, ClipShape::analog, 0)) > 0.05, "Analog is asymmetric (even harmonics)");
+
+    auto run = [&](ClipParams q, const std::vector<float>& in, std::vector<float>& out, int& lat) {
+        ClipDsp d; d.set(q); d.prepare(sr); lat = d.latency();
+        std::vector<float> L(in), R(in); float* ch[2] = { L.data(), R.data() };
+        for (size_t o = 0; o < in.size(); o += 256) { float* c2[2] = { ch[0] + o, ch[1] + o }; d.process(c2, 2, (int)std::min<size_t>(256, in.size() - o)); }
+        out = L;
+    };
+    const int N = (int)sr;
+    std::vector<float> sine((size_t)N); for (int i = 0; i < N; i++) sine[(size_t)i] = (float)(0.9 * std::sin(2 * kPi * 5003 * i / sr));
+    // aliasing: a 5 kHz sine driven 12 dB into hard clipping. Harmonics above 24 kHz fold back to non-multiples of 5003.
+    auto alias = [&](int os) {
+        ClipParams q; q.inputDb = 12; q.os = os; q.strict = false; std::vector<float> y; int lat; run(q, sine, y, lat);
+        Fft fft(15); std::vector<std::complex<double>> b(32768);
+        for (int i = 0; i < 32768; i++) b[(size_t)i] = { y[(size_t)(8000 + i)] * (0.5 - 0.5 * std::cos(2 * kPi * i / 32768)), 0 };
+        fft.transform(b.data(), false);
+        double harm = 0, rest = 0;
+        for (int k = 1; k < 16384; k++) {
+            const double f = k * sr / 32768, m = std::norm(b[(size_t)k]);
+            const double h = f / 5003; const bool isH = std::abs(h - std::round(h)) * 5003 < 40 && std::round(h) >= 1;
+            (isH ? harm : rest) += m;
+        }
+        return 10 * std::log10(rest / harm);
+    };
+    const double a1 = alias(0), a8 = alias(3);
+    expect(a8 < a1 - 20, "8x oversampling cuts aliasing by more than 20 dB (" + std::to_string((int)a1) + " -> " + std::to_string((int)a8) + " dB)");
+    {   ClipParams q; q.inputDb = 18; q.ceilingDb = -1; q.os = 2; q.shape = ClipShape::smooth; std::vector<float> y; int lat; run(q, sine, y, lat);
+        float pk = 0; for (float v : y) pk = std::max(pk, std::abs(v));
+        expect(pk <= (float)dbToGain(-1) + 1e-6f, "strict ceiling holds after oversampling (" + std::to_string(gainToDb(pk)) + " dBFS)"); }
+    {   // below the ceiling, delta (what clipping removes) is near silent: the dry path is aligned with the wet one
+        std::vector<float> quiet((size_t)N); for (int i = 0; i < N; i++) quiet[(size_t)i] = (float)(0.2 * std::sin(2 * kPi * 997 * i / sr));
+        ClipParams q; q.os = 3; q.delta = true; std::vector<float> y; int lat; run(q, quiet, y, lat);
+        double e = 0; for (int i = 4000; i < N; i++) e += y[(size_t)i] * y[(size_t)i];
+        const double db = 10 * std::log10(e / (N - 4000) / (0.02) + 1e-20);
+        expect(db < -50, "latency compensation: delta of an unclipped signal is " + std::to_string((int)db) + " dB down (latency " + std::to_string(lat) + ")"); }
+    {   // bass split leaves a quiet signal's level intact (the crossover sums flat)
+        std::vector<float> two((size_t)N); for (int i = 0; i < N; i++) two[(size_t)i] = (float)(0.2 * std::sin(2 * kPi * 60 * i / sr) + 0.2 * std::sin(2 * kPi * 2000 * i / sr));
+        ClipParams q; q.os = 1; q.splitHz = 120; std::vector<float> y; int lat; run(q, two, y, lat);
+        double ei = 0, eo = 0; for (int i = 8000; i < N; i++) { ei += two[(size_t)i] * two[(size_t)i]; eo += y[(size_t)i] * y[(size_t)i]; }
+        expect(std::abs(10 * std::log10(eo / ei)) < 0.2, "bass split sums flat");
+        q.delta = true; run(q, two, y, lat); double ed = 0; for (int i = 8000; i < N; i++) ed += y[(size_t)i] * y[(size_t)i];
+        expect(10 * std::log10(ed / ei) < -50, "bass split: dry path in phase (delta " + std::to_string((int)(10 * std::log10(ed / ei))) + " dB)"); }
+    {   // auto gain: a quiet signal driven +6 dB comes out at the same level
+        std::vector<float> quiet((size_t)N); for (int i = 0; i < N; i++) quiet[(size_t)i] = (float)(0.1 * std::sin(2 * kPi * 440 * i / sr));
+        ClipParams q; q.inputDb = 6; q.autoGain = true; q.os = 1; std::vector<float> y; int lat; run(q, quiet, y, lat);
+        double ei = 0, eo = 0; for (int i = 8000; i < N; i++) { ei += quiet[(size_t)i] * quiet[(size_t)i]; eo += y[(size_t)i] * y[(size_t)i]; }
+        expect(std::abs(10 * std::log10(eo / ei)) < 0.1, "auto gain undoes the drive"); }
+    {   // parallel: 50% mix of a heavily driven signal blends with the original, not the driven input
+        ClipParams q; q.inputDb = 18; q.ceilingDb = -1; q.mix = 0.5; q.os = 1; std::vector<float> y; int lat; run(q, sine, y, lat);
+        float pk = 0; for (int i = 4000; i < N; i++) pk = std::max(pk, std::abs(y[(size_t)i]));
+        expect(pk < 0.9f * 0.5f + (float)dbToGain(-1) * 0.5f + 0.01f, "parallel mix blends with the undriven input (peak " + std::to_string(gainToDb(pk)) + " dBFS)"); }
+}
+
 int main() {
-    testEq(); testComp(); testDeEss(); testSat(); testVerb(); testDelay(); testLimit(); testGravity(); testDuck(); testGuitar(); testDistance(); testEra(); testSwing(); testMood(); testFlipside(); testHaze(); testStrike(); testChop();
+    testEq(); testComp(); testDeEss(); testSat(); testVerb(); testDelay(); testLimit(); testGravity(); testDuck(); testGuitar(); testDistance(); testEra(); testSwing(); testMood(); testFlipside(); testHaze(); testStrike(); testChop(); testClip();
     std::printf(fails ? "FAILED (%d)\n" : "ALL PASS\n", fails);
     return fails ? 1 : 0;
 }

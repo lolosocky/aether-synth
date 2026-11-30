@@ -82,6 +82,7 @@ lgn_plugin(LGN_Reverb     LgRv "LGN Reverb"     reverb    "Fx|Reverb"      verb/
 lgn_plugin(LGN_Delay      LgDl "LGN Delay"      delay     "Fx|Delay"       delay/DelayPlugin.cpp)
 lgn_plugin(LGN_Limiter    LgLm "LGN Limiter"    limiter   "Fx|Dynamics"    limit/LimitPlugin.cpp)
 lgn_plugin(LGN_Clipper    LgCl "LGN Clipper"    clipper   "Fx|Dynamics"    clip/ClipPlugin.cpp)
+lgn_plugin(LGN_Freeze     LgFz "LGN Freeze"     freeze    "Fx"             freeze/FreezePlugin.cpp MIDI)
 lgn_plugin(LGN_Gravity    LgGv "LGN Gravity"    gravity   "Fx|Pitch Shift" gravity/GravityPlugin.cpp)
 lgn_plugin(LGN_Duck       Duck "LGN Duck"       duck      "Fx|Dynamics"    duck/DuckPlugin.cpp)
 lgn_plugin(LGN_Fret       Fret "LGN Fret"       fret      "Instrument|Synth" fret/FretPlugin.cpp INSTRUMENT)

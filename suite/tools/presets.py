@@ -193,6 +193,35 @@ CLIP = [
     ("Creative", "Hear What You Cut",      cl(6, 0, 20, -1.0, delta=1)),
 ]
 
+# ---------------------------------------------------------------- Freeze
+# size: 0 1024, 1 2048, 2 4096, 3 8192
+def fz(freeze=0, fade=300, blur=0, smear=0, shift=0, tilt=0, width=0, size=2, mix=100, out=0, midi=0):
+    return dict(freeze=freeze, fade=fade, blur=blur, smear=smear, shift=shift, tilt=tilt, width=width, size=size, mix=mix, output=out, midi=midi)
+FREEZE = [
+    ("Freeze", "Infinite Pad",              fz(1, 800, smear=15, width=40)),
+    ("Freeze", "Choir Hold",                fz(1, 1200, smear=30, width=70, size=3)),
+    ("Freeze", "Dark Drone",                fz(1, 1500, smear=20, shift=-12, tilt=-3, width=60, size=3)),
+    ("Freeze", "Glass Shimmer",             fz(1, 600, smear=10, shift=12, tilt=2, width=50, mix=60)),
+    ("Freeze", "Fifth Up",                  fz(1, 400, smear=10, shift=7, width=40, mix=70)),
+    ("Freeze", "Sub Freeze",                fz(1, 500, shift=-12, tilt=-2, size=3)),
+    ("Freeze", "Vocal Freeze",              fz(1, 200, smear=5, width=30, size=1)),
+    ("Freeze", "Stutter Freeze",            fz(1, 20, size=0)),
+    ("Blur", "Light Wash",                  fz(blur=25, mix=50)),
+    ("Blur", "Spectral Reverb",             fz(blur=55, smear=40, width=60, mix=45)),
+    ("Blur", "Dream Blur",                  fz(blur=60, smear=25, tilt=-1.5, width=50, mix=60)),
+    ("Blur", "Long Smear",                  fz(blur=80, smear=50, width=50, mix=70)),
+    ("Blur", "Ghost Trail",                 fz(blur=45, smear=60, width=40, mix=35)),
+    ("Blur", "Ad-lib Tail",                 fz(blur=50, smear=30, width=50, mix=40, size=1)),
+    ("Texture", "Granular Wash",            fz(blur=40, smear=80, width=60, mix=70)),
+    ("Texture", "Noise Bloom",              fz(blur=30, smear=100, tilt=1, width=70, mix=60)),
+    ("Texture", "Underwater",               fz(blur=40, smear=20, tilt=-4, mix=80)),
+    ("Texture", "Bright Air",               fz(blur=30, smear=30, tilt=3, width=60, mix=40)),
+    ("Texture", "Octave Down Haze",         fz(blur=35, smear=25, shift=-12, tilt=-1, width=40, mix=50)),
+    ("MIDI", "Hold A Key To Freeze",        fz(fade=150, midi=1)),
+    ("MIDI", "Key Pad",                     fz(fade=600, smear=15, width=50, midi=1)),
+    ("MIDI", "Key Shimmer",                 fz(fade=400, smear=10, shift=12, width=50, mix=60, midi=1)),
+]
+
 # ---------------------------------------------------------------- Gravity  (key and scale are left alone: they belong to the song)
 def gv(pull, drift, mass, floor, mix=100): return dict(pull=pull, drift=drift, mass=mass, floor=floor, mix=mix)
 GRAVITY = [
@@ -404,6 +433,7 @@ PLUGINS = {
     "delay": (DELAY, []),
     "limit": (LIMIT, []),
     "clip": (CLIP, []),
+    "freeze": (FREEZE, []),
     "gravity": (GRAVITY, ["key", "scale"]),
     "duck": (DUCK, []),
     "fret": (FRET, []),

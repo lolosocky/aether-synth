@@ -17,6 +17,7 @@
 #include "Strike.h"
 #include "Chop.h"
 #include "Clip.h"
+#include "Freeze.h"
 #include <set>
 #include <cstdio>
 #include <functional>
@@ -822,8 +823,60 @@ static void testClip() {
         expect(pk < 0.9f * 0.5f + (float)dbToGain(-1) * 0.5f + 0.01f, "parallel mix blends with the undriven input (peak " + std::to_string(gainToDb(pk)) + " dBFS)"); }
 }
 
+static void testFreeze() {
+    using namespace lgn;
+    std::printf("Freeze\n");
+    const double sr = 48000;
+    // run a mono signal through, with params changing at given times
+    auto run = [&](std::function<float(int)> sig, int len, std::function<void(FreezeParams&, int)> at, int& lat) {
+        auto d = std::make_unique<FreezeDsp>(); FreezeParams q; at(q, 0); d->set(q); d->prepare(sr); lat = d->latency();
+        std::vector<float> L((size_t)len), R((size_t)len);
+        for (int o = 0; o < len; o += 256) {
+            FreezeParams q2; at(q2, o); d->set(q2);
+            const int m = std::min(256, len - o);
+            for (int i = 0; i < m; i++) L[(size_t)(o + i)] = R[(size_t)(o + i)] = sig(o + i);
+            float* ch[2] = { L.data() + o, R.data() + o }; d->process(ch, 2, m);
+        }
+        return L;
+    };
+    auto rms = [](const std::vector<float>& x, int a, int b) { double e = 0; for (int i = a; i < b; i++) e += x[(size_t)i] * x[(size_t)i]; return std::sqrt(e / std::max(1, b - a)); };
+    auto zcHz = [&](const std::vector<float>& x, int a, int b) { int c = 0; for (int i = a + 1; i < b; i++) c += x[(size_t)i - 1] < 0 && x[(size_t)i] >= 0; return c * sr / (b - a); };
+    int lat = 0;
+    {   // nothing engaged: the input comes out unchanged, N samples later
+        auto sig = [&](int i) { return (float)(0.3 * std::sin(2 * kPi * 441 * i / sr) + 0.1 * std::sin(2 * kPi * 3113 * i / sr)); };
+        const int len = (int)sr; auto y = run(sig, len, [](FreezeParams&, int) {}, lat);
+        double e = 0, s = 0; for (int i = lat + 4096; i < len; i++) { const double d = y[(size_t)i] - sig(i - lat); e += d * d; s += (double)sig(i) * sig(i); }
+        expect(10 * std::log10(e / s) < -80, "transparent when idle (latency " + std::to_string(lat) + ", error " + std::to_string((int)(10 * std::log10(e / s))) + " dB)"); }
+    {   // freeze a 440 Hz tone, then silence: the tone sustains at the same pitch and a steady level
+        const int len = (int)(sr * 5);
+        auto sig = [&](int i) { return i < (int)sr ? (float)(0.3 * std::sin(2 * kPi * 440 * i / sr)) : 0.0f; };
+        auto y = run(sig, len, [&](FreezeParams& q, int o) { q.freeze = o >= (int)(0.6 * sr); q.fadeMs = 50; }, lat);
+        const double a = rms(y, (int)(2 * sr), (int)(3 * sr)), b = rms(y, (int)(4 * sr), (int)(5 * sr)), in = 0.3 / std::sqrt(2.0);
+        const double hz = zcHz(y, (int)(3 * sr), (int)(4 * sr));
+        expect(std::abs(20 * std::log10(a / in)) < 3 && std::abs(20 * std::log10(b / a)) < 0.5 && std::abs(hz - 440) < 3,
+               "freeze sustains a tone after the input stops (" + std::to_string(hz) + " Hz, " + std::to_string(20 * std::log10(a / in)) + " dB)"); }
+    {   // shifted +12: the frozen tone an octave up
+        const int len = (int)(sr * 3);
+        auto sig = [&](int i) { return i < (int)sr ? (float)(0.3 * std::sin(2 * kPi * 440 * i / sr)) : 0.0f; };
+        auto y = run(sig, len, [&](FreezeParams& q, int o) { q.freeze = o >= (int)(0.6 * sr); q.fadeMs = 50; q.shift = 12; }, lat);
+        const double hz = zcHz(y, (int)(2 * sr), (int)(3 * sr));
+        expect(std::abs(hz - 880) < 6, "shift moves the frozen tone (+12 st: " + std::to_string(hz) + " Hz)"); }
+    {   // release: unfreezing fades back to the (silent) input
+        const int len = (int)(sr * 4);
+        auto sig = [&](int i) { return i < (int)sr ? (float)(0.3 * std::sin(2 * kPi * 440 * i / sr)) : 0.0f; };
+        auto y = run(sig, len, [&](FreezeParams& q, int o) { q.freeze = o >= (int)(0.6 * sr) && o < (int)(2 * sr); q.fadeMs = 100; }, lat);
+        expect(rms(y, (int)(3 * sr), len) < 1e-3, "unfreezing fades out"); }
+    {   // blur smears clicks: the peak-to-RMS ratio drops a lot
+        const int len = (int)(sr * 3);
+        auto sig = [&](int i) { return i % 12000 == 0 ? 0.9f : 0.0f; };
+        auto y = run(sig, len, [&](FreezeParams& q, int) { q.blur = 0.5; q.smear = 0.3; }, lat);
+        float pk = 0; for (int i = (int)sr; i < len; i++) pk = std::max(pk, std::abs(y[(size_t)i]));
+        const double crest = 20 * std::log10(pk / rms(y, (int)sr, len));
+        expect(crest < 15, "blur smears clicks into a wash (crest " + std::to_string((int)crest) + " dB, clicks are ~40 dB)"); }
+}
+
 int main() {
-    testEq(); testComp(); testDeEss(); testSat(); testVerb(); testDelay(); testLimit(); testGravity(); testDuck(); testGuitar(); testDistance(); testEra(); testSwing(); testMood(); testFlipside(); testHaze(); testStrike(); testChop(); testClip();
+    testEq(); testComp(); testDeEss(); testSat(); testVerb(); testDelay(); testLimit(); testGravity(); testDuck(); testGuitar(); testDistance(); testEra(); testSwing(); testMood(); testFlipside(); testHaze(); testStrike(); testChop(); testClip(); testFreeze();
     std::printf(fails ? "FAILED (%d)\n" : "ALL PASS\n", fails);
     return fails ? 1 : 0;
 }

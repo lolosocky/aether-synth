@@ -14,3 +14,5 @@ Presets: click the preset name at the top of any plugin for the factory presets,
 
 LGN Chop: its stem-separation model (Demucs v4, about 80 MB) is inside LGN Chop.vst3, so it installs with
 the plugin. Separated stems are cached per sample, so a sample is only ever separated once.
+
+New: LGN Clipper (drum and master clipper) and LGN Freeze (spectral freeze and blur) appear under Effects.

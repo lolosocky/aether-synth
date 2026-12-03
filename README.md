@@ -1,6 +1,6 @@
 # Aether
 
-A layered synth plugin (VST3 + AU) with 1,169 presets, ported from the Aether browser synth.
+A layered synth plugin (VST3 + AU) with 2,389 presets, ported from the Aether browser synth.
 
 - `src/` — the synth engine (no framework dependencies), patch loading and output effects
 - `plugin/` — the JUCE plugin: processor and window

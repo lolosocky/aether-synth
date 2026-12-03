@@ -335,7 +335,7 @@ public:
         verb.prepare(sr); setVerb();
         hold[0] = hold[1] = 0; crushPh = 0; wowPh = 0; for (auto& d : wowLine) d.prepare((int)(0.02 * sr) + 8);
         for (int c = 0; c < 2; c++) { aa[c].set(Svf::lowpass, sr, 18000, 0.7); post[c].set(Svf::lowpass, sr, 18000, 0.7); hp[c].set(Svf::highpass, sr, 25, 0.7); }
-        hiss.s = 777; lastChar = -1;
+        hiss.s = 777; lastChar = -1; envFast = envDust = envPk = hissLp = crackle = 0; for (auto& b : body) b.reset();
     }
     void setPad(int i, const PadParams& p) { pads[(size_t)clampv(i, 0, kPads - 1)] = p; }
     const PadParams& pad(int i) const { return pads[(size_t)clampv(i, 0, kPads - 1)]; }
@@ -424,22 +424,43 @@ private:
         double aaHz = 20000, postHz = 20000;
         switch (glob.character) {
             case 1: postHz = 15000; break;            // analog
-            case 2: aaHz = 15000; postHz = 14000; break;   // MPC60: 40 kHz, 12-bit, filtered
-            case 3: aaHz = 20000; postHz = 11000; break;   // SP-1200: 26 kHz, unfiltered input (it aliases), soft output filter
+            case 2: aaHz = 15000; postHz = 10000; break;   // MPC60: 40 kHz, 12-bit, filtered
+            case 3: aaHz = 20000; postHz = 9500; break;   // SP-1200: 26 kHz, unfiltered input (it aliases), soft output filter
             case 4: aaHz = 12000; postHz = 11000; break;   // LinnDrum: 28 kHz, 8-bit companded
-            case 5: postHz = 9000; break;             // cassette
-            case 6: postHz = 12000; break;            // vinyl
+            case 5: postHz = 8000; break;             // cassette (opens on each hit)
+            case 6: postHz = 9000; break;             // vinyl (opens towards 17 kHz on each hit)
             default: break;
         }
         for (int c = 0; c < 2; c++) { aa[c].set(Svf::lowpass, sr, std::min(aaHz, sr * 0.45), 0.7); post[c].set(Svf::lowpass, sr, std::min(postHz, sr * 0.45), 0.7); }
+        // low-mid body for the sampler / tape / vinyl machines (scaled by Amount through the dry/wet blend)
+        const double bodyDb = glob.character == 3 ? 3.0 : glob.character == 2 ? 2.0 : (glob.character == 5 || glob.character == 6) ? 2.5 : 0.0;
+        for (int c = 0; c < 2; c++) body[c].set(Svf::bell, sr, glob.character == 3 ? 160 : 190, 0.8, bodyDb);
+        postHzBase = postHz;
     }
+    // The dusty machines behave like drums sampled off a record or tape, not like a filter laid over the mix:
+    //  - the noise (crackle, hiss) rides on each hit, the way it is baked into a sampled break, and falls away between hits
+    //  - the output filter opens on every transient and closes on the tail, so snares still crack while the decays go dark
+    //  - a low-mid body bump replaces the flat treble cut, so dusty kits get warmer and fuller, not just duller
     void character(float* L, float* R, int n) {
         const int c = glob.character; const double a = clampv(glob.amount, 0.0, 1.0);
         if (c == 0 || a < 0.001) return;
         double rate = 0, bits = 0;
         if (c == 2) { rate = 40000; bits = 12; } else if (c == 3) { rate = 26040; bits = 12; } else if (c == 4) { rate = 28000; bits = 8; }
+        const bool dusty = c == 2 || c == 3 || c == 5 || c == 6;
+        // followers: fast (transient tone), slow (how long dust lingers after a hit), and a slow peak for normalising
+        const double atkC = std::exp(-1.0 / (0.0005 * sr)), fastRel = std::exp(-1.0 / (0.030 * sr)), dustRel = std::exp(-1.0 / (0.160 * sr)), pkRel = std::exp(-1.0 / (1.5 * sr));
         for (int i = 0; i < n; i++) {
             double x[2] = { L[i], R[i] }, dry[2] = { L[i], R[i] };
+            const double lvl = std::max(std::abs(dry[0]), std::abs(dry[1]));
+            envFast = lvl > envFast ? lvl + (envFast - lvl) * atkC : envFast * fastRel;
+            envDust = lvl > envDust ? lvl + (envDust - lvl) * atkC : envDust * dustRel;
+            envPk = std::max(lvl, envPk * pkRel);
+            const double norm = 1.0 / std::max(envPk, 0.02);
+            const double hit = clampv(envFast * norm, 0.0, 1.0), dust = clampv(envDust * norm, 0.0, 1.0);
+            if (dusty && (++toneTick & 15) == 0) {   // the output filter follows the hits
+                const double hz = std::min(sr * 0.45, postHzBase * (0.8 + 1.6 * std::sqrt(hit)));   // tails sit below the base, hits open well above it
+                for (int k = 0; k < 2; k++) post[k].set(Svf::lowpass, sr, hz, 0.7);
+            }
             if (c == 1 || c == 5) for (auto& v : x) v = std::tanh(v * (1 + 1.5 * a)) / (1 + 0.5 * a);   // tape warmth
             if (c == 7) for (auto& v : x) v = std::tanh(v * (1 + 3 * a)) / std::tanh(1 + 3 * a) * 0.9;   // modern loudness
             if (rate > 0) {
@@ -457,15 +478,24 @@ private:
                 }
                 x[0] = hold[0]; x[1] = hold[1];
                 if (c == 2) for (auto& v : x) v = std::tanh(v * 1.3) / 1.2;   // the MPC's warm converter
+                if (c == 3) for (auto& v : x) v = std::tanh(v * 1.6) / 1.35;  // the SP's hot input stage: transients round off and thicken
             }
             if (c == 5 || c == 6) {   // wow / flutter through a short modulated delay
                 wowPh += (c == 5 ? 0.9 : 0.55) / sr; if (wowPh >= 1) wowPh -= 1;
                 const double d = (0.004 + 0.0012 * a * std::sin(2 * kPi * wowPh) + 0.0003 * a * std::sin(2 * kPi * wowPh * 11.3)) * sr;
                 for (int k = 0; k < 2; k++) { wowLine[k].push((float)x[k]); x[k] = wowLine[k].read(d); }
             }
-            for (int k = 0; k < 2; k++) x[k] = hp[k].process(post[k].process(x[k]));
-            if (c == 5) for (auto& v : x) v += hiss.next() * 0.002 * a;
-            if (c == 6) { const double cr = hiss.next(); if (std::abs(cr) > 0.9997) crackle = cr * 0.25 * a; crackle *= 0.9; for (auto& v : x) v += crackle + hiss.next() * 0.0006 * a; }
+            for (int k = 0; k < 2; k++) { x[k] = hp[k].process(post[k].process(x[k])); if (dusty) x[k] = body[k].process(x[k]); }
+            // the dust lives inside the hits: full under a hit, a faint floor between them
+            const double gate = 0.06 + 0.94 * dust;
+            if (c == 5) for (auto& v : x) v += hiss.next() * 0.0025 * a * (0.3 + 0.7 * dust);
+            if (c == 6) {
+                const double cr = hiss.next();
+                if (std::abs(cr) > 1.0 - 0.0006 * (0.15 + dust)) crackle = cr * 0.22 * a;   // pops land more often while a hit rings
+                crackle *= 0.88;
+                const double surf = hissLp += (hiss.next() - hissLp) * 0.25;   // surface noise, a little darker than white
+                for (auto& v : x) v += (crackle + surf * 0.004 * a) * gate;
+            }
             L[i] = (float)(dry[0] + (x[0] - dry[0]) * a); R[i] = (float)(dry[1] + (x[1] - dry[1]) * a);
         }
     }
@@ -475,6 +505,6 @@ private:
     std::array<std::array<DrumVoice, 2>, kPads> voices; std::array<int, kPads> cur{};
     std::vector<Ev> queue; drum::Rng rng, hiss;
     CompDsp comp; VerbDsp verb; std::vector<float> sendL, sendR;
-    Svf aa[2], post[2], hp[2]; double hold[2] = {}, crushPh = 0, wowPh = 0, crackle = 0; std::array<DelayLine, 2> wowLine; int lastChar = -1;
+    Svf aa[2], post[2], hp[2], body[2]; double hold[2] = {}, crushPh = 0, wowPh = 0, crackle = 0, hissLp = 0, postHzBase = 20000, envFast = 0, envDust = 0, envPk = 0; unsigned toneTick = 0; std::array<DelayLine, 2> wowLine; int lastChar = -1;
 };
 } // namespace lgn

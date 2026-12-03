@@ -187,6 +187,64 @@ S("FX", "White Crash", 24, decay=1500, pitch=0, pdecay=100, tone=75, color=0, se
 S("FX", "Vinyl Scratch", 24, decay=120, pitch=24, pdecay=40, tone=50, color=90, drive=30)
 S("FX", "Reverse Tail", 9, decay=900, tone=40, color=95, send=90)
 
+# ---------------------------------------------------------------- artist-lane sounds (the six style tabs)
+# grimy NY: dark knocking kicks, cracking snares with a room, gritty hats
+S("Kick", "Grime Kick", 3, tune=-2, decay=300, pitch=7, pdecay=24, tone=32, snap=40, ndecay=22, color=45, drive=55, click=30)
+S("Kick", "Knock Kick", 3, decay=220, pitch=9, pdecay=20, tone=40, snap=55, ndecay=18, color=35, drive=45, click=45)
+S("Snare", "Concrete Snare", 8, tune=-2, decay=190, pitch=3, pdecay=16, tone=42, snap=80, ndecay=260, color=65, drive=50, click=55, send=25)
+S("Snare", "Cold Crack Snare", 8, tune=3, decay=140, pitch=3, pdecay=14, tone=55, snap=85, ndecay=200, color=45, drive=40, click=75, send=15)
+S("Hat", "Rust Hat", 13, decay=45, tone=30, color=75, drive=35, vel=60)
+S("Open Hat", "Rust Open Hat", 14, decay=280, tone=32, color=70, drive=30)
+S("Perc", "Gutter Rim", 11, tune=-3, decay=45, color=85, drive=45, click=25)
+S("Clap", "Basement Snap", 10, tune=-4, decay=120, tone=38, color=70, drive=30, click=20, send=30)
+S("Cymbal", "Dark Ride", 15, tune=-3, decay=1800, tone=45, color=25, snap=20, ndecay=500, click=45)
+# psychedelic trap: punchy kicks, distorted booms, wet snares and rims
+S("Kick", "Astro Kick", 2, tune=-1, decay=340, pitch=30, pdecay=28, click=50, color=55, drive=35, tone=60)
+S("808", "Astro 808", 4, decay=2600, pitch=12, pdecay=34, color=70, drive=60, click=25)
+S("808", "Haze 808 Sub", 4, tune=-1, decay=3000, pitch=6, pdecay=40, color=35, drive=25, click=15)
+S("Snare", "Astro Snare", 7, tune=1, decay=160, pitch=9, pdecay=13, tone=62, snap=78, ndecay=230, color=30, click=40, drive=30, send=45)
+S("Clap", "Haze Clap", 9, decay=340, tone=50, color=55, drive=25, send=60)
+S("Hat", "Astro Hat", 13, decay=34, tone=78, color=45, click=20, drive=15)
+S("Open Hat", "Haze Open Hat", 14, decay=520, tone=70, color=55, send=30)
+S("Perc", "Cave Rim", 11, tune=-2, decay=50, color=55, drive=30, click=30, send=70)
+S("FX", "Siren Zap", 23, tune=5, decay=600, pitch=24, pdecay=300, color=50, drive=30, send=50)
+# soul chops, 808 heartbreak, industrial and stadium
+S("Kick", "Soul Chop Kick", 3, tune=1, decay=260, pitch=8, pdecay=22, tone=50, snap=50, ndecay=20, color=40, drive=30, click=40)
+S("Snare", "Linn Snare Hard", 8, tune=1, decay=170, pitch=3, pdecay=15, tone=62, snap=80, ndecay=240, color=60, drive=25, click=60, send=30)
+S("Kick", "Heartbreak Kick", 0, tune=-2, decay=1400, pitch=4, pdecay=24, click=22, tone=40, color=20)
+S("Clap", "Heartbreak Clap", 9, decay=380, tone=48, color=50, send=55)
+S("Tom", "Taiko Tom", 17, tune=-9, decay=800, pitch=6, pdecay=70, snap=35, ndecay=90, color=70, click=45, drive=25, send=40)
+S("Kick", "Distorted Room Kick", 1, tune=-2, decay=600, pitch=26, pdecay=24, snap=45, ndecay=22, click=60, drive=100, color=70, send=20)
+S("Snare", "Scream Snare", 6, tune=-3, decay=220, pitch=7, pdecay=16, tone=85, snap=95, ndecay=300, color=65, drive=100, click=70)
+S("Clap", "Gospel Clap", 9, decay=300, tone=55, color=95, send=40)
+# melodic, glossy trap: softer kicks, smooth 808s, wet snaps
+S("Kick", "Silk Kick", 2, decay=300, pitch=26, pdecay=26, click=35, color=35, drive=10, tone=50)
+S("808", "Glide 808", 4, decay=2200, pitch=5, pdecay=30, color=25, drive=15, click=15)
+S("Snare", "Velvet Snare", 7, tune=-1, decay=150, pitch=7, pdecay=14, tone=55, snap=65, ndecay=200, color=20, click=25, send=40)
+S("Clap", "Wet Snap", 10, tune=1, decay=130, tone=58, color=40, click=30, send=65)
+S("Hat", "Silk Hat", 13, decay=40, tone=72, color=35, click=12)
+S("Open Hat", "Silk Open Hat", 14, decay=420, tone=70, color=45, send=25)
+S("Perc", "Bounce Perc", 22, tune=7, decay=220, pitch=14, pdecay=20, color=30, send=35)
+S("Perc", "Glass Rim", 11, tune=4, decay=30, color=25, click=45, send=40)
+# loose crate-dug boom bap off library records
+S("Kick", "Crate Kick", 3, tune=-1, decay=340, pitch=5, pdecay=30, tone=30, snap=30, ndecay=25, color=55, drive=40, click=20)
+S("Snare", "Thin Crunch Snare", 8, tune=4, decay=120, pitch=3, pdecay=14, tone=40, snap=75, ndecay=180, color=70, drive=60, click=45)
+S("Snare", "Library Snare", 8, tune=-1, decay=200, pitch=3, pdecay=18, tone=38, snap=70, ndecay=280, color=75, drive=30, click=35, send=30)
+S("Hat", "Loose Hat", 13, decay=75, tone=38, color=60, drive=25, vel=85)
+S("Open Hat", "Library Open Hat", 14, decay=300, tone=38, color=60, drive=20)
+S("Tom", "Villain Tom", 17, tune=-3, decay=380, pitch=4, pdecay=40, snap=30, ndecay=60, color=65, click=30, drive=30)
+S("Perc", "Dusty Bongo", 19, tune=10, decay=120, pitch=2, pdecay=12, color=55, click=20, drive=20)
+S("Perc", "Tape Rim", 11, decay=40, color=75, click=15, drive=25)
+# Atlanta trap: hard clean kicks, sliding 808s, crisp snares, fast hats
+S("Kick", "ATL Kick", 2, tune=1, decay=280, pitch=32, pdecay=24, click=60, color=55, drive=30, tone=70)
+S("808", "ATL 808", 4, decay=2000, pitch=12, pdecay=28, color=50, drive=40, click=30)
+S("Snare", "ATL Snare", 7, tune=3, decay=120, pitch=11, pdecay=11, tone=78, snap=80, ndecay=160, color=10, click=55, drive=25)
+S("Clap", "ATL Clap", 9, decay=200, tone=66, color=25, drive=25, click=25)
+S("Hat", "ATL Hat", 13, tune=1, decay=30, tone=88, color=42, click=25)
+S("Open Hat", "ATL Open Hat", 14, decay=280, tone=85, color=45)
+S("Perc", "ATL Rim", 11, tune=3, decay=30, color=35, drive=25, click=40)
+S("Perc", "Triplet Knock", 22, tune=9, decay=90, pitch=14, pdecay=10, color=15)
+
 SOUND_BY_NAME = {n: (c, d) for c, n, d in SOUNDS}
 
 # ---------------------------------------------------------------- kits
@@ -281,10 +339,69 @@ kit("Melodic", "Rage 808 Keys", ["Rage Kick", "Rage Snare", "Distorted Clap", "R
 kit("Melodic", "Simmons Tom Keys", ["Synthwave Kick", "Gated Snare", "Big Room Clap", "House Hat", "House Open Hat", "Simmons Tom Mid", "Electro Tom", "Crash"], char=1, amount=30, vsize=55, melodic=6)
 kit("Melodic", "Log Drum Keys", ["Afro Kick", "808 Snare Tight", "Tight Clap", "Shaker", "House Open Hat", "FM Log Drum", "Woodblock", "Cabasa"], char=1, amount=30, melodic=6)
 kit("Melodic", "FM Bell Keys", ["Deep House Kick", "Brush Snare", "Snap Big", "Shaker Soft", "Long Open Hat", "FM Bell", "FM Marimba", "Noise Sweep"], char=5, amount=40, vsize=85, melodic=6)
+# ---------------------------------------------------------------- artist style tabs (hand-tuned, not multiplied through the machines)
+G = "Griselda Style"
+kit(G, "Grime Season", ["Grime Kick", "Concrete Snare", "Basement Snap", "Rust Hat", "Rust Open Hat", "Villain Tom", "Gutter Rim", "Dark Ride"], char=3, amount=70, glue=40, clip=30, vsize=30, human=25)
+kit(G, "Butcher Block", ["Knock Kick", "Cold Crack Snare", "Lo-Fi Clap", "Rust Hat", "Pedal Hat", "Conga Low", "Gutter Rim", "Ride"], char=3, amount=75, glue=45, clip=35, human=20)
+kit(G, "Buffalo Winter", ["Grime Kick", "Cold Crack Snare", "Basement Snap", "Dusty Hat", "Rust Open Hat", "Acoustic Tom Floor", "Rim Wood", "Dark Ride"], char=2, amount=75, glue=35, vsize=40, human=25)
+kit(G, "No Hats Needed", ["Knock Kick", "Concrete Snare", "Basement Snap", "Rust Hat", "Rust Open Hat", "Villain Tom", "Gutter Rim", "Reverse Tail"], char=3, amount=80, glue=50, clip=40, human=20, levels=[0, 0, 0, -8, -6, 0, 0, -3])
+kit(G, "Flygod Drums", ["Crate Kick", "Concrete Snare", "Snap Low", "Rust Hat", "Lo-Fi Open Hat", "Timbale", "Gutter Rim", "China"], char=6, amount=70, glue=40, human=25)
+kit(G, "Pyrex Room", ["Grime Kick", "Rock Snare", "Basement Snap", "Lo-Fi Hat", "Rust Open Hat", "Acoustic Tom Rack", "Rimshot Snare", "Dark Ride"], char=2, amount=65, glue=35, vsize=55, human=20)
+kit(G, "Tuned Down Grime", ["Grime Kick", "Concrete Snare", "Basement Snap", "Rust Hat", "Rust Open Hat", "Villain Tom", "Gutter Rim", "Dark Ride"], char=3, amount=85, glue=45, clip=40, human=25, tunes=[-2, -3, -3, -2, -2, -3, -3, -2])
+kit(G, "Mobsta Knock", ["Knock Kick", "Cold Crack Snare", "Finger Snap", "Rust Hat", "Pedal Hat", "Dusty Bongo", "Tape Rim", "Ride Bell"], char=3, amount=60, glue=50, clip=45, human=15)
+
+T = "Travis Scott Style"
+kit(T, "Astro Night", ["Astro Kick", "Astro Snare", "Haze Clap", "Astro Hat", "Haze Open Hat", "Astro 808", "Cave Rim", "Reverse Tail"], char=7, amount=40, glue=35, clip=35, vsize=75, human=8, melodic=6)
+kit(T, "Rodeo Haze", ["Astro Kick", "Astro Snare", "Haze Clap", "Trap Hat", "Haze Open Hat", "Haze 808 Sub", "Cave Rim", "Siren Zap"], char=5, amount=45, glue=30, vsize=80, human=8, melodic=6)
+kit(T, "Cactus Bounce", ["Trap Kick", "Clap Snare", "Haze Clap", "Astro Hat", "Trap Open Hat", "Astro 808", "Cave Rim", "Noise Sweep"], char=7, amount=45, glue=35, clip=40, vsize=70, human=6, melodic=6)
+kit(T, "Sicko Switch", ["Rage Kick", "Astro Snare", "Distorted Clap", "Rage Hat", "Haze Open Hat", "Rage 808 Boom", "Cave Rim", "Siren Zap"], char=7, amount=60, glue=45, clip=55, vsize=70, human=5, melodic=6)
+kit(T, "Utopia Smoke", ["Astro Kick", "Velvet Snare", "Haze Clap", "Astro Hat", "Haze Open Hat", "Haze 808 Sub", "Simmons Tom Low", "Reverse Tail"], char=1, amount=40, glue=30, vsize=90, human=8, melodic=6)
+kit(T, "Wet Rims", ["Astro Kick", "Astro Snare", "Wet Snap", "Astro Hat", "Haze Open Hat", "Astro 808", "Cave Rim", "Laser Zap"], char=7, amount=35, glue=30, vsize=85, human=6, melodic=6)
+kit(T, "Highest Room", ["Distorted Room Kick", "Gated Snare", "Haze Clap", "Rage Hat", "Sizzle Hat", "Astro 808", "Cave Rim", "Trash Crash"], char=7, amount=55, glue=45, clip=50, vsize=80, human=5, melodic=6)
+kit(T, "Psychedelic Tape", ["Astro Kick", "Astro Snare", "Haze Clap", "Astro Hat", "Haze Open Hat", "Haze 808 Sub", "Cave Rim", "Siren Zap"], char=5, amount=70, glue=30, vsize=80, human=10, melodic=6)
+
+K = "Kanye Style"
+kit(K, "Chipmunk Soul", ["Soul Chop Kick", "Linn Snare Hard", "Snap Big", "Dusty Hat", "Lo-Fi Open Hat", "Tambourine", "Rim Wood", "Crash"], char=2, amount=65, glue=40, vsize=40, human=20)
+kit(K, "College Drums", ["Boom Bap Kick", "Linn Snare Hard", "Gospel Clap", "House Hat", "Pedal Hat", "Conga High", "Rim Wood", "Tambourine Shake"], char=4, amount=60, glue=35, human=20)
+kit(K, "Heartbreak 808", ["Heartbreak Kick", "808 Snare Snappy", "Heartbreak Clap", "808 Hat Closed", "808 Open Hat", "Taiko Tom", "808 Rim", "808 Cymbal"], char=1, amount=40, glue=25, vsize=80, human=5)
+kit(K, "Taiko Heartbreak", ["Heartbreak Kick", "Gated Snare", "Heartbreak Clap", "808 Hat Closed", "808 Open Hat", "Taiko Tom", "Woodblock", "808 Cymbal"], char=1, amount=45, glue=30, vsize=85, human=8, melodic=6)
+kit(K, "Twisted Fantasy", ["Acoustic Kick Open", "Acoustic Snare Fat", "Gospel Clap", "House Hat", "Long Open Hat", "Taiko Tom", "Rimshot Snare", "Crash"], char=7, amount=40, glue=45, vsize=75, human=15)
+kit(K, "Industrial Scream", ["Distorted Room Kick", "Scream Snare", "Distorted Clap", "Rage Hat", "Sizzle Hat", "Electro Tom", "Distorted Cowbell", "Noise Burst"], char=7, amount=70, glue=55, clip=60, vsize=40, human=5)
+kit(K, "Gospel Stomp", ["Rock Kick", "Rimshot Snare", "Gospel Clap", "Tambourine", "Tambourine Shake", "Acoustic Tom Floor", "Snap Big", "Crash"], char=2, amount=55, glue=40, vsize=60, human=25)
+kit(K, "Soul Loop Breaks", ["Soul Chop Kick", "Funk Snare", "Loose Clap", "Shuffle Hat", "Lo-Fi Open Hat", "Bongo", "Rim Wood", "Ride"], char=6, amount=65, glue=35, human=30)
+
+D_ = "Don Toliver Style"
+kit(D_, "Silk Bounce", ["Silk Kick", "Velvet Snare", "Wet Snap", "Silk Hat", "Silk Open Hat", "Glide 808", "Glass Rim", "Reverse Tail"], char=7, amount=30, glue=30, vsize=70, human=8, melodic=6)
+kit(D_, "Lemonade Nights", ["Silk Kick", "Pop Snare", "Wet Snap", "Silk Hat", "Silk Open Hat", "Glide 808", "Bounce Perc", "Splash"], char=1, amount=35, glue=30, vsize=75, human=8, melodic=6)
+kit(D_, "Heaven Glide", ["Silk Kick", "Velvet Snare", "Haze Clap", "Trap Hat", "Silk Open Hat", "Haze 808 Sub", "Glass Rim", "Noise Sweep"], char=5, amount=45, glue=25, vsize=85, human=10, melodic=6)
+kit(D_, "Cardigan Groove", ["Pop Kick", "Velvet Snare", "Finger Snap", "Silk Hat", "Pedal Hat", "Glide 808", "Bounce Perc", "Shaker"], char=1, amount=30, glue=30, vsize=60, human=12, melodic=6)
+kit(D_, "After Party Snaps", ["Silk Kick", "Snap Tight", "Wet Snap", "Silk Hat", "Silk Open Hat", "Glide 808", "Glass Rim", "FM Bell"], char=7, amount=30, glue=30, vsize=70, human=6, melodic=6)
+kit(D_, "Love Sick Room", ["Silk Kick", "Velvet Snare", "Heartbreak Clap", "Silk Hat", "Silk Open Hat", "Glide 808", "Simmons Tom High", "Reverse Tail"], char=1, amount=40, glue=25, vsize=90, human=8, melodic=6)
+kit(D_, "Melodic Pluck Kit", ["Silk Kick", "Velvet Snare", "Wet Snap", "Silk Hat", "Silk Open Hat", "Bounce Perc", "Glass Rim", "FM Pluck"], char=7, amount=30, glue=30, vsize=70, human=6, melodic=6)
+
+M = "MF DOOM Style"
+kit(M, "Villain Crate", ["Crate Kick", "Library Snare", "Snap Low", "Loose Hat", "Library Open Hat", "Villain Tom", "Tape Rim", "Ride"], char=6, amount=75, glue=35, human=35)
+kit(M, "Metal Face Drums", ["Crate Kick", "Thin Crunch Snare", "Lo-Fi Clap", "Loose Hat", "Library Open Hat", "Dusty Bongo", "Tape Rim", "China"], char=3, amount=80, glue=40, clip=35, human=30)
+kit(M, "Mask Dust", ["Dusty Kick", "Library Snare", "Loose Clap", "Loose Hat", "Lo-Fi Open Hat", "Villain Tom", "Rim Wood", "Ride Bell"], char=6, amount=85, glue=30, human=40)
+kit(M, "Rhinestone Loop", ["Crate Kick", "Thin Crunch Snare", "Snap Low", "Shuffle Hat", "Library Open Hat", "Dusty Bongo", "Woodblock", "Tambourine"], char=2, amount=75, glue=35, human=35)
+kit(M, "Cartoon Library", ["Jazz Kick", "Brush Snare", "Finger Snap", "Loose Hat", "Pedal Hat", "Conga High", "Woodblock", "Ride"], char=6, amount=70, glue=25, vsize=45, human=40)
+kit(M, "Supervillain SP", ["Crate Kick", "Thin Crunch Snare", "Lo-Fi Clap", "Loose Hat", "Library Open Hat", "Villain Tom", "Tape Rim", "Vinyl Scratch"], char=3, amount=90, glue=40, clip=40, human=30, tunes=[-2, -2, -2, 0, 0, -2, 0, 0])
+kit(M, "Basement Tape", ["Crate Kick", "Library Snare", "Snap Low", "Loose Hat", "Library Open Hat", "Villain Tom", "Tape Rim", "Ride"], char=5, amount=80, glue=35, human=35)
+
+B = "Lil Baby Style"
+kit(B, "ATL Hard", ["ATL Kick", "ATL Snare", "ATL Clap", "ATL Hat", "ATL Open Hat", "ATL 808", "ATL Rim", "Crash"], char=7, amount=45, glue=40, clip=40, vsize=30, human=4, melodic=6)
+kit(B, "Pain Bounce", ["ATL Kick", "ATL Snare", "Trap Clap", "ATL Hat", "ATL Open Hat", "ATL 808", "Triplet Knock", "Reverse Tail"], char=7, amount=40, glue=35, clip=35, vsize=45, human=4, melodic=6)
+kit(B, "Drip Snaps", ["ATL Kick", "Snap Tight", "ATL Clap", "ATL Hat", "ATL Open Hat", "ATL 808", "ATL Rim", "Splash"], char=7, amount=40, glue=35, clip=40, human=4, melodic=6)
+kit(B, "Southside Slide", ["Trap Kick", "ATL Snare", "ATL Clap", "Trap Hat", "Trap Open Hat", "808 Boom Distorted", "ATL Rim", "Crash"], char=7, amount=50, glue=40, clip=45, human=4, melodic=6)
+kit(B, "Harder Than Ever", ["ATL Kick", "Drill Snare", "Distorted Clap", "ATL Hat", "ATL Open Hat", "ATL 808", "ATL Rim", "Trash Crash"], char=7, amount=60, glue=45, clip=55, human=3, melodic=6)
+kit(B, "Melodic Pain", ["ATL Kick", "ATL Snare", "Haze Clap", "ATL Hat", "ATL Open Hat", "Glide 808", "Triplet Knock", "FM Bell"], char=1, amount=35, glue=30, vsize=60, human=5, melodic=6)
+kit(B, "Clean Drip", ["ATL Kick", "ATL Snare", "ATL Clap", "ATL Hat", "ATL Open Hat", "ATL 808", "ATL Rim", "Crash"], char=0, amount=0, glue=30, clip=25, human=3, melodic=6)
+ARTIST_TABS = (G, T, K, D_, M, B)
+
 # every kit again through the other machines, so any genre can sound vintage or modern
 MACHINES = [("SP-1200", 3, 80), ("MPC60", 2, 80), ("Cassette", 5, 80), ("Vinyl", 6, 80), ("Modern", 7, 60), ("LinnDrum", 4, 70)]
 for cat, name, vals in list(STRIKE):
-    if cat in ("Melodic",): continue
+    if cat in ("Melodic",) + ARTIST_TABS: continue
     for mname, mchar, mamt in MACHINES:
         if vals["character"] == mchar: continue
         if cat in ("Vintage",) and mname in ("Modern",): continue

@@ -3,7 +3,8 @@ function AETHER_PRESETS(D, TRIMS) {
 TRIMS = TRIMS || {};
 const CATS = ['Pads', 'Atmospheres', 'Keys', 'Lo-Fi & Dusty', 'Bells & Mallets', 'Plucks', 'Leads', 'Synth Bass', '808 & Sub', 'Strings',
   'Brass & Winds', 'Choir & Vox', 'Organs', 'Guitars & World', 'Arps & Sequences', 'Pulses & Gates', 'Drones', 'Textures & Noise',
-  'Granular', 'Sweeps & FX', 'Trap & Drill', 'Soul & Boom Bap', 'Cinematic', 'Modern Hip Hop'];
+  'Granular', 'Sweeps & FX', 'Trap & Drill', 'Soul & Boom Bap', 'Cinematic', 'Modern Hip Hop',
+  'Griselda Style', 'Travis Scott Style', 'Kanye Style', 'Don Toliver Style', 'MF DOOM Style', 'Lil Baby Style'];
 
 /* ---------- building blocks ---------- */
 const lay = (mode, o) => Object.assign({ on: 1, mode: mode }, o || {});
@@ -115,7 +116,8 @@ const CAT_KIT = {
   'Pads': 'pad', 'Atmospheres': 'pad', 'Keys': 'keys', 'Lo-Fi & Dusty': 'keys', 'Bells & Mallets': 'bell', 'Plucks': 'pluck', 'Leads': 'lead',
   'Synth Bass': 'bass', '808 & Sub': 's808', 'Strings': 'strings', 'Brass & Winds': 'brass', 'Choir & Vox': 'vox', 'Organs': 'organ',
   'Guitars & World': 'guitar', 'Arps & Sequences': 'arp', 'Pulses & Gates': 'pad', 'Drones': 'drone', 'Textures & Noise': 'texture',
-  'Granular': 'texture', 'Sweeps & FX': 'fx', 'Trap & Drill': 'bell', 'Soul & Boom Bap': 'keys', 'Cinematic': 'cine', 'Modern Hip Hop': 'bell'
+  'Granular': 'texture', 'Sweeps & FX': 'fx', 'Trap & Drill': 'bell', 'Soul & Boom Bap': 'keys', 'Cinematic': 'cine', 'Modern Hip Hop': 'bell',
+  'Griselda Style': 'keys', 'Travis Scott Style': 'pad', 'Kanye Style': 'keys', 'Don Toliver Style': 'pad', 'MF DOOM Style': 'keys', 'Lil Baby Style': 'keys'
 };
 
 /* ---------- seeded variation ---------- */
@@ -2136,6 +2138,203 @@ A('Modern Hip Hop', ['Rage Riser', 'Tape Stop Drop', 'Siren Rage', 'Uplifter Rag
     'Laser Siren': p => { p.lfo[0] = { shp: 2, rate: 3, sync: 0, div: 1, fade: 0, rtg: 1, ph: 0 }; p.mods = [{ s: 'l1', d: 'B.pitch', a: 0.4, v: '' }]; p.L[1].aa = 0.02; p.L[0].on = 0; },
     'Stutter Rise': p => { p.fx.gate = { on: 1, pat: [1, 0, 1, 0, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1], div: '1/16', depth: 1, smooth: 0.1 }; }
   } });
+
+/* =========================================================== ARTIST STYLE TABS */
+/* Six producer-lane tabs. The tab names say whose sound they point at; preset names describe the sound. */
+
+/* ---------------- Griselda Style: grimy, eerie soul loops ---------------- */
+A('Griselda Style', ['Gutter Piano', 'Buffalo Keys', 'Cold Ivory', 'Basement Piano', 'Mafia Keys', 'Rusted Grand', 'Snowfall Keys', 'Butcher Keys'], {
+  L: [modal('Piano', Object.assign({ mbri: 0.28, mdec: 3, mhard: 0.35, minh: 0.55, vs: 0.6, det: 6 }, lp12(0.5), AMP(0.001, 1, 1, 0.8))),
+    noise(1, Object.assign({ ncol: 0.3, kt: 0, lvl: 0.08 }, AMP(0.001, 1, 1, 0.5)))],
+  lfo: [LF(6, 0.35)], mods: [['l1', 'A.pitch', 0.004]],
+  fx: fx(LOFI(0.8, { bits: 11, rate: 2.2, wow: 0.45, flut: 0.25, noise: 0.18, tone: 0.45 }), DRV(0.3, 1, 0.45), COMP(-18, 4, 3), REV(0.25, 2.2, 0.55, 1), EQ(2, -2, 900, -4))
+}, { vary: [['L.0.mbri', 0.2, 0.38], ['L.0.minh', 0.4, 0.7], ['fx.lofi.wow', 0.3, 0.6], ['fx.drv.amt', 0.15, 0.45]], kit: 'keys', tags: ['griselda', 'piano', 'grimy'] });
+
+A('Griselda Style', ['Grime Strings', 'Mob Strings', 'Cold Case Strings', 'Velvet Threat', 'Godfather Strings', 'Sinister Section', 'Flygod Strings', 'Concrete Violin'], {
+  L: [gran('Strings', Object.assign({ gpos: 0.45, gspr: 0.08, gsz: 0.6, gden: 0.7, spr: 0.7 }, lp12(0.5), AMP(0.15, 1, 1, 1.2))),
+    saw(Object.assign({ lvl: 0.2, uni: 4, det: 14, spr: 0.8 }, lp(0.32), AMP(0.4, 1, 0.9, 1.5)))],
+  lfo: [LF(0, 0.18)], mods: [['l1', 'A.pitch', 0.006]],
+  fx: fx(LOFI(0.75, { bits: 11, rate: 2, wow: 0.5, flut: 0.3, noise: 0.2, tone: 0.42 }), COMP(-18, 3, 2), REV(0.35, 3.5, 0.7, 0), EQ(1, -1, 1200, -3))
+}, { vary: [['L.0.gpos', 0.3, 0.6], ['L.1.lvl', 0.1, 0.3], ['fx.lofi.tone', 0.35, 0.5]], kit: 'strings', tags: ['griselda', 'strings', 'eerie'] });
+
+A('Griselda Style', ['Ghost Soul Vox', 'Crypt Choir', 'Funeral Soul', 'Haunted Hymn', 'Morgue Choir', 'Smoke Choir', 'Requiem Chop', 'Graveyard Aah'], {
+  L: [gran('Choir Aah', Object.assign({ crs: -5, gpos: 0.35, gspr: 0.12, gsz: 0.55, gden: 0.7, spr: 0.8 }, lp12(0.48), AMP(0.2, 1, 1, 1.5))),
+    vox(Object.assign({ crs: -12, lvl: 0.3, vow: 0.2, brth: 0.2, spr: 0.6 }, AMP(0.4, 1, 0.9, 1.5)))],
+  fx: fx(LOFI(0.8, { bits: 10, rate: 2.4, wow: 0.55, flut: 0.3, noise: 0.22, tone: 0.4 }), REV(0.45, 5, 0.85, 0), DLY(0.12, '1/4.', 0.35, { hc: 2500 }))
+}, { vary: [['L.0.crs', [-5, -7, -12, 0]], ['L.0.gpos', 0.2, 0.6], ['L.1.vow', 0, 0.5]], kit: 'vox', tags: ['griselda', 'choir', 'eerie'] });
+
+A('Griselda Style', ['Mob Organ', 'Rust Organ', 'Back Room Organ', 'Smoky Drawbars', 'Dim Light Organ', 'Cellar Organ', 'Wiseguy Organ', 'Velvet Rope Organ'], {
+  L: [wt('Drawbars', 0.55, Object.assign({ spr: 0.5, vs: 0.3 }, lp12(0.55), AMP(0.01, 1, 1, 0.3))),
+    wt('Drawbars', 0.3, Object.assign({ crs: -12, lvl: 0.4 }, lp12(0.45), AMP(0.01, 1, 1, 0.3)))],
+  fx: fx(DRV(0.4, 1, 0.45), CHO(0.4, 6, 0.3, 1), LOFI(0.7, { bits: 11, rate: 2, wow: 0.4, flut: 0.25, noise: 0.18, tone: 0.45 }), REV(0.25, 2, 0.5, 1))
+}, { vary: [['L.0.pos', 0.4, 0.75], ['fx.drv.amt', 0.25, 0.6]], kit: 'organ', tags: ['griselda', 'organ', 'grimy'] });
+
+/* ---------------- Travis Scott Style: psychedelic dark trap ---------------- */
+A('Travis Scott Style', ['Cactus Bloom Pad', 'Psychedelic Wash', 'Highest Haze', 'Flame Pad', 'Moonlit Mirage', 'Desert Trip Pad', 'Lucid Wash', 'Mirage Pad'], {
+  L: [saw(Object.assign({ uni: 7, det: 22, spr: 0.95, drift: 0.4 }, lp(0.34, 0.25), F(1.5, 3, 0.6, 3, 0.12), AMP(1, 2, 0.9, 4))),
+    wt('Ghost', 0.5, Object.assign({ crs: 12, lvl: 0.3, uni: 4, det: 18, spr: 0.9 }, lp(0.4), AMP(1.5, 2, 0.9, 4)))],
+  lfo: [LF(6, 0.12)], mods: [['l1', 'A.f1c', 0.08], ['l1', 'B.pos', 0.3]],
+  fx: fx(PHA(0.35, 0.12, 0.7, 0.4), REV(0.55, 8, 0.92, 3), DLY(0.2, '1/4.', 0.5, { hc: 2800 }), CHO(0.25, 0.3, 0.5, 1))
+}, { vary: [['L.0.f1c', 0.26, 0.42], ['L.0.det', 15, 32], ['L.1.wt', ['Ghost', 'Choir', 'Glass', 'Hollow']], ['L.0.crs', [0, -12]]], kit: 'pad', tags: ['travis', 'psychedelic', 'dark'] });
+
+A('Travis Scott Style', ['Haunted Flute', 'Astro Flute', 'Trip Flute', 'Mirage Whistle', 'Smoke Ring Flute', 'Sand Dune Flute', 'Phantom Flute', 'Lucid Flute'], {
+  L: [sine(Object.assign({ vs: 0.4, fm: 0.06, fmr: 2 }, AMP(0.06, 0.6, 0.85, 0.5))),
+    noise(0, Object.assign({ ncol: 0.7, lvl: 0.18, kt: 1 }, bp(0.62, 0.35), AMP(0.04, 0.3, 0.5, 0.4)))],
+  lfo: [LF(0, 5.2, { rtg: 1, fade: 0.4 })], mods: [['l1', '*.pitch', 0.008]],
+  g: { vmode: 2, glide: 0.06 },
+  fx: fx(LOFI(0.4, { bits: 12, rate: 1.3, wow: 0.6, flut: 0.35, noise: 0.05, tone: 0.6 }), REV(0.45, 5, 0.85, 0), DLY(0.3, '1/4.', 0.5, { hc: 3000 }))
+}, { vary: [['L.0.fm', 0, 0.15], ['L.1.lvl', 0.1, 0.3], ['fx.lofi.wow', 0.3, 0.8]], kit: 'lead', tags: ['travis', 'flute', 'eerie'] });
+
+A('Travis Scott Style', ['Warped Bell', 'Melting Bell', 'Trip Bells', 'Wobble Chime', 'Bent Music Box', 'Psych Bell', 'Lucid Chime', 'Fever Bell'], {
+  L: [modal('Bell', Object.assign({ mdec: 2.4, mbri: 0.5, mhard: 0.5, spr: 0.5 }, AMP(0.001, 1, 1, 1.2))),
+    modal('Music Box', Object.assign({ crs: 12, lvl: 0.3, mdec: 1.6, mbri: 0.55 }, AMP(0.001, 1, 1, 1)))],
+  lfo: [LF(0, 0.6)], mods: [['l1', '*.pitch', 0.012]],
+  fx: fx(LOFI(0.6, { bits: 12, rate: 1.5, wow: 0.8, flut: 0.4, noise: 0.08, tone: 0.55 }), REV(0.45, 6, 0.9, 2), DLY(0.25, '1/8.', 0.5, { hc: 3500 }))
+}, { vary: [['L.0.mdl', ['Bell', 'Glock', 'Vibes', 'Crystal']], ['mods.0.a', 0.006, 0.02], ['fx.lofi.wow', 0.5, 1]], kit: 'bell', tags: ['travis', 'bell', 'warped'] });
+
+A('Travis Scott Style', ['808 Astro', '808 Flame', '808 Cactus', '808 Highest', '808 Haze', '808 Mirage', '808 Lucid', '808 Desert'], {
+  L: [sine(Object.assign({ vs: 0.3, fold: 0.3, sub: 0.25 }, AMP(0.001, 3, 0.4, 0.3)))],
+  me: [ME(0, 0.05, 0, 0.04)], mods: [['e1', 'A.pitch', 0.45]],
+  g: { vmode: 2, glide: 0.12, gmode: 1 },
+  fx: fx(DRV(0.65, 3, 0.45), COMP(-16, 4, 1), DRY)
+}, { vary: [['fx.drv.type', [3, 2, 1]], ['fx.drv.amt', 0.45, 0.85], ['L.0.fold', 0.12, 0.42], ['L.0.ad', 2, 4], ['g.glide', 0.08, 0.16]], kit: 's808', tags: ['808', 'travis', 'distorted'] });
+
+/* ---------------- Kanye Style: chipmunk soul, gospel, heartbreak synths, industrial, stadium ---------------- */
+A('Kanye Style', ['Chipmunk Soul', 'Pitched Soul Vox', 'Soul Sped Up', 'Gospel Pitch Chop', 'Sped Up Hook', 'Chop Hook', 'Soul Sister Chop', 'Church Chop Up'], {
+  L: [gran('Vox', Object.assign({ crs: 7, gpos: 0.4, gspr: 0.04, gsz: 0.45, gden: 0.75, spr: 0.5 }, lp12(0.7), AMP(0.005, 1, 1, 0.25))),
+    gran('Choir Chord', Object.assign({ crs: 7, lvl: 0.4, gpos: 0.5, gsz: 0.5, gden: 0.6, spr: 0.6 }, AMP(0.005, 1, 1, 0.25)))],
+  fx: fx(LOFI(0.6, { bits: 12, rate: 1.6, wow: 0.2, flut: 0.12, noise: 0.12, tone: 0.6 }), COMP(-18, 4, 3), REV(0.2, 1.6, 0.5, 1), EQ(1, 2, 1800, -1))
+}, { vary: [['L.0.crs', [5, 7, 12]], ['L.0.gpos', 0.25, 0.7], ['L.1.src', ['Choir Chord', 'Strings', 'Organ Chord']]], kit: 'vox', tags: ['kanye', 'soul', 'chipmunk'] });
+
+A('Kanye Style', ['Gospel Choir Swell', 'Hallelujah Pad', 'Praise Choir', 'Gospel Stack', 'Revival Choir', 'Choir Room Hymn', 'Testimony Choir', 'Sunday Swell'], {
+  L: [gran('Choir Chord', Object.assign({ gpos: 0.45, gspr: 0.1, gsz: 0.7, gden: 0.75, spr: 0.8 }, lp12(0.62), AMP(0.4, 1, 1, 2))),
+    wt('Drawbars', 0.6, Object.assign({ lvl: 0.35, spr: 0.4 }, lp12(0.55), AMP(0.2, 1, 1, 1.5)))],
+  fx: fx(CHO(0.25, 5.5, 0.25, 1), REV(0.45, 4.5, 0.85, 0), COMP(-16, 3, 2))
+}, { vary: [['L.0.gpos', 0.3, 0.6], ['L.1.lvl', 0.2, 0.5]], kit: 'vox', tags: ['kanye', 'gospel', 'choir'] });
+
+A('Kanye Style', ['Heartbreak Lead', 'Frozen Brass', 'Cold Heart Pad', 'Lonely Lead', 'Winter Synth Strings', 'Glass Heart Pad', 'Numb Lead', 'Bittersweet Brass'], {
+  L: [saw(Object.assign({ uni: 4, det: 12, spr: 0.7 }, lp(0.45, 0.2, { f1v: 0.4 }), F(0.05, 0.8, 0.5, 0.6, 0.2), AMP(0.05, 1, 0.85, 1.2))),
+    sq(Object.assign({ crs: -12, lvl: 0.35, pw: 0.4 }, lp(0.4), AMP(0.05, 1, 0.85, 1.2)))],
+  fx: fx(CHO(0.35, 0.5, 0.5, 0), REV(0.45, 5, 0.85, 0), DLY(0.2, '1/4', 0.4, { hc: 3500 }))
+}, { vary: [['L.0.f1c', 0.35, 0.55], ['L.0.uni', 1, 6], ['L.1.crs', [-12, 0]]], kit: 'lead', tags: ['kanye', 'heartbreak', 'synth'],
+  over: { 'Cold Heart Pad': p => { for (const L of p.L) { L.aa = 0.8; L.ar = 3; } }, 'Glass Heart Pad': p => { for (const L of p.L) { L.aa = 0.9; L.ar = 3.5; } p.L[1].mode = 'wt'; p.L[1].wt = 'Glass'; p.L[1].pos = 0.5; },
+    'Winter Synth Strings': p => { for (const L of p.L) { L.aa = 0.35; L.ar = 1.8; } } } });
+
+A('Kanye Style', ['Scream Synth', 'Grind Bass', 'Rubber Siren', 'Riot Buzz', 'Iron Bass', 'Abrasive Lead', 'Steel Growl', 'Warehouse Buzz'], {
+  L: [saw(Object.assign({ crs: -12, uni: 2, det: 8 }, lp(0.55, 0.35), F(0.001, 0.25, 0.3, 0.2, 0.25), AMP(0.002, 0.6, 0.9, 0.15))),
+    sq(Object.assign({ crs: -12, lvl: 0.6, pw: 0.3, fold: 0.3 }, AMP(0.002, 0.6, 0.9, 0.15)))],
+  g: { vmode: 2, glide: 0.04 },
+  fx: fx(DRV(0.85, 3, 0.55), COMP(-14, 5, 2), REV(0.12, 1.2, 0.4, 1))
+}, { vary: [['L.0.f1c', 0.4, 0.7], ['fx.drv.type', [3, 2, 4]], ['L.1.fold', 0.1, 0.6]], kit: 'bass', tags: ['kanye', 'industrial', 'distorted'] });
+
+A('Kanye Style', ['Lone Note Piano', 'Arena Grand', 'Fanfare Stab', 'Royal Brass Stab', 'Opera Keys', 'Toast Piano', 'Crown Keys', 'Victory Stab'], {
+  L: [modal('Piano', Object.assign({ mbri: 0.55, mdec: 4, mhard: 0.5, minh: 0.3, vs: 0.75 }, AMP(0.001, 1, 1, 1.4))),
+    wt('Brass', 0.6, Object.assign({ lvl: 0.0, uni: 3, det: 8 }, lp(0.5), AMP(0.01, 0.4, 0.6, 0.4)))],
+  fx: fx(COMP(-16, 3, 2), REV(0.4, 4.5, 0.85, 0), EQ(1, 0, 1000, 1))
+}, { vary: [['L.0.mbri', 0.45, 0.65]], kit: 'keys', tags: ['kanye', 'piano', 'stadium'],
+  over: { 'Fanfare Stab': p => { p.L[1].lvl = 0.8; p.L[0].lvl = 0.5; }, 'Royal Brass Stab': p => { p.L[1].lvl = 0.9; p.L[0].lvl = 0.3; }, 'Victory Stab': p => { p.L[1].lvl = 0.7; p.L[1].crs = -12; } } });
+
+/* ---------------- Don Toliver Style: glossy, wavy, melodic ---------------- */
+A('Don Toliver Style', ['Silk Pluck', 'Velvet Guitar', 'Cardigan Pluck', 'Lemonade Pluck', 'Heaven Pluck', 'Sunset Guitar', 'Wavy Pluck', 'Glossy Strum'], {
+  L: [pluck(Object.assign({ pdec: 2, pdmp: 0.45, ppos: 0.3, pexc: 0.4, vs: 0.6, spr: 0.4 }, lp12(0.7), AMP(0.001, 1, 1, 0.6)))],
+  fx: fx(CHO(0.45, 0.7, 0.5, 0), REV(0.35, 3.5, 0.75, 2), DLY(0.25, '1/8.', 0.4, { hc: 4000 }))
+}, { vary: [['L.0.pdmp', 0.35, 0.6], ['L.0.ppos', 0.2, 0.45], ['fx.dly.div', ['1/8.', '1/4', '1/8']]], kit: 'guitar', tags: ['toliver', 'pluck', 'guitar'] });
+
+A('Don Toliver Style', ['Love Sick Pad', 'Velvet Haze', 'Wavy Clouds', 'After Party Pad', 'Purple Silk', 'Slow Motion Pad', 'Pink Sky Pad', 'Honey Glow Pad'], {
+  L: [saw(Object.assign({ uni: 5, det: 16, spr: 0.9, drift: 0.3 }, lp(0.42, 0.15), AMP(0.7, 2, 0.9, 3))),
+    tri(Object.assign({ crs: 12, lvl: 0.3, uni: 3, det: 10, spr: 0.9 }, lp12(0.6), AMP(0.9, 2, 0.9, 3)))],
+  lfo: [LF(0, 0.2)], mods: [['l1', 'A.f1c', 0.06]],
+  fx: fx(CHO(0.5, 0.4, 0.6, 1), REV(0.5, 6, 0.9, 3), DLY(0.15, '1/4.', 0.4, { hc: 3500 }))
+}, { vary: [['L.0.f1c', 0.35, 0.52], ['L.1.crs', [12, 7, 19]]], kit: 'pad', tags: ['toliver', 'pad', 'wavy'] });
+
+A('Don Toliver Style', ['Falsetto Glide', 'Melody Glide Vox', 'Siren Vox', 'Croon Lead', 'Honey Vox Lead', 'Smooth Glide', 'Wavy Vox', 'Night Croon'], {
+  L: [vox(Object.assign({ vow: 0.7, fsh: 0.62, brth: 0.08, uni: 2, det: 6, spr: 0.5 }, AMP(0.03, 1, 0.9, 0.5))),
+    saw(Object.assign({ lvl: 0.2 }, lp(0.45), AMP(0.03, 1, 0.9, 0.5)))],
+  lfo: [LF(0, 5.4, { rtg: 1, fade: 0.3 })], mods: [['l1', '*.pitch', 0.005]],
+  g: { vmode: 2, glide: 0.09 },
+  fx: fx(CHO(0.3, 0.5, 0.4, 0), REV(0.4, 4, 0.8, 0), DLY(0.25, '1/8.', 0.45, { hc: 3500 }))
+}, { vary: [['L.0.vow', 0.5, 0.9], ['L.0.fsh', 0.5, 0.75], ['g.glide', 0.06, 0.14]], kit: 'vox', tags: ['toliver', 'vocal', 'glide'] });
+
+A('Don Toliver Style', ['808 Silk', '808 Velvet Slide', '808 Wavy', '808 Lemonade', '808 Heaven', '808 Cardigan', '808 Smooth Slide', '808 Pink'], {
+  L: [sine(Object.assign({ vs: 0.3, fold: 0.06, sub: 0.15 }, AMP(0.001, 2.4, 0.5, 0.3)))],
+  me: [ME(0, 0.04, 0, 0.04)], mods: [['e1', 'A.pitch', 0.25]],
+  g: { vmode: 2, glide: 0.1, gmode: 1 },
+  fx: fx(DRV(0.25, 1, 0.5), COMP(-16, 3, 1), DRY)
+}, { vary: [['fx.drv.amt', 0.1, 0.35], ['L.0.fold', 0, 0.12], ['L.0.ad', 1.6, 3]], kit: 's808', tags: ['808', 'toliver', 'smooth'] });
+
+A('Don Toliver Style', ['Silk Rhodes', 'Wavy Keys', 'Velvet Tines', 'Late Night Keys', 'Honey Keys', 'Glossy Rhodes', 'Pillow Keys', 'Sunset Tines'], {
+  L: [modal('Tine', Object.assign({ mbri: 0.4, mdec: 2.5, mhard: 0.4, vs: 0.7 }, lp12(0.65), AMP(0.001, 1, 1, 0.7)))],
+  lfo: [LF(0, 4.5)], mods: [['l1', 'A.pan', 0.35]],
+  fx: fx(CHO(0.35, 0.6, 0.45, 0), REV(0.35, 3, 0.7, 2), DLY(0.15, '1/8.', 0.35))
+}, { vary: [['L.0.mbri', 0.3, 0.5], ['mods.0.a', 0.2, 0.5]], kit: 'keys', tags: ['toliver', 'keys', 'rhodes'] });
+
+/* ---------------- MF DOOM Style: crate-dug library records and cartoon weirdness ---------------- */
+A('MF DOOM Style', ['Villain Vibes', 'Cartoon Vibes', 'Comic Book Vibes', 'Library Vibes', 'Rhinestone Vibes', 'Secret Lair Vibes', 'Wobbly Vibes', 'Mask Vibes'], {
+  L: [modal('Vibes', Object.assign({ mdec: 2.2, mbri: 0.4, mhard: 0.35, vs: 0.6 }, lp12(0.6), AMP(0.001, 1, 1, 0.8)))],
+  lfo: [LF(0, 5)], mods: [['l1', 'A.lvl', 0.25]],
+  fx: fx(LOFI(0.85, { bits: 10, rate: 2.4, wow: 0.55, flut: 0.35, noise: 0.25, tone: 0.42 }), COMP(-18, 4, 3), REV(0.2, 1.6, 0.45, 1))
+}, { vary: [['L.0.mdl', ['Vibes', 'Marimba', 'Music Box', 'Glock']], ['fx.lofi.wow', 0.35, 0.75], ['L.0.crs', [0, -12, 5]]], kit: 'bell', tags: ['doom', 'vibes', 'library'] });
+
+A('MF DOOM Style', ['Dollar Bin Flute', 'Library Flute', 'Jazz Room Flute', 'Villain Flute', 'Spy Flute', 'Mystery Flute', 'Dusty Piccolo', 'Thrift Flute'], {
+  L: [sine(Object.assign({ vs: 0.5, fm: 0.08, fmr: 1 }, AMP(0.04, 0.6, 0.85, 0.3))),
+    noise(0, Object.assign({ ncol: 0.65, lvl: 0.2, kt: 1 }, bp(0.6, 0.35), AMP(0.03, 0.2, 0.4, 0.3)))],
+  lfo: [LF(0, 5.6, { rtg: 1, fade: 0.25 })], mods: [['l1', '*.pitch', 0.006]],
+  fx: fx(LOFI(0.85, { bits: 10, rate: 2.2, wow: 0.5, flut: 0.3, noise: 0.25, tone: 0.45 }), REV(0.25, 1.8, 0.5, 1))
+}, { vary: [['L.0.fm', 0.02, 0.15], ['fx.lofi.bits', 9, 12]], kit: 'lead', tags: ['doom', 'flute', 'library'] });
+
+A('MF DOOM Style', ['Villain Organ', 'Library Organ', 'Spy Theme Organ', 'Mystery Keys', 'Lair Keys', 'Thrift Store Piano', 'Wobble Piano', 'Cartoon Piano'], {
+  L: [wt('Drawbars', 0.45, Object.assign({ spr: 0.4 }, lp12(0.5), AMP(0.01, 1, 1, 0.3))),
+    modal('Piano', Object.assign({ lvl: 0, mbri: 0.35, mdec: 2.5 }, AMP(0.001, 1, 1, 0.6)))],
+  lfo: [LF(6, 0.4)], mods: [['l1', '*.pitch', 0.007]],
+  fx: fx(LOFI(0.9, { bits: 10, rate: 2.5, wow: 0.65, flut: 0.35, noise: 0.25, tone: 0.4 }), CHO(0.3, 5, 0.3, 1), REV(0.2, 1.5, 0.45, 1))
+}, { vary: [['L.0.pos', 0.3, 0.65]], kit: 'organ', tags: ['doom', 'organ', 'library'],
+  over: { 'Thrift Store Piano': p => { p.L[0].lvl = 0; p.L[1].lvl = 1; }, 'Wobble Piano': p => { p.L[0].lvl = 0; p.L[1].lvl = 1; p.mods[0].a = 0.014; }, 'Cartoon Piano': p => { p.L[0].lvl = 0.25; p.L[1].lvl = 1; p.L[1].mdl = 'Music Box'; },
+    'Lair Keys': p => { p.L[0].lvl = 0.5; p.L[1].lvl = 0.8; } } });
+
+A('MF DOOM Style', ['Villain Bass', 'Funk Library Bass', 'Mask Bass', 'Spy Bass', 'Rubber Library Bass', 'Crate Dug Bass', 'Analog Library Bass', 'Plunk Bass'], {
+  L: [saw(Object.assign({ crs: -12, vs: 0.5 }, lp(0.32, 0.3), F(0.001, 0.3, 0.2, 0.2, 0.25), AMP(0.002, 0.8, 0.6, 0.12))),
+    sine(Object.assign({ crs: -12, lvl: 0.5 }, AMP(0.002, 0.8, 0.6, 0.12)))],
+  g: { vmode: 2, glide: 0.03 },
+  fx: fx(DRV(0.3, 1, 0.5), LOFI(0.7, { bits: 11, rate: 2, wow: 0.3, flut: 0.2, noise: 0.15, tone: 0.45 }), COMP(-16, 4, 2))
+}, { vary: [['L.0.f1c', 0.25, 0.42], ['L.0.f1e', 0.15, 0.35]], kit: 'bass', tags: ['doom', 'bass', 'library'] });
+
+A('MF DOOM Style', ['Supervillain Strings', 'Lair Strings', 'Library Orchestra', 'Mask Strings', 'Spy Strings', 'Old Film Strings', 'Cartoon Strings', 'Mystery Strings'], {
+  L: [gran('Strings', Object.assign({ gpos: 0.5, gspr: 0.06, gsz: 0.65, gden: 0.7, spr: 0.6 }, lp12(0.55), AMP(0.08, 1, 1, 0.8)))],
+  lfo: [LF(0, 0.3)], mods: [['l1', 'A.pitch', 0.007]],
+  fx: fx(LOFI(0.9, { bits: 10, rate: 2.4, wow: 0.6, flut: 0.35, noise: 0.3, tone: 0.42 }), COMP(-18, 4, 3), REV(0.25, 2, 0.55, 1))
+}, { vary: [['L.0.gpos', 0.3, 0.7], ['L.0.crs', [0, 12, -12]]], kit: 'strings', tags: ['doom', 'strings', 'library'] });
+
+/* ---------------- Lil Baby Style: Atlanta melodic trap ---------------- */
+A('Lil Baby Style', ['ATL Piano', 'Pain Piano', 'Drip Keys', 'Street Piano', 'Southside Piano', 'Real Life Keys', 'Hood Grand', 'Late Night Grand'], {
+  L: [modal('Piano', Object.assign({ mbri: 0.5, mdec: 3.5, mhard: 0.45, minh: 0.3, vs: 0.7 }, AMP(0.001, 1, 1, 1))),
+    saw(Object.assign({ lvl: 0.1, uni: 4, det: 12, spr: 0.9 }, lp(0.35), AMP(0.6, 2, 0.8, 2)))],
+  fx: fx(COMP(-16, 3, 2), REV(0.4, 4, 0.8, 0), DLY(0.15, '1/8.', 0.35, { hc: 4000 }))
+}, { vary: [['L.0.mbri', 0.4, 0.6], ['L.1.lvl', 0, 0.2]], kit: 'keys', tags: ['lil baby', 'piano', 'trap'] });
+
+A('Lil Baby Style', ['Pain Guitar', 'ATL Guitar', 'Drip Guitar', 'Sad Strum Trap', 'Street Guitar', 'Emotion Guitar', 'Real Talk Guitar', 'Midnight Guitar'], {
+  L: [pluck(Object.assign({ pdec: 2.5, pdmp: 0.35, ppos: 0.22, pexc: 0.45, vs: 0.6, spr: 0.4 }, lp12(0.72), AMP(0.001, 1, 1, 0.7)))],
+  fx: fx(CHO(0.35, 0.6, 0.4, 0), REV(0.35, 3.5, 0.75, 0), DLY(0.2, '1/8.', 0.4, { hc: 4000 }))
+}, { vary: [['L.0.pdmp', 0.25, 0.5], ['L.0.ppos', 0.15, 0.35]], kit: 'guitar', tags: ['lil baby', 'guitar', 'trap'] });
+
+A('Lil Baby Style', ['ATL Bell', 'Drip Bell', 'Ice Chain Pluck', 'Cash Bell', 'Frost Bell', 'Chain Pluck', 'Wrist Bell', 'Glacier Bell'], {
+  L: [modal('Glock', Object.assign({ mdec: 1.6, mbri: 0.65, mhard: 0.6, spr: 0.3 }, AMP(0.001, 1, 1, 0.7))),
+    sine(Object.assign({ crs: 12, fm: 0.3, fmr: 3.5, lvl: 0.3 }, AMP(0.001, 0.4, 0, 0.3)))],
+  fx: fx(REV(0.35, 3, 0.7, 2), DLY(0.2, '1/8', 0.35, { hc: 5000 }))
+}, { vary: [['L.0.mdl', ['Glock', 'Bell', 'Crystal', 'Kalimba']], ['L.0.mdec', 1, 2.2]], kit: 'bell', tags: ['lil baby', 'bell', 'trap'] });
+
+A('Lil Baby Style', ['808 ATL', '808 Drip', '808 Pain', '808 Street', '808 Southside', '808 Chain', '808 Ice', '808 Harder'], {
+  L: [sine(Object.assign({ vs: 0.3, fold: 0.15, sub: 0.2 }, AMP(0.001, 2.2, 0.35, 0.25)))],
+  me: [ME(0, 0.045, 0, 0.04)], mods: [['e1', 'A.pitch', 0.4]],
+  g: { vmode: 2, glide: 0.08, gmode: 1 },
+  fx: fx(DRV(0.5, 2, 0.6), COMP(-16, 4, 1), DRY)
+}, { vary: [['fx.drv.amt', 0.35, 0.7], ['L.0.fold', 0.05, 0.28], ['L.0.ad', 1.4, 3], ['g.glide', 0.05, 0.12]], kit: 's808', tags: ['808', 'lil baby'] });
+
+A('Lil Baby Style', ['ATL Strings', 'Pain Strings', 'Victory Strings Trap', 'Street Choir', 'Hood Choir', 'Drip Choir', 'Champion Strings', 'Belief Strings'], {
+  L: [gran('Strings', Object.assign({ gpos: 0.45, gspr: 0.08, gsz: 0.6, gden: 0.7, spr: 0.8 }, lp12(0.65), AMP(0.12, 1, 1, 1.2))),
+    saw(Object.assign({ lvl: 0.25, uni: 5, det: 14, spr: 0.9 }, lp(0.45), AMP(0.2, 1, 0.9, 1.5)))],
+  fx: fx(COMP(-16, 3, 2), REV(0.45, 4.5, 0.85, 0))
+}, { vary: [['L.0.gpos', 0.3, 0.6]], kit: 'strings', tags: ['lil baby', 'strings', 'trap'],
+  over: { 'Street Choir': p => { p.L[0].src = 'Choir Aah'; }, 'Hood Choir': p => { p.L[0].src = 'Choir Chord'; }, 'Drip Choir': p => { p.L[0].src = 'Choir Aah'; p.L[0].crs = 12; } } });
 
 function init() {
   const p = D.normalizePatch({ L: [saw(Object.assign({}, lp(0.8, 0.1)))] });

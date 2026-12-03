@@ -664,6 +664,12 @@ static void testStrike() {
     for (int c = 0; c < 8; c++) { lgn::StrikeGlobal g; g.character = c; g.amount = 1; g.glue = 0.5; g.clip = 0.5; auto o = run(g, { { 0.0, 36 }, { 0.25, 42 }, { 0.5, 46 } }, 1.2);
       double pk = 0; for (float x : o) { chOk = chOk && std::isfinite(x); pk = std::max(pk, (double)std::abs(x)); } chOk = chOk && pk < 1.0 && pk > 0.05; }
     expect(chOk, "all eight machine characters (Clean .. SP-1200 .. Vinyl .. Modern) run clean and stay under 0 dBFS");
+    // vinyl dust rides on the hits: audible under a hit, near silent in the gaps (not a constant crackle bed)
+    { lgn::StrikeGlobal g; g.character = 6; g.amount = 1; g.glue = 0; g.clip = 0; g.verbMix = 0;
+      auto o = run(g, { { 0.0, 42 } }, 3.0);
+      double gap = 0; const size_t a = (size_t)(2.0 * sr), b = (size_t)(3.0 * sr); for (size_t i = a; i < b; i++) gap += (double)o[i] * o[i];
+      gap = 10 * std::log10(gap / (double)(b - a) + 1e-14);
+      expect(gap < -62, "vinyl noise falls away between hits (" + std::to_string(gap) + " dB)"); }
 }
 
 static void testChop() {

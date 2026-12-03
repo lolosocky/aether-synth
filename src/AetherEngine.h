@@ -530,7 +530,7 @@ struct MasterFX {
     double sr = 48000, mod[NFXD] = { 0 };
     double dl[2] = { 0 };
     std::vector<float> lb[2], ld[2], cb[2];
-    int lw = 0; double hc = 0, hold[2] = { 0 }, wph = 0, fph = 0, lt[2] = { 0 }, ck[2] = { 0 }, gv = 1;
+    int lw = 0; double hc = 0, hold[2] = { 0 }, wph = 0, fph = 0, lt[2] = { 0 }, ck[2] = { 0 }, le = 0, gv = 1;
     int cw = 0; double cph = 0, cph2 = 0, cfl[2] = { 0 };
     double pst[2][12] = { { 0 } }, plast[2] = { 0 }, pph = 0;
     MasterFX() { for (int c = 0; c < 2; c++) { lb[c].assign(8192, 0.0f); ld[c].assign(8192, 0.0f); cb[c].assign(8192, 0.0f); } }
@@ -1121,8 +1121,12 @@ inline void MasterFX::process(Engine& e, float* L, float* R, int n) {
             float* B0 = lb[0].data(); float* B1 = lb[1].data(); float* D0 = ld[0].data(); float* D1 = ld[1].data();
             int w = lw; double hcv = hc, h0 = hold[0], h1 = hold[1], wp = wph, fp = fph, l0 = lt[0], l1 = lt[1], c0 = ck[0], c1 = ck[1];
             const double wi = 0.5 / sr, fi = 6.5 / sr, wd = wow * 0.0028 * sr, fd = flut * 0.00035 * sr; const int base = (int)std::floor(0.004 * sr + 0.5);
+            // the noise rides on the sound like it was pressed into the record: full while notes play, gone when they stop
+            const double eA = 1 - std::exp(-1 / (0.002 * sr)), eR = std::exp(-1 / (0.25 * sr));
+            double lev = le;
             for (int i = 0; i < n; i++) {
                 const double xl = L[i], xr = R[i];
+                const double lv = std::max(std::abs(xl), std::abs(xr)); lev = lv > lev ? lev + (lv - lev) * eA : lev * eR;
                 D0[w] = (float)xl; D1[w] = (float)xr;
                 hcv += 1; if (hcv >= rate) { hcv -= rate; h0 = xl; h1 = xr; }
                 double yl = rate > 1.01 ? h0 : xl, yr = rate > 1.01 ? h1 : xr;
@@ -1135,14 +1139,15 @@ inline void MasterFX::process(Engine& e, float* L, float* R, int n) {
                 const int di = (w - base) & 8191; const double dxl = D0[di], dxr = D1[di];
                 w = (w + 1) & 8191;
                 if (nz > 0) {
-                    const double hs = (rng.next() * 2 - 1) * nz * 0.012;
-                    if (rng.next() < nz * 0.0005) { const double a = (rng.next() * 2 - 1) * nz * 0.6; c0 += a; c1 += a * (0.6 + rng.next() * 0.4); }
+                    const double ng = std::min(1.0, lev * 12);
+                    const double hs = (rng.next() * 2 - 1) * nz * 0.012 * ng;
+                    if (rng.next() < nz * 0.0005) { const double a = (rng.next() * 2 - 1) * nz * 0.6 * ng; c0 += a; c1 += a * (0.6 + rng.next() * 0.4); }
                     c0 *= 0.55; c1 *= 0.55; yl += hs + c0; yr += hs + c1;
                 }
                 l0 += lc * (yl - l0); l1 += lc * (yr - l1);
                 L[i] = (float)(dxl + mix * (l0 - dxl)); R[i] = (float)(dxr + mix * (l1 - dxr));
             }
-            lw = w; hc = hcv; hold[0] = h0; hold[1] = h1; wph = wp; fph = fp;
+            fl0(lev); le = lev; lw = w; hc = hcv; hold[0] = h0; hold[1] = h1; wph = wp; fph = fp;
             fl0(l0); fl0(l1); fl0(c0); fl0(c1); lt[0] = l0; lt[1] = l1; ck[0] = c0; ck[1] = c1;
         }
     }

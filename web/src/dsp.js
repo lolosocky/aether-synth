@@ -1043,7 +1043,7 @@ class MasterFX {
     this.sr = sr; this.mod = {};
     this.dl = new Float64Array(2);
     this.lb = [new Float32Array(8192), new Float32Array(8192)]; this.ld = [new Float32Array(8192), new Float32Array(8192)];
-    this.lw = 0; this.hc = 0; this.hold = new Float64Array(2); this.wph = 0; this.fph = 0; this.lt = new Float64Array(2); this.ck = new Float64Array(2);
+    this.lw = 0; this.hc = 0; this.hold = new Float64Array(2); this.wph = 0; this.fph = 0; this.lt = new Float64Array(2); this.ck = new Float64Array(2); this.le = 0;
     this.gv = 1;
     this.cb = [new Float32Array(8192), new Float32Array(8192)]; this.cw = 0; this.cph = 0; this.cph2 = 0; this.cfl = new Float64Array(2);
     this.pst = [new Float64Array(12), new Float64Array(12)]; this.plast = new Float64Array(2); this.pph = 0;
@@ -1084,8 +1084,12 @@ class MasterFX {
         const B0 = this.lb[0], B1 = this.lb[1], D0 = this.ld[0], D1 = this.ld[1];
         let w = this.lw, hc = this.hc, h0 = this.hold[0], h1 = this.hold[1], wp = this.wph, fp = this.fph, l0 = this.lt[0], l1 = this.lt[1], c0 = this.ck[0], c1 = this.ck[1];
         const wi = 0.5 / sr, fi = 6.5 / sr, base = Math.round(0.004 * sr), wd = wow * 0.0028 * sr, fd = flut * 0.00035 * sr;
+        // the noise rides on the sound like it was pressed into the record: full while notes play, gone when they stop
+        const eA = 1 - Math.exp(-1 / (0.002 * sr)), eR = Math.exp(-1 / (0.25 * sr));
+        let le = this.le;
         for (let i = 0; i < n; i++) {
           const xl = L[i], xr = R[i];
+          const lv = Math.max(Math.abs(xl), Math.abs(xr)); le = lv > le ? le + (lv - le) * eA : le * eR;
           D0[w] = xl; D1[w] = xr;
           hc += 1; if (hc >= rate) { hc -= rate; h0 = xl; h1 = xr; }
           let yl = rate > 1.01 ? h0 : xl, yr = rate > 1.01 ? h1 : xr;
@@ -1098,14 +1102,15 @@ class MasterFX {
           const di = (w - base) & 8191, dxl = D0[di], dxr = D1[di];
           w = (w + 1) & 8191;
           if (nz > 0) {
-            const hs = (rnd() * 2 - 1) * nz * 0.012;
-            if (rnd() < nz * 0.0005) { const a = (rnd() * 2 - 1) * nz * 0.6; c0 += a; c1 += a * (0.6 + rnd() * 0.4); }
+            const ng = Math.min(1, le * 12);
+            const hs = (rnd() * 2 - 1) * nz * 0.012 * ng;
+            if (rnd() < nz * 0.0005) { const a = (rnd() * 2 - 1) * nz * 0.6 * ng; c0 += a; c1 += a * (0.6 + rnd() * 0.4); }
             c0 *= 0.55; c1 *= 0.55; yl += hs + c0; yr += hs + c1;
           }
           l0 += lc * (yl - l0); l1 += lc * (yr - l1);
           L[i] = dxl + mix * (l0 - dxl); R[i] = dxr + mix * (l1 - dxr);
         }
-        this.lw = w; this.hc = hc; this.hold[0] = h0; this.hold[1] = h1; this.wph = wp; this.fph = fp;
+        this.le = le < 1e-18 ? 0 : le; this.lw = w; this.hc = hc; this.hold[0] = h0; this.hold[1] = h1; this.wph = wp; this.fph = fp;
         this.lt[0] = Math.abs(l0) < 1e-18 ? 0 : l0; this.lt[1] = Math.abs(l1) < 1e-18 ? 0 : l1;
         this.ck[0] = Math.abs(c0) < 1e-18 ? 0 : c0; this.ck[1] = Math.abs(c1) < 1e-18 ? 0 : c1;
       }

@@ -258,7 +258,7 @@ public:
             }
             p.closeSubPath(); return p;
         };
-        g.setColour(juce::Colour(0xffdde2e8)); g.fillPath(wave(false));
+        g.setColour(ink.withAlpha(0.14f)); g.fillPath(wave(false));
         g.setColour(accent.withAlpha(0.85f)); g.fillPath(wave(true));
 
         // the volume line: full height = full volume
@@ -277,7 +277,7 @@ public:
             for (int x = 0; x < W; x++) {
                 const auto& c = cols[(size_t)x]; if (!c.used) continue;
                 const float h = (lane.getHeight() - 6) * juce::jmin(1.0f, c.sc / scMax);
-                if (h >= 1.0f) { g.setColour(station::graphite.withAlpha(0.55f)); g.fillRect(lane.getX() + x, lane.getCentreY() - h / 2, 1.0f, h); }
+                if (h >= 1.0f) { g.setColour(station::ink.withAlpha(0.45f)); g.fillRect(lane.getX() + x, lane.getCentreY() - h / 2, 1.0f, h); }
                 if (c.hit) {
                     const float px = plot.getX() + x;
                     g.setColour(accent.withAlpha(0.35f)); g.drawVerticalLine((int)px, plot.getY(), plot.getBottom());
@@ -301,7 +301,7 @@ public:
         g.drawText(db, juce::Rectangle<float>(plot.getRight() - 120, plot.getY() + 2, 112, 14), juce::Justification::right);
         // legend: swatch, then its label
         const float ly = plot.getY() + 4, lx = plot.getX() + 8;
-        g.setColour(juce::Colour(0xffcfd5dc)); g.fillRect(lx, ly + 3.5f, 9.0f, 5.0f);
+        g.setColour(ink.withAlpha(0.30f)); g.fillRect(lx, ly + 3.5f, 9.0f, 5.0f);
         station::drawCaps(g, "Before", juce::Rectangle<float>(lx + 14, ly, 60, 12), juce::Justification::centredLeft, 8.5f, dim);
         g.setColour(accent); g.fillRect(lx + 72, ly + 3.5f, 9.0f, 5.0f);
         station::drawCaps(g, "After", juce::Rectangle<float>(lx + 86, ly, 50, 12), juce::Justification::centredLeft, 8.5f, dim);

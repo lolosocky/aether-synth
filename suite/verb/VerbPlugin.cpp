@@ -75,7 +75,7 @@ public:
             p.lineTo(in.getRight(), in.getBottom()); p.closeSubPath(); return p;
         };
         const double hf = juce::jlimit(0.25, 1.0, std::log(v.dampHz / 800.0) / std::log(20000.0 / 800.0));
-        g.setColour(juce::Colour(0xffe2e6eb)); g.fillPath(shape(1.0));
+        g.setColour(ink.withAlpha(0.14f)); g.fillPath(shape(1.0));
         g.setColour(accent.withAlpha(0.22f)); g.fillPath(shape(hf));
         g.setColour(accent); g.strokePath(shape(hf), juce::PathStrokeType(1.6f));
         // live wet level

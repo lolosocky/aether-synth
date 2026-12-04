@@ -1,4 +1,4 @@
-// Aether's visual language: the shared Station look (white modules, hairlines, soft shadows) with Aether's
+// Aether's visual language: the shared Station look (Starflake gunmetal, hairlines, hard shadows) with Aether's
 // mission-orange accent. The ui:: names are kept so every page draws through one place.
 #pragma once
 #include <juce_gui_basics/juce_gui_basics.h>
@@ -12,7 +12,7 @@ const juce::Colour bg = station::hull,          // window
     text = station::ink,                        // primary text
     dim = station::dim,                         // secondary text
     accent = station::accents::aether,          // mission orange
-    accent2 = station::graphite,                // waveforms and secondary marks
+    accent2 = station::ink.withAlpha(0.7f),     // waveforms and secondary marks
     lcdBg = station::well, lcdText = station::ink, lcdDim = station::faint;
 
 inline juce::FontOptions font(float h, bool bold = false) { return station::sans(h, bold ? station::bold : station::medium); }

@@ -60,7 +60,7 @@ public:
             const auto t = tile(i).toFloat().reduced(3);
             const bool on = i == cur, over = i == hover;
             if (on) { g.setColour(station::graphite); g.fillRoundedRectangle(t, 8); }
-            else { station::drawWell(g, t, 8); if (over) { g.setColour(juce::Colour(0x0a1a2030)); g.fillRoundedRectangle(t, 8); } }
+            else { station::drawWell(g, t, 8); if (over) { g.setColour(juce::Colours::white.withAlpha(0.05f)); g.fillRoundedRectangle(t, 8); } }
             const auto& R = EraDsp::recipe(i);
             g.setFont(station::mono(9.5f)); g.setColour(on ? accent : faint);
             g.drawText(R.year, t.reduced(10, 0).withHeight(t.getHeight() * 0.45f).withY(t.getY() + 5), juce::Justification::bottomLeft);
@@ -100,7 +100,7 @@ public:
         station::drawWell(g, r, 10);
         auto plot = r.reduced(1).withTrimmedBottom(16);
         ax.drawGrid(g, plot, true);
-        g.setColour(juce::Colour(0xffdde2e8)); g.fillPath(in.path(plot, ax, -90, 0, true));
+        g.setColour(ink.withAlpha(0.14f)); g.fillPath(in.path(plot, ax, -90, 0, true));
         g.setColour(accent.withAlpha(0.25f)); g.fillPath(out.path(plot, ax, -90, 0, true));
         g.setColour(accent); g.strokePath(out.path(plot, ax, -90, 0, false), juce::PathStrokeType(1.5f));
         // the machine's numbers

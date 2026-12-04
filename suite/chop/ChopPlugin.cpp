@@ -94,7 +94,7 @@ public:
         for (size_t k = 0; k < sl.size(); k++) {
             const float xa = xOf(sl[k].first), xb = xOf(sl[k].second);
             if (xb < main.getX() || xa > main.getRight()) continue;
-            if (k % 2 == 1) { g.setColour(juce::Colours::black.withAlpha(0.025f)); g.fillRect(juce::Rectangle<float>(xa, main.getY(), xb - xa, main.getHeight()).getIntersection(main)); }
+            if (k % 2 == 1) { g.setColour(juce::Colours::white.withAlpha(0.025f)); g.fillRect(juce::Rectangle<float>(xa, main.getY(), xb - xa, main.getHeight()).getIntersection(main)); }
         }
         // the selected pad's region
         const auto [pa, pb] = proc.padRegion(proc.selected);
@@ -124,7 +124,7 @@ public:
             if (k > 0) { g.setColour(ink.withAlpha(0.55f)); g.drawVerticalLine((int)x, main.getY(), main.getBottom()); }
             const float nx = juce::jmax(main.getX(), x);
             const auto tag = juce::Rectangle<float>(nx + 1, main.getY(), 22, 13);
-            if (xOf(sl[k].second) - x > 18) { g.setColour(ink.withAlpha(0.65f)); g.fillRoundedRectangle(tag, 2); g.setColour(juce::Colours::white); g.drawText(juce::String((int)k + 1), tag, juce::Justification::centred); }
+            if (xOf(sl[k].second) - x > 18) { g.setColour(ink.withAlpha(0.85f)); g.fillRoundedRectangle(tag, 2); g.setColour(juce::Colour(0xff111214)); g.drawText(juce::String((int)k + 1), tag, juce::Justification::centred); }
         }
         // pads of this bank where they start
         g.setFont(station::mono(9.0f, true));

@@ -78,7 +78,7 @@ public:
         station::drawCaps(g, "L", juce::Rectangle<float>(in.getX() + 4, in.getY(), 12, 12), juce::Justification::centredLeft, 9.0f, faint);
         station::drawCaps(g, "R", juce::Rectangle<float>(in.getX() + 4, in.getBottom() - 12, 12, 12), juce::Justification::centredLeft, 9.0f, faint);
         // the dry hit
-        g.setColour(station::graphite); g.fillRoundedRectangle(in.getX() - 2, in.getY() + in.getHeight() * 0.1f, 4, in.getHeight() * 0.8f, 2);
+        g.setColour(station::ink.withAlpha(0.7f)); g.fillRoundedRectangle(in.getX() - 2, in.getY() + in.getHeight() * 0.1f, 4, in.getHeight() * 0.8f, 2);
         double amp = 1.0; const double fb = d.feedback * 0.98;
         for (int k = 1; k <= 40; k++) {
             const double t = d.timeMs * k; if (t > span) break;

@@ -123,7 +123,7 @@ public:
             const float a = juce::jmin(1.0f, in[(size_t)i] * scale), b = juce::jmin(1.0f, out[(size_t)i] * scale);
             if (over[(size_t)i] > 0.05f && a > b) {   // only where the clipper actually cut (input and output are not time-aligned)
                 g.setColour(kAccent.withAlpha(0.75f)); g.fillRect(x, mid - a * h, cw + 0.5f, (a - b) * h); g.fillRect(x, mid + b * h, cw + 0.5f, (a - b) * h); }
-            g.setColour(station::graphite.withAlpha(0.85f)); g.fillRect(x, mid - b * h, cw + 0.5f, 2 * b * h + 0.5f);
+            g.setColour(station::ink.withAlpha(0.55f)); g.fillRect(x, mid - b * h, cw + 0.5f, 2 * b * h + 0.5f);
         }
         station::drawCaps(g, "Input  /  output  /  clipped", r.withHeight(12), juce::Justification::centredLeft, 8.5f, dim);
     }
@@ -153,7 +153,7 @@ class ClipEditor : public Editor {
 public:
     explicit ClipEditor(ClipProcessor& p)
         : Editor(p, "Clipper", "Drum and master clipper", kAccent, 1060, 640), cp(p), transfer(p),
-          clipRead("Clipping  dB", kAccent), outRead("Output peak  dBFS", station::graphite),
+          clipRead("Clipping  dB", kAccent), outRead("Output peak  dBFS", station::ink),
           input(p.apvts, "input", "Input"), ceiling(p.apvts, "ceiling", "Ceiling"), output(p.apvts, "output", "Output"),
           knee(p.apvts, "knee", "Knee"), mix(p.apvts, "mix", "Mix"),
           shape(p.apvts, "shape"), os(p.apvts, "os"), split(p.apvts, "split", "Bass split"),

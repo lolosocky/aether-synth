@@ -210,7 +210,7 @@ void History::paint(juce::Graphics& g) {
     }
     lvl.lineTo(in.getRight(), in.getBottom()); lvl.closeSubPath();
     juce::Path grFill(gr); grFill.lineTo(in.getRight(), in.getY()); grFill.closeSubPath();
-    g.setColour(juce::Colour(0xffe2e6eb)); g.fillPath(lvl);
+    g.setColour(ink.withAlpha(0.14f)); g.fillPath(lvl);
     g.setColour(accent.withAlpha(0.16f)); g.fillPath(grFill);
     g.setColour(accent); g.strokePath(gr, juce::PathStrokeType(1.8f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
 }
@@ -228,7 +228,7 @@ void IoMeters::paint(juce::Graphics& g) {
         g.setFont(mono(9.5f)); g.setColour(faint); g.drawText(names[i], row.removeFromLeft(28), juce::Justification::centredLeft);
         auto bar = row.withSizeKeepingCentre(row.getWidth(), 5);
         drawWell(g, bar, 2.5f);
-        g.setColour(vals[i] > 0.995f ? juce::Colour(0xffe5352e) : graphite); g.fillRoundedRectangle(bar.withWidth(bar.getWidth() * vals[i]), 2);
+        g.setColour(vals[i] > 0.995f ? juce::Colour(0xffe5352e) : ink.withAlpha(0.75f)); g.fillRoundedRectangle(bar.withWidth(bar.getWidth() * vals[i]), 2);
     }
 }
 
@@ -261,10 +261,9 @@ void Editor::resized() {
     layout(r);
 }
 void Editor::Body::paint(juce::Graphics& g) {
-    // brushed aluminium chassis, a touch lighter at the top
+    // the chassis
     const auto all = getLocalBounds().toFloat();
-    g.setGradientFill(juce::ColourGradient(hull.brighter(0.06f), 0, 0, hull.darker(0.04f), 0, all.getHeight(), false)); g.fillAll();
-    drawBrushed(g, all, 0, 1.0f);
+    drawChassis(g, all);   // flaked gunmetal with stars
     auto r = getLocalBounds().reduced(16);
     auto head = r.removeFromTop(52).toFloat();
     drawModule(g, head, {}, ed->accent);

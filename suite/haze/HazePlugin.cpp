@@ -383,7 +383,7 @@ public:
             // accent / slide
             for (int k = 2; k <= 3; k++) {
                 auto c = cell(i, k); const bool lit = val(i, k == 2 ? "acc" : "slide") > 0.5f;
-                g.setColour((lit ? (k == 2 ? ink : accent) : station::module).withMultipliedAlpha(alpha)); g.fillRoundedRectangle(c, 4);
+                g.setColour((lit ? (k == 2 ? station::graphite : accent) : station::module).withMultipliedAlpha(alpha)); g.fillRoundedRectangle(c, 4);
                 g.setColour(lit ? juce::Colours::transparentBlack : hairline); g.drawRoundedRectangle(c, 4, 1);
                 if (lit) { g.setColour(juce::Colours::white); g.setFont(station::mono(9.0f, true)); g.drawText(k == 2 ? "ACC" : "SLD", c, juce::Justification::centred); }
             }

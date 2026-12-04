@@ -49,7 +49,7 @@ void HardwareKeys::drawWhiteNote(int note, juce::Graphics& g, juce::Rectangle<fl
 }
 void HardwareKeys::drawBlackNote(int, juce::Graphics& g, juce::Rectangle<float> a, bool down, bool over, juce::Colour) {
     const auto k = a.reduced(a.getWidth() * 0.06f, 0);
-    g.setColour(juce::Colour(0xff1a2030).withAlpha(0.18f)); g.fillRoundedRectangle(k.translated(0, 1.5f), 3);
+    g.setColour(juce::Colours::black.withAlpha(0.7f)); g.fillRoundedRectangle(k.translated(0, 1.5f), 3);
     g.setColour(down ? ui::accent : (over ? station::graphite.brighter(0.25f) : station::graphite)); g.fillRoundedRectangle(k, 3);
     g.setColour(juce::Colours::white.withAlpha(down ? 0.0f : 0.08f)); g.fillRoundedRectangle(k.reduced(2).withHeight(k.getHeight() * 0.55f), 2);
 }
@@ -108,7 +108,7 @@ AetherEditor::AetherEditor(AetherProcessor& p)
     volume = std::make_unique<Knob>(p.apvts, "volume", "Volume"); addAndMakeVisible(*volume);
 
     keys.setColour(juce::MidiKeyboardComponent::whiteNoteColourId, juce::Colours::white);
-    keys.setColour(juce::MidiKeyboardComponent::blackNoteColourId, station::graphite);
+    keys.setColour(juce::MidiKeyboardComponent::blackNoteColourId, juce::Colour(0xff141518));
     keys.setColour(juce::MidiKeyboardComponent::keySeparatorLineColourId, station::hairline);
     keys.setColour(juce::MidiKeyboardComponent::shadowColourId, juce::Colours::transparentBlack);
     keys.setColour(juce::MidiKeyboardComponent::textLabelColourId, station::faint);
@@ -204,7 +204,7 @@ void AetherEditor::paintListBoxItem(int row, juce::Graphics& g, int w, int h, bo
 void AetherEditor::listBoxItemClicked(int row, const juce::MouseEvent&) { if (row >= 0 && row < (int)shown.size()) proc.loadPreset(shown[(size_t)row]); }
 
 void AetherEditor::paint(juce::Graphics& g) {
-    g.fillAll(station::hull);
+    station::drawChassis(g, getLocalBounds().toFloat());
     // header module: wordmark, display, preset buttons
     station::drawModule(g, header.toFloat());
     {

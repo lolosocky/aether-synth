@@ -66,7 +66,7 @@ class LimitEditor : public Editor {
 public:
     explicit LimitEditor(LimitProcessor& p)
         : Editor(p, "Limiter", "True-peak brickwall", station::accents::limit, 900, 540), lp(p), history(accent, 12.0f),
-          grRead("Gain reduction  dB", accent), outRead("Output peak  dBFS", station::graphite),
+          grRead("Gain reduction  dB", accent), outRead("Output peak  dBFS", station::ink),
           truePeak(p.apvts, "truepeak", "True peak"), autoRel(p.apvts, "autorel", "Auto release"),
           input(p.apvts, "input", "Input"), ceiling(p.apvts, "ceiling", "Ceiling"), release(p.apvts, "release", "Release") {
         input.maxKnob = 100;

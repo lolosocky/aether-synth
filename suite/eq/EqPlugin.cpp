@@ -79,8 +79,8 @@ public:
         station::drawWell(g, getLocalBounds().toFloat(), 10);
         // live spectrum first, so the grid stays readable on top of it
         if (proc.apvts.getRawParameterValue("spectrum")->load() > 0.5f) {
-            g.setColour(juce::Colour(0xffe9ecf0)); g.fillPath(spectrum.path(r, ax, -90, 6, true));
-            g.setColour(juce::Colour(0xffd5dae0)); g.strokePath(spectrum.path(r, ax, -90, 6, false), juce::PathStrokeType(1.0f));
+            g.setColour(ink.withAlpha(0.10f)); g.fillPath(spectrum.path(r, ax, -90, 6, true));
+            g.setColour(ink.withAlpha(0.28f)); g.strokePath(spectrum.path(r, ax, -90, 6, false), juce::PathStrokeType(1.0f));
         }
         ax.drawGrid(g, r);
         for (float db : { -12.0f, -6.0f, 6.0f, 12.0f }) {
@@ -116,9 +116,10 @@ public:
             const auto c = node(b); const bool on = bp[b].on, sel = b == selected;
             const float rad = sel ? 10.0f : 8.5f;
             if (on) station::drawShadow(g, { c.x - rad, c.y - rad, rad * 2, rad * 2 }, rad, 0.6f);
-            g.setColour(sel && on ? accent : juce::Colours::white); g.fillEllipse(c.x - rad, c.y - rad, rad * 2, rad * 2);
+            if (sel && on) station::drawGlow(g, { c.x - rad, c.y - rad, rad * 2, rad * 2 }, rad, accent, 0.6f);
+            g.setColour(sel && on ? accent : station::graphite); g.fillEllipse(c.x - rad, c.y - rad, rad * 2, rad * 2);
             g.setColour(on ? (sel ? accent : accent.withAlpha(0.9f)) : faint); g.drawEllipse(c.x - rad + 0.5f, c.y - rad + 0.5f, rad * 2 - 1, rad * 2 - 1, on ? 1.4f : 1.0f);
-            g.setFont(juce::Font(station::sans(9.5f, station::bold))); g.setColour(sel && on ? juce::Colours::white : (on ? ink : faint));
+            g.setFont(juce::Font(station::sans(9.5f, station::bold))); g.setColour(sel && on ? station::onAccent(accent) : (on ? ink : faint));
             g.drawText(kChip[b], juce::Rectangle<float>(c.x - rad, c.y - rad, rad * 2, rad * 2), juce::Justification::centred);
         }
     }

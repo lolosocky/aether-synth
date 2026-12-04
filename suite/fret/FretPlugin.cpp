@@ -151,7 +151,7 @@ public:
         // inlays
         for (int k : { 3, 5, 7, 9, 12, 15, 17 }) {
             const float x = 0.5f * (fretX(k - 1) + fretX(k));
-            g.setColour(juce::Colour(0xffe6e9ed));
+            g.setColour(ink.withAlpha(0.18f));
             if (k == 12) { g.fillEllipse(x - 5, neck.getY() + neck.getHeight() * 0.3f - 5, 10, 10); g.fillEllipse(x - 5, neck.getY() + neck.getHeight() * 0.7f - 5, 10, 10); }
             else g.fillEllipse(x - 5, neck.getCentreY() - 5, 10, 10);
             g.setFont(station::mono(9.0f)); g.setColour(faint);
@@ -159,7 +159,7 @@ public:
         }
         // frets and nut
         for (int k = 1; k <= kFrets; k++) { g.setColour(station::hairlineHi); g.drawVerticalLine((int)fretX(k), neck.getY(), neck.getBottom()); }
-        g.setColour(station::graphite); g.fillRoundedRectangle(neck.getX() - 3, neck.getY(), 4, neck.getHeight(), 2);
+        g.setColour(station::ink.withAlpha(0.6f)); g.fillRoundedRectangle(neck.getX() - 3, neck.getY(), 4, neck.getHeight(), 2);
         // strings (low E at the bottom, like looking down at the neck)
         const int* open = tunings()[(size_t)juce::jlimit(0, (int)tunings().size() - 1, juce::roundToInt(proc.p("tuning")))].open;
         auto stringY = [&](int s) { return neck.getBottom() - neck.getHeight() * (0.08f + 0.84f * s / 5.0f); };
@@ -186,7 +186,7 @@ public:
                     str.lineTo(x, y + std::sin(t * juce::MathConstants<float>::pi) * a * 7.0f * std::sin(phase + s * 1.3f));
                 }
             } else str.lineTo(x1, y);
-            g.setColour(a > 0.01f ? accent.interpolatedWith(ink, 0.15f).withAlpha(0.55f + 0.45f * a) : (s < 3 ? station::graphite.withAlpha(0.55f) : station::graphite.withAlpha(0.4f)));
+            g.setColour(a > 0.01f ? accent.interpolatedWith(ink, 0.15f).withAlpha(0.55f + 0.45f * a) : (s < 3 ? station::ink.withAlpha(0.55f) : station::ink.withAlpha(0.38f)));
             g.strokePath(str, juce::PathStrokeType(thick));
             // the fretted note
             if (noteOn[s] >= 0 && a > 0.01f) {

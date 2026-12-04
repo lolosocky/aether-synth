@@ -1,5 +1,5 @@
 // Station: the visual language shared by Aether and the LGN mixing suite.
-// White modules on a pale hull, hairline edges, soft shadows, one accent colour per product.
+// Dark flaked-gunmetal modules, hairline edges, hard shadows, one accent colour per product that glows only when lit.
 // Everything draws through these helpers and station::Look so every LGN plugin reads as one family.
 #pragma once
 #include <juce_gui_basics/juce_gui_basics.h>
@@ -7,18 +7,20 @@
 namespace station {
 
 // ---------------------------------------------------------------- palette
-const juce::Colour hull{ 0xffd3d7dc },     // window background: brushed aluminium
-    module{ 0xffeceef1 },                   // raised satin-metal panels (top of their gradient)
-    moduleLow{ 0xffdee1e5 },                // bottom of a panel's gradient
-    hairline{ 0xffc1c6cd },                 // panel and control edges
-    hairlineHi{ 0xffa6adb6 },               // hovered edges
-    well{ 0xffe3e6ea },                     // recessed areas: displays, inputs, tracks
-    wellLine{ 0xffc6cbd2 },
-    track{ 0xffc4c9d0 },                    // unlit arcs and slider grooves
-    ink{ 0xff15181d },                      // primary text
-    dim{ 0xff626a75 },                      // secondary text
-    faint{ 0xff98a0aa },                    // tertiary text, grid lines
-    graphite{ 0xff2a2e35 };                 // meters, black keys, dark anodised keys
+// Starflake: dark gunmetal with a fine metal-flake sparkle and the odd bright star; light text; colour only where lit.
+const juce::Colour hull{ 0xff17181b },     // window background: flaked gunmetal
+    module{ 0xff1f2125 },                   // raised panels (top of their gradient)
+    moduleLow{ 0xff15161a },                // bottom of a panel's gradient
+    hairline{ 0xff2e3036 },                 // panel and control edges
+    hairlineHi{ 0xff4b4e56 },               // hovered edges
+    well{ 0xff08090b },                     // recessed areas: displays, inputs, tracks
+    wellLine{ 0xff25272c },
+    track{ 0xff2e3036 },                    // unlit arcs and slider grooves
+    ink{ 0xffefede6 },                      // primary text
+    dim{ 0xffa6a49c },                      // secondary text
+    faint{ 0xff7a7872 },                    // tertiary text, grid lines
+    graphite{ 0xff3a3d44 },                 // meters, lit tab keys, tooltips (lighter than the panels)
+    shadowInk{ 0xff000000 };                // hard shadows
 
 // One accent per product.
 namespace accents {
@@ -30,7 +32,7 @@ const juce::Colour aether{ 0xffff5b1a },    // mission orange
     verb{ 0xff2d66f5 },                     // blue
     delay{ 0xff1fae55 },                    // green
     limit{ 0xff7b55f5 },                    // violet
-    gravity{ 0xff121417 },                  // void
+    gravity{ 0xffd9d4c8 },                  // pale event-horizon silver (the void itself is the panel)
     duck{ 0xff0fb5a5 };                     // teal
 }
 
@@ -63,6 +65,12 @@ void drawShadow(juce::Graphics&, juce::Rectangle<float>, float radius, float str
 // A raised satin-metal plate: soft shadow, vertical light falloff, fine brushed grain, a highlight along the
 // top edge and a machined edge. For pads, tiles and anything that should read as a solid part.
 void drawPlate(juce::Graphics&, juce::Rectangle<float>, float radius, float shadow = 1.0f, juce::Colour top = module, juce::Colour bottom = moduleLow);
+// Metal flake: fine sparkle with a few bright stars, tiled over a rectangle (amount 0..1).
+void drawFlake(juce::Graphics&, juce::Rectangle<float>, float radius = 0.0f, float amount = 1.0f);
+// The chassis behind everything: gunmetal gradient, brushing and flake with stars.
+void drawChassis(juce::Graphics&, juce::Rectangle<float>);
+// Text colour that reads on top of a filled accent colour.
+juce::Colour onAccent(juce::Colour accent);
 // The brushed grain on its own (horizontal streaks), clipped to a rounded rectangle.
 void drawBrushed(juce::Graphics&, juce::Rectangle<float>, float radius, float amount = 1.0f);
 // A soft glow of colour c around a rounded rectangle (amount 0..1), for things that are lit right now.

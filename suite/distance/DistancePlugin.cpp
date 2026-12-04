@@ -81,9 +81,9 @@ public:
             g.drawText(metresText(m), juce::Rectangle<float>(centre.x + 4, centre.y - rad - 13, 50, 12), juce::Justification::centredLeft);
         }
         // the listener
-        g.setColour(station::graphite); g.fillEllipse(centre.x - 9, centre.y - 9, 18, 18);
+        g.setColour(station::ink.withAlpha(0.85f)); g.fillEllipse(centre.x - 9, centre.y - 9, 18, 18);
         g.setColour(juce::Colours::white); g.fillEllipse(centre.x - 3, centre.y - 6, 6, 4);
-        g.setColour(station::graphite); g.fillEllipse(centre.x - 12, centre.y - 3, 4, 7); g.fillEllipse(centre.x + 8, centre.y - 3, 4, 7);
+        g.setColour(station::well); g.fillEllipse(centre.x - 12, centre.y - 3, 4, 7); g.fillEllipse(centre.x + 8, centre.y - 3, 4, 7);
         station::drawCaps(g, "You", juce::Rectangle<float>(centre.x - 20, centre.y + 11, 40, 12), juce::Justification::centred, 8.5f, faint);
         // the sound: where it is (smoothed, so movement shows) with rings that pulse with its level
         const auto pos = pointFor(proc.uiMetres.load(), proc.p("angle"));

@@ -59,12 +59,12 @@ public:
         // floor: everything to the left passes untouched
         const float fx = ax.x((float)gp.floorHz, in);
         if (fx > in.getX()) {
-            g.setColour(juce::Colour(0xffe9ecf0)); g.fillRect(juce::Rectangle<float>(in.getX(), in.getY(), fx - in.getX(), in.getHeight()));
+            g.setColour(ink.withAlpha(0.10f)); g.fillRect(juce::Rectangle<float>(in.getX(), in.getY(), fx - in.getX(), in.getHeight()));
             g.setColour(faint); g.drawVerticalLine((int)fx, in.getY(), in.getBottom());
             if (fx - in.getX() > 70) station::drawCaps(g, "Untouched", juce::Rectangle<float>(in.getX() + 10, in.getY() + 8, fx - in.getX() - 14, 12), juce::Justification::centredLeft, 9.0f, faint);
         }
         // spectrum
-        g.setColour(juce::Colour(0xffe4e8ec)); g.fillPath(spectrum.path(in, ax, -96, 0, true));
+        g.setColour(ink.withAlpha(0.12f)); g.fillPath(spectrum.path(in, ax, -96, 0, true));
         // wells
         for (double f : GravityDsp::noteFreqs(gp.key, gp.scale, ax.lo, ax.hi)) {
             const float x = ax.x((float)f, in);

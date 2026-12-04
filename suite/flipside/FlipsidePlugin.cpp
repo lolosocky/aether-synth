@@ -9,7 +9,7 @@ using namespace lgn;
 using station::ink; using station::dim; using station::faint; using station::hairline;
 
 const juce::Colour kAccent{ 0xffe0457b };    // flip pink-red
-const juce::Colour kVolColour{ 0xff2a2e35 }; // graphite for the volume lane
+const juce::Colour kVolColour{ 0xffc9c6bd }; // pale metal for the volume lane
 const juce::StringArray kRates{ "Half", "Normal", "Double" };
 constexpr double kRateMul[3] = { 0.5, 1.0, 2.0 };
 

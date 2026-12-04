@@ -131,7 +131,7 @@ public:
             for (int i = kBins - 1; i >= 0; i--) p.lineTo(lane.getX() + lane.getWidth() * i / (float)(kBins - 1), mid + juce::jmin(1.0f, b[(size_t)i] * norm) * half);
             p.closeSubPath(); g.setColour(c); g.fillPath(p);
         };
-        wave(before, top, juce::Colour(0xffcfd5dc));
+        wave(before, top, ink.withAlpha(0.30f));
         wave(after, bottom, accent.withAlpha(0.85f));
         station::drawCaps(g, "Before", juce::Rectangle<float>(top.getX() + 6, top.getY(), 60, 12), juce::Justification::centredLeft, 8.5f, dim);
         station::drawCaps(g, "After", juce::Rectangle<float>(bottom.getX() + 6, bottom.getY(), 60, 12), juce::Justification::centredLeft, 8.5f, dim);
@@ -143,7 +143,7 @@ public:
             g.setColour(accent.withAlpha(0.35f)); g.drawLine(x0, top.getBottom(), x1, bottom.getY(), 1.0f);
             const float d = s == dragging ? 7.0f : 5.5f;
             juce::Path dia; dia.addQuadrilateral(x1, bottom.getY() - d, x1 + d, bottom.getY(), x1, bottom.getY() + d, x1 - d, bottom.getY());
-            g.setColour(s % 2 ? accent : station::graphite); g.fillPath(dia);
+            g.setColour(s % 2 ? accent : station::ink.withAlpha(0.8f)); g.fillPath(dia);
         }
         // playhead
         if (proc.uiPlaying.load()) {

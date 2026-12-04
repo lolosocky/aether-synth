@@ -59,8 +59,8 @@ public:
         const auto in = r.reduced(1);
         const float fx = ax.x(proc.p("freq"), in);
         g.setColour(accent.withAlpha(0.07f)); g.fillRect(juce::Rectangle<float>(fx, in.getY(), in.getRight() - fx, in.getHeight()));
-        g.setColour(juce::Colour(0xffe6e9ee)); g.fillPath(spectrum.path(in, ax, -96, 0, true));
-        g.setColour(juce::Colour(0xffd3d8de)); g.strokePath(spectrum.path(in, ax, -96, 0, false), juce::PathStrokeType(1.0f));
+        g.setColour(ink.withAlpha(0.12f)); g.fillPath(spectrum.path(in, ax, -96, 0, true));
+        g.setColour(ink.withAlpha(0.28f)); g.strokePath(spectrum.path(in, ax, -96, 0, false), juce::PathStrokeType(1.0f));
         ax.drawGrid(g, in);
         // threshold and live detector level, on the same dB scale as the spectrum
         auto yFor = [&](float db) { return juce::jmap(juce::jlimit(-96.0f, 0.0f, db), -96.0f, 0.0f, in.getBottom(), in.getY()); };

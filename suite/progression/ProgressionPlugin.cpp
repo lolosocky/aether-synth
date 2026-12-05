@@ -292,7 +292,7 @@ public:
             const auto& c = proc.chords[(size_t)i];
             const bool sel = i == proc.selected, live = i == playing, lock = proc.locked[(size_t)i];
             station::drawPlate(g, r, 10, 1.0f);
-            if (live) { g.setColour(kAccent.withAlpha(0.16f)); g.fillRoundedRectangle(r, 10); station::drawGlow(g, r, 10, kAccent, 0.7f); }
+            if (live) { g.setColour(kAccent.withAlpha(0.13f)); g.fillRoundedRectangle(r, 10); g.setColour(kAccent.withAlpha(0.7f)); g.drawRoundedRectangle(r.reduced(3.0f), 8, 1.2f); }
             if (sel) { g.setColour(kAccent); g.drawRoundedRectangle(r.reduced(1.0f), 10, 2.0f); }
             auto t = r.reduced(10, 8);
             auto top = t.removeFromTop(16);
@@ -480,12 +480,12 @@ private:
 class ProgressionEditor : public Editor, private juce::AudioProcessorValueTreeState::Listener {
 public:
     explicit ProgressionEditor(ProgressionProcessor& p)
-        : Editor(p, "Progression", "Chord writer", kAccent, 1180, 820), pp(p), strip(p), sugg(p), panel(p), keysView(kAccent), drag(kAccent),
+        : Editor(p, "Progression", "Chord writer", kAccent, 1180, 880), pp(p), strip(p), sugg(p), panel(p), keysView(kAccent), drag(kAccent),
           keyC(p.apvts, "key", "Key"), scaleC(p.apvts, "scale", "Scale"), mood(p.apvts, "mood"), complexity(p.apvts, "complexity", "Colour", true),
           countS(p.apvts, "chords"), lengthS(p.apvts, "length", { "2 beats", "1 bar", "2 bars" }),
           voicing(p.apvts, "voicing", "Voicing"), octave(p.apvts, "octave"), rhythm(p.apvts, "rhythm", "Rhythm"),
-          strum(p.apvts, "strum", "Strum", true), humanize(p.apvts, "humanize", "Humanize", true),
-          sound(p.apvts, "sound"), volume(p.apvts, "volume", "Volume", true), bass(p.apvts, "bass", "Bass note"), follow(p.apvts, "follow", "Play with song") {
+          strum(p.apvts, "strum", "Strum"), humanize(p.apvts, "humanize", "Humanize"),
+          sound(p.apvts, "sound"), volume(p.apvts, "volume", "Volume"), bass(p.apvts, "bass", "Bass note"), follow(p.apvts, "follow", "Play with song") {
         for (juce::Component* c : std::initializer_list<juce::Component*>{ &strip, &sugg, &panel, &keysView, &drag, &keyC, &scaleC, &mood, &complexity, &countS, &lengthS,
                                                                          &voicing, &octave, &rhythm, &strum, &humanize, &sound, &volume, &bass, &follow, &generateB, &recolourB, &playB })
             body.addAndMakeVisible(c);
@@ -494,7 +494,7 @@ public:
         generateB.onClick = [this] { pp.generate(); refreshAll(); };
         recolourB.setTooltip("Re-colour the chords for the current mood and Colour amount, keeping their roots");
         recolourB.onClick = [this] { pp.recolour(); refreshAll(); };
-        playB.getProperties().set("led", true); playB.setClickingTogglesState(true);
+        playB.setClickingTogglesState(true);
         playB.setTooltip("Loop the progression on the preview sound. With Play with song on, it also plays whenever FL plays.");
         playB.onClick = [this] { pp.ownPlay = playB.getToggleState(); };
         playB.setToggleState(pp.ownPlay.load(), juce::dontSendNotification);
@@ -554,20 +554,20 @@ protected:
         // row 4: voicing + sound + drag
         soundArea = r.removeFromRight(360); r.removeFromRight(12); voiceArea = r;
         {   auto a = voiceArea.reduced(14, 10).withTrimmedTop(station::kModuleTitle - 10);
-            keysView.setBounds(a.removeFromTop(58)); a.removeFromTop(8);
-            voicing.setBounds(a.removeFromLeft(130)); a.removeFromLeft(10);
-            rhythm.setBounds(a.removeFromLeft(130)); a.removeFromLeft(10);
-            auto oc = a.removeFromLeft(170); octaveLabel = oc.removeFromTop(16); octave.setBounds(oc.withSizeKeepingCentre(oc.getWidth(), 28));
+            keysView.setBounds(a.removeFromTop(70)); a.removeFromTop(10);
+            voicing.setBounds(a.removeFromLeft(130).withSizeKeepingCentre(130, 60)); a.removeFromLeft(10);
+            rhythm.setBounds(a.removeFromLeft(130).withSizeKeepingCentre(130, 60)); a.removeFromLeft(10);
+            auto oc = a.removeFromLeft(170).withSizeKeepingCentre(170, 54); octaveLabel = oc.removeFromTop(18); octave.setBounds(oc.removeFromTop(30));
             a.removeFromLeft(6);
             strum.setBounds(a.removeFromLeft(a.getWidth() / 2)); humanize.setBounds(a); }
         {   auto a = soundArea.reduced(14, 10).withTrimmedTop(station::kModuleTitle - 10);
-            drag.setBounds(a.removeFromBottom(58)); a.removeFromBottom(8);
-            auto left = a.removeFromLeft(a.getWidth() - 86);
+            drag.setBounds(a.removeFromBottom(62)); a.removeFromBottom(10);
+            auto left = a.removeFromLeft(a.getWidth() - 92);
             volume.setBounds(a);
             sound.setBounds(left.removeFromTop(28)); left.removeFromTop(8);
             auto row = left.removeFromTop(30);
-            playB.setBounds(row.removeFromLeft(72)); row.removeFromLeft(8); follow.setBounds(row);
-            left.removeFromTop(6); bass.setBounds(left.removeFromTop(28).withWidth(150)); }
+            playB.setBounds(row.removeFromLeft(84)); row.removeFromLeft(10); follow.setBounds(row);
+            left.removeFromTop(8); bass.setBounds(left.removeFromTop(28).withWidth(160)); }
     }
     void paintBody(juce::Graphics& g) override {
         module(g, topArea, "Key  /  mood", "PG-01");
@@ -582,7 +582,7 @@ protected:
         const int s = pp.selected;
         const juce::String after = s == 0 ? "to open with" : "after " + pp.name(pp.chords[(size_t)s - 1]);
         g.setColour(dim); g.setFont(station::mono(11.0f));
-        g.drawText("Slot " + juce::String(s + 1) + ", " + after, suggArea.reduced(18, 0).withHeight(station::kModuleTitle).translated(0, 2), juce::Justification::centredRight);
+        g.drawText("Slot " + juce::String(s + 1) + ", " + after, suggArea.reduced(18, 0).withTrimmedRight(64).withHeight(station::kModuleTitle).translated(0, 2), juce::Justification::centredRight);
     }
     void tick() override {
         if (pp.uiVersion != shownVersion) { shownVersion = pp.uiVersion; strip.repaint(); updateKeys(); drag.repaint(); }

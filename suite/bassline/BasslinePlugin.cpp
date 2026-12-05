@@ -352,7 +352,7 @@ public:
         newB.getProperties().set("tone", "accent");
         newB.setTooltip("A new variation of this style over the same chords");
         newB.onClick = [this] { bp.newVariation(); refresh(); };
-        playB.getProperties().set("led", true); playB.setClickingTogglesState(true);
+        playB.setClickingTogglesState(true);
         playB.setTooltip("Loop the bassline on the preview 808. With Play with song on, it also plays whenever FL plays.");
         playB.onClick = [this] { bp.ownPlay = playB.getToggleState(); };
         density.slider.setTooltip("How many notes: just the roots, up to a busy line");

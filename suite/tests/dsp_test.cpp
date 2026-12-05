@@ -25,6 +25,7 @@
 #include "Multiband.h"
 #include "Theory.h"
 #include "Preview.h"
+#include "Resonator.h"
 #include <set>
 #include <cstdio>
 #include <functional>
@@ -1004,6 +1005,64 @@ static void testMultiband() {
         expect(20 * std::log10(lo / 0.25) < -40 && std::abs(20 * std::log10(hi / 0.25)) < 0.3, "solo plays only that band"); }
 }
 
+
+static void testMelodyAndResonator() {
+    std::printf("Melody + Resonator\n");
+    namespace th = lgn::theory;
+    std::vector<th::Slot> s = { { th::Chord{ 9, th::Q::Min7 }, 4 }, { th::Chord{ 5, th::Q::Maj7 }, 4 }, { th::Chord{ 0, th::Q::Maj }, 4 }, { th::Chord{ 7, th::Q::Maj }, 4 } };
+    bool mono = true, inRange = true, nonEmpty = true, strongOnTones = true, inLoop = true;
+    for (int st = 0; st < (int)th::MelodyStyle::count; st++) for (uint32_t seed = 1; seed < 30; seed++) {
+        th::MelodyParams mp; mp.style = (th::MelodyStyle)st; mp.tonic = 9; mp.scale = th::Scale::Minor; mp.seed = seed; mp.density = (seed % 5) / 4.0; mp.range = (seed % 3) / 2.0;
+        auto n = th::melody(s, mp);
+        if (n.size() < 4) nonEmpty = false;
+        for (size_t i = 0; i < n.size(); i++) {
+            if (i && n[i].start < n[i - 1].start + n[i - 1].len - 1e-6) mono = false;
+            if (n[i].pitch < mp.centre - 16 || n[i].pitch > mp.centre + 16) inRange = false;
+            if (n[i].start < 0 || n[i].start + n[i].len > 16 + 1e-6) inLoop = false;
+            // notes on beat one of a chord are chord tones (including colour tones)
+            const double t = n[i].start; const int slot = (int)(t / 4);
+            if (std::abs(t - slot * 4) < 1e-9) { auto pcs = th::pitchClasses(s[(size_t)slot].chord); pcs.push_back(th::pcOf(s[(size_t)slot].chord.root + 2));
+                if (std::find(pcs.begin(), pcs.end(), th::pcOf(n[i].pitch)) == pcs.end()) strongOnTones = false; }
+        }
+    }
+    expect(nonEmpty, "every style writes a melody");
+    expect(mono, "melodies never overlap");
+    expect(inRange, "melodies stay in their range");
+    expect(inLoop, "melodies stay inside the loop");
+    expect(strongOnTones, "downbeats land on chord tones");
+    { th::MelodyParams mp; mp.seed = 7; auto a = th::melody(s, mp), b = th::melody(s, mp); bool same = a.size() == b.size(); for (size_t i = 0; same && i < a.size(); i++) same = a[i].pitch == b[i].pitch && a[i].start == b[i].start; expect(same, "melodies are deterministic per seed"); }
+    // resonator: in tune, stable, glides
+    const double sr = 48000;
+    for (int mode = 0; mode < 3; mode++) {
+        lgn::ResonatorBank b; b.prepare(sr); lgn::ResonatorBank::Settings st; st.mode = mode; st.mix = 1; b.set(st);
+        int note = 57; b.setNotes(&note, 1);
+        std::vector<float> L(48000, 0), R(48000, 0); L[10000] = R[10000] = 1;
+        b.process(L.data(), R.data(), 48000);
+        // zero crossings over the ringing tail
+        // pitch by autocorrelation over the ringing tail (first peak within 90% of the strongest)
+        std::vector<double> ac(1200); const size_t off = 12000, N = 8192;
+        for (int lag = 0; lag < 1200; lag++) { double a = 0; for (size_t i = 0; i < N; i++) a += L[off + i] * L[off + i + (size_t)lag]; ac[(size_t)lag] = a; }
+        int best = 40; for (int lag = 40; lag < 1199; lag++) if (ac[(size_t)lag] > ac[(size_t)best]) best = lag;
+        for (int lag = 40; lag < best; lag++) if (ac[(size_t)lag] > 0.9 * ac[(size_t)best] && ac[(size_t)lag] >= ac[(size_t)lag - 1] && ac[(size_t)lag] >= ac[(size_t)lag + 1]) { best = lag; break; }
+        const double a0 = ac[(size_t)best - 1], a1 = ac[(size_t)best], a2 = ac[(size_t)best + 1];
+        const double hz = sr / (best + 0.5 * (a0 - a2) / (a0 - 2 * a1 + a2));
+        expect(std::abs(hz - 220) < 3, "resonator mode " + std::to_string(mode) + " rings at 220 Hz (" + std::to_string(hz) + ")");
+    }
+    {   lgn::ResonatorBank b; b.prepare(sr); lgn::ResonatorBank::Settings st; st.decaySec = 10; st.mix = 1; b.set(st);
+        int notes[24]; const int n = lgn::resonatorNotes({ 9, 0, 4, 7 }, 45, 4, notes); b.setNotes(notes, n);
+        std::vector<float> L(96000), R(96000); uint32_t r = 1;
+        double pk = 0; bool finite = true;
+        for (int blk = 0; blk < 10; blk++) {
+            for (size_t i = 0; i < L.size(); i++) { r = r * 1664525u + 1013904223u; L[i] = R[i] = ((r >> 9) / 4194304.0f - 1.0f) * 0.9f; }
+            if (blk == 5) { int m[24]; const int k = lgn::resonatorNotes({ 5, 9, 0, 4 }, 41, 4, m); b.setNotes(m, k); }
+            b.process(L.data(), R.data(), (int)L.size());
+            for (float v : L) { finite &= std::isfinite(v); pk = std::max(pk, (double)std::abs(v)); }
+        }
+        expect(finite && pk < 1.5, "resonator stays bounded under loud noise with long decay (peak " + std::to_string(pk) + ")");
+        expect(n == 16, "four notes over four octaves make 16 strings");
+    }
+}
+
 static void testTheory() {
     using namespace lgn::theory;
     std::printf("Theory\n");
@@ -1132,7 +1191,7 @@ static void testTheory() {
 }
 
 int main() {
-    testEq(); testComp(); testDeEss(); testSat(); testVerb(); testDelay(); testLimit(); testGravity(); testDuck(); testGuitar(); testDistance(); testEra(); testSwing(); testMood(); testFlipside(); testHaze(); testStrike(); testChop(); testClip(); testFreeze(); testSnap(); testWidth(); testMod(); testLoudness(); testMultiband(); testTheory();
+    testEq(); testComp(); testDeEss(); testSat(); testVerb(); testDelay(); testLimit(); testGravity(); testDuck(); testGuitar(); testDistance(); testEra(); testSwing(); testMood(); testFlipside(); testHaze(); testStrike(); testChop(); testClip(); testFreeze(); testSnap(); testWidth(); testMod(); testLoudness(); testMultiband(); testTheory(); testMelodyAndResonator();
     std::printf(fails ? "FAILED (%d)\n" : "ALL PASS\n", fails);
     return fails ? 1 : 0;
 }

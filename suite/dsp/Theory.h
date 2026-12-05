@@ -600,6 +600,255 @@ inline std::vector<Note> bassline(const std::vector<Slot>& slots, const BassPara
     return out;
 }
 
+// ---------------------------------------------------------------- melodies
+// A motif is written once (a rhythm and a contour in scale steps), then repeated over the changes: each repeat
+// lands its strong notes on the tones of the chord underneath, so the same idea follows the harmony. Phrases go
+// call, call again, call, answer; the answer ends on a long chord tone.
+enum class MelodyStyle { Hook, MelodicRap, TrapLead, BoomBap, RnB, Arp, Counter, count };
+inline const char* const* melodyStyleNames() { static const char* n[] = { "Hook", "Melodic Rap", "Trap Lead", "Boom Bap Keys", "R&B", "Arp", "Counter" }; return n; }
+
+struct MelodyParams {
+    MelodyStyle style = MelodyStyle::Hook;
+    double density = 0.5, repeat = 0.6, range = 0.5, swing = 0;   // 0..1
+    int centre = 72;          // the middle of the melody's range (C5)
+    uint32_t seed = 1;
+    int tonic = 0; Scale scale = Scale::Minor;
+};
+
+namespace detail {
+// how likely each sixteenth of a bar is to start a note, per style
+inline const std::array<double, 16>& melodyGrid(MelodyStyle s) {
+    static const std::array<double, 16> g[] = {
+        // hook: singable, room at the end of the bar to breathe
+        { .95, 0, .45, .55, .5, 0, .75, .2, .6, 0, .7, .35, .3, 0, .4, .1 },
+        // melodic rap: starts after the one, runs of eighths, repeated notes
+        { .3, 0, .75, .45, .85, .2, .8, .45, .7, .2, .85, .4, .65, .2, .55, .2 },
+        // trap lead: tight repeating bell figure
+        { 1, 0, .35, .8, .3, 0, .8, .25, .65, 0, .7, .3, .5, 0, .75, .45 },
+        // boom bap keys: answers between the vocal
+        { .85, 0, .25, .55, .2, 0, .65, .3, .35, 0, .55, .25, .2, 0, .45, .2 },
+        // r&b: syncopated, sixteenth pickups
+        { .65, .1, .6, .5, .3, .5, .65, .3, .55, .45, .65, .5, .3, .45, .55, .3 },
+        // arp: steady sixteenths and eighths
+        { 1, .45, .9, .45, 1, .45, .9, .45, 1, .45, .9, .45, 1, .45, .9, .45 },
+        // counter: long tones
+        { 1, 0, 0, 0, .3, 0, .15, 0, .65, 0, 0, 0, .3, 0, .15, 0 },
+    };
+    return g[(int)s];
+}
+// the notes a style may use
+inline std::vector<int> melodyPcs(int tonic, Scale s, MelodyStyle st) {
+    const auto& steps = scaleSteps(s);
+    std::vector<int> keep;
+    const bool penta = st == MelodyStyle::MelodicRap || st == MelodyStyle::TrapLead || st == MelodyStyle::Hook;
+    for (int d = 0; d < 7; d++) {
+        if (penta) {
+            // minor keys: 1 b3 4 5 b7. major keys: 1 2 3 5 6. (the notes that never clash)
+            if (minorish(s) ? (d == 1 || d == 5) : (d == 3 || d == 6)) continue;
+        }
+        keep.push_back(pcOf(tonic + steps[(size_t)d]));
+    }
+    std::sort(keep.begin(), keep.end());
+    return keep;
+}
+inline bool hasPc(const std::vector<int>& v, int pc) { for (int x : v) if (x == pcOf(pc)) return true; return false; }
+// `k` steps up or down the allowed notes from `pitch` (which is first moved onto the set)
+inline int scaleStep(int pitch, int k, const std::vector<int>& pcs) {
+    if (pcs.empty()) return pitch + k;
+    int p = pitch;
+    for (int d = 0; d < 12 && !hasPc(pcs, p); d++) p = pitch + ((d % 2) ? -(d / 2 + 1) : (d / 2 + 1));
+    const int dir = k > 0 ? 1 : -1;
+    for (int i = 0; i < std::abs(k); i++) { do p += dir; while (!hasPc(pcs, p)); }
+    return p;
+}
+inline int nearestOf(int pitch, const std::vector<int>& pcs, int lo, int hi) {
+    int best = pitch, d = 99;
+    for (int n = pitch - 7; n <= pitch + 7; n++) {
+        if (n < lo || n > hi || !hasPc(pcs, n)) continue;
+        const int dd = std::abs(n - pitch);
+        if (dd < d || (dd == d && n < best)) { d = dd; best = n; }
+    }
+    return best;
+}
+struct MotifNote { double at; int step; };   // beat within the bar, contour step from the previous note
+} // namespace detail
+
+inline std::vector<Note> melody(const std::vector<Slot>& slots, const MelodyParams& mp) {
+    using namespace detail;
+    std::vector<Note> out;
+    if (slots.empty()) return out;
+    const double total = totalBeats(slots);
+    std::mt19937 rng(mp.seed * 2246822519u + (uint32_t)mp.style * 3266489917u + 7u);
+    std::uniform_real_distribution<double> uni(0, 1);
+    const auto st = mp.style;
+    const auto pcs = melodyPcs(mp.tonic, mp.scale, st);
+    const int span = (int)std::lround(5 + 9 * mp.range);
+    const int lo = mp.centre - span, hi = mp.centre + span;
+    auto chordAt = [&](double beat) -> const Chord& {
+        double t = 0;
+        for (auto& s : slots) { if (beat < t + s.beats - 1e-9) return s.chord; t += s.beats; }
+        return slots.back().chord;
+    };
+    auto chordTones = [&](const Chord& c, bool colour) {
+        std::vector<int> v;
+        const auto& q = qualityIntervals(c.q);
+        for (int i : (colour ? intervals(c) : q)) v.push_back(pcOf(c.root + i));
+        return v;
+    };
+
+    // one bar of rhythm
+    auto rhythm = [&](bool answer) {
+        const auto& g = melodyGrid(st);
+        std::vector<double> at;
+        const double dens = mp.density;
+        for (int s = 0; s < 16; s++) {
+            double w = g[(size_t)s];
+            if (w <= 0) continue;
+            if (answer && s >= 10) w *= 0.45;                   // the answer leaves room before the next phrase
+            const double e = w + (uni(rng) - 0.5) * 0.35;
+            if (e >= 1.05 - dens * 0.85) at.push_back(s / 4.0);
+        }
+        const size_t minNotes = st == MelodyStyle::Counter ? 1 : 3;
+        for (int tries = 0; at.size() < minNotes && tries < 64; tries++) {
+            const int s = (int)(uni(rng) * 16);
+            if (g[(size_t)s] > 0.2 && std::find(at.begin(), at.end(), s / 4.0) == at.end()) at.push_back(s / 4.0);
+        }
+        std::sort(at.begin(), at.end());
+        // melodic rap: turn some eighth pairs into triplet runs
+        if (st == MelodyStyle::MelodicRap) {
+            std::vector<double> o;
+            for (size_t i = 0; i < at.size(); i++) {
+                const double b = at[i];
+                if (std::abs(b - std::round(b)) < 1e-9 && i + 1 < at.size() && std::abs(at[i + 1] - b - 0.5) < 1e-9 && uni(rng) < 0.25 + 0.3 * dens) {
+                    o.push_back(b); o.push_back(b + 1.0 / 3); o.push_back(b + 2.0 / 3); i++;
+                } else o.push_back(b);
+            }
+            at = o;
+        }
+        return at;
+    };
+    // a contour: steps in scale degrees between consecutive notes
+    auto contour = [&](size_t n, bool answer) {
+        std::vector<int> c(n, 0);
+        for (size_t i = 1; i < n; i++) {
+            const double r = uni(rng);
+            int s;
+            switch (st) {
+                case MelodyStyle::MelodicRap: s = r < 0.38 ? 0 : r < 0.62 ? -1 : r < 0.8 ? 1 : r < 0.9 ? -2 : 2; break;
+                case MelodyStyle::TrapLead:   s = r < 0.3 ? 0 : r < 0.5 ? 1 : r < 0.7 ? -1 : r < 0.85 ? 2 : -3; break;
+                case MelodyStyle::Arp:        s = r < 0.7 ? 1 : r < 0.85 ? 2 : -3; break;   // in chord tones, see below
+                case MelodyStyle::Counter:    s = r < 0.4 ? -1 : r < 0.75 ? 1 : r < 0.9 ? 0 : -2; break;
+                case MelodyStyle::BoomBap:    s = r < 0.25 ? -1 : r < 0.45 ? 1 : r < 0.6 ? -2 : r < 0.75 ? 2 : r < 0.88 ? 3 : -3; break;
+                default:                      s = r < 0.18 ? 0 : r < 0.45 ? -1 : r < 0.68 ? 1 : r < 0.8 ? 2 : r < 0.9 ? -2 : 3; break;
+            }
+            c[i] = s;
+        }
+        if (st == MelodyStyle::Arp) {
+            // arps follow a shape: up, up and back, or broken thirds
+            static const std::vector<int> shapes[] = { { 1, 1, 1, -3 }, { 1, 1, 1, -1, -1, -1 }, { 2, -1, 2, -1, 2, -4 }, { 1, 1, -2 } };
+            const auto& sh = shapes[(size_t)(uni(rng) * 4) % 4];
+            for (size_t i = 1; i < n; i++) c[i] = sh[(i - 1) % sh.size()];
+            return c;
+        }
+        if (answer && n > 1) {   // answers fall toward home
+            for (size_t i = n / 2; i < n; i++) if (c[i] > 0 && uni(rng) < 0.7) c[i] = -c[i];
+        }
+        return c;
+    };
+
+    const int bars = std::max(1, (int)std::ceil(total / 4.0 - 1e-9));
+    const int group = bars >= 4 ? 4 : bars;   // phrase length in bars
+    std::vector<double> callR, ansR; std::vector<int> callC, ansC;
+    int anchor = mp.centre;
+    int prev = -1;
+    for (int bar = 0; bar < bars; bar++) {
+        const int inGroup = bar % group;
+        const bool answer = group > 1 && inGroup == group - 1;
+        const bool newPhrase = inGroup == 0;
+        // call: new on each phrase unless repeat holds it; the answer is new more often than not
+        if (callR.empty() || (newPhrase && uni(rng) > mp.repeat)) { callR = rhythm(false); callC = contour(callR.size(), false); }
+        std::vector<double> r; std::vector<int> c;
+        if (answer) {
+            if (ansR.empty() || uni(rng) > mp.repeat * 0.7) { ansR = rhythm(true); ansC = contour(ansR.size(), true); }
+            r = ansR; c = ansC;
+        } else {
+            r = callR; c = callC;
+            // the second time round, change the tail a little
+            if (inGroup == 1 && c.size() > 2 && uni(rng) > mp.repeat * 0.6) { c.back() += uni(rng) < 0.5 ? 1 : -1; if (uni(rng) < 0.5) c[c.size() - 2] = -c[c.size() - 2]; }
+            if (uni(rng) > 0.35 + 0.6 * mp.repeat) { const size_t k = (size_t)(uni(rng) * (double)c.size()); if (k > 0) c[k] += uni(rng) < 0.5 ? 1 : -1; }
+        }
+        const double barStart = bar * 4.0;
+        for (size_t i = 0; i < r.size(); i++) {
+            const double t = barStart + r[i];
+            if (t >= total - 1e-9) break;
+            const Chord& ch = chordAt(t);
+            const auto tones = chordTones(ch, st == MelodyStyle::RnB || st == MelodyStyle::Hook || st == MelodyStyle::BoomBap);
+            const auto core = chordTones(ch, false);
+            const double inBeat = r[i] - std::floor(r[i] + 1e-9);
+            const bool strong = inBeat < 1e-9 && (std::fmod(r[i], 2.0) < 1e-9 || st == MelodyStyle::Counter);
+            const bool lastOfAnswer = answer && i + 1 == r.size();
+            const bool longNote = (i + 1 < r.size() ? r[i + 1] : 4.0) - r[i] >= 1.0 - 1e-9;
+            int p;
+            if (i == 0) {
+                // first note of the bar: the chord tone nearest where the last phrase left off
+                p = nearestOf(prev < 0 ? anchor : prev + (c.size() > 1 ? -c[1] : 0), tones, lo, hi);
+                if (newPhrase && prev >= 0 && uni(rng) < 0.5) p = nearestOf(anchor + (uni(rng) < 0.5 ? 2 : -2), tones, lo, hi);
+            } else if (st == MelodyStyle::Arp) {
+                // walk the chord tones
+                std::vector<int> up; for (int n = lo - 12; n <= hi + 12; n++) if (hasPc(core, n)) up.push_back(n);
+                size_t k = 0; while (k + 1 < up.size() && up[k] < prev) k++;
+                long idx = (long)k + c[i]; idx = std::clamp<long>(idx, 0, (long)up.size() - 1);
+                p = up[(size_t)idx];
+            } else {
+                p = scaleStep(prev, c[i], pcs);
+                if (strong || lastOfAnswer || longNote) p = nearestOf(p, lastOfAnswer ? core : tones, lo, hi);
+                // keep the passing notes off clashes with the chord (a half step above a chord tone, on a long note)
+                if (!hasPc(tones, p) && hasPc(tones, p - 1) && r.size() > i + 1 && r[i + 1] - r[i] >= 1.0) p = scaleStep(p, -1, pcs);
+            }
+            // stay in range: bounce back inside
+            while (p > hi) p = scaleStep(p, -2, pcs);
+            while (p < lo) p = scaleStep(p, 2, pcs);
+            // counter melodies move by step to the nearest guide tone (3rd or 7th)
+            if (st == MelodyStyle::Counter) {
+                std::vector<int> guide; const auto& q = qualityIntervals(ch.q);
+                if (q.size() > 1) guide.push_back(pcOf(ch.root + q[1]));
+                if (q.size() > 3) guide.push_back(pcOf(ch.root + q[3])); else if (q.size() > 2) guide.push_back(pcOf(ch.root + q[2]));
+                p = nearestOf(prev < 0 ? mp.centre : prev, guide, lo, hi);
+            }
+            int vel = strong ? 104 : inBeat < 1e-9 ? 94 : 82;
+            vel += (int)((uni(rng) - 0.5) * 12);
+            out.push_back({ p, t, 0.25, std::clamp(vel, 30, 127), false });
+            prev = p;
+        }
+        if (answer && prev >= 0) anchor = prev;
+    }
+    // lengths: up to the next note, shaped by style; answers and phrase ends ring
+    for (size_t i = 0; i < out.size(); i++) {
+        const double next = i + 1 < out.size() ? out[i + 1].start : total;
+        const double gap = std::max(0.05, next - out[i].start);
+        double len;
+        switch (st) {
+            case MelodyStyle::TrapLead: len = std::min(gap * 0.8, 0.75); break;
+            case MelodyStyle::Arp: len = std::min(gap * 0.85, 0.5); break;
+            case MelodyStyle::BoomBap: len = std::min(gap * 0.7, 1.5); break;
+            case MelodyStyle::Counter: len = gap - 0.03; break;
+            case MelodyStyle::MelodicRap: len = gap < 0.4 ? gap * 0.92 : std::min(gap - 0.06, 2.0); break;
+            default: len = gap < 0.6 ? gap * 0.9 : std::min(gap - 0.08, 2.5); break;
+        }
+        out[i].len = std::max(0.06, len);
+    }
+    if (mp.swing > 0)
+        for (auto& n : out) {
+            const double inBeat = n.start - std::floor(n.start + 1e-9);
+            const bool off16 = std::abs(inBeat - 0.25) < 1e-6 || std::abs(inBeat - 0.75) < 1e-6;
+            const bool off8 = std::abs(inBeat - 0.5) < 1e-6;
+            const double d = off16 ? mp.swing * 0.0833 : off8 ? mp.swing * 0.06 : 0;
+            if (d > 0) { n.start += d; n.len = std::max(0.06, n.len - d); }
+        }
+    for (auto& n : out) n.pitch = std::clamp(n.pitch, 0, 127);
+    return out;
+}
+
 // ---------------------------------------------------------------- chord detection (for dropped MIDI files)
 inline Chord detectChord(const std::vector<int>& notes) {
     Chord best; best.q = Q::Power;

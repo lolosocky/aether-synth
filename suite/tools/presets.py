@@ -571,6 +571,57 @@ BASSLINE = [
     ("Jazz", "Walking With Pickups",      bl(6, 80, 40, 10, 50, decay=450, drive=5, reg=2)),
 ]
 
+def ml(style, dens=50, rep=65, rng=50, swing=0, reg=1, sound=0, chords=1):
+    return dict(style=style, density=dens, repeat=rep, range=rng, swing=swing, register=reg, sound=sound, chords=chords)
+# styles: 0 Hook, 1 Melodic Rap, 2 Trap Lead, 3 Boom Bap Keys, 4 R&B, 5 Arp, 6 Counter
+# sounds: 0 Bell, 1 Keys, 2 Lead, 3 Pluck, 4 Off
+MELODY = [
+    ("Hook", "Singalong Hook",           ml(0, 45, 80, 45, sound=2)),
+    ("Hook", "Stadium Hook",             ml(0, 60, 75, 70, reg=2, sound=2)),
+    ("Hook", "Soul Sample Hook",         ml(0, 40, 70, 40, swing=35, sound=1)),
+    ("Melodic Rap", "Toliver Float",     ml(1, 55, 70, 40, sound=2)),
+    ("Melodic Rap", "Triplet Runs",      ml(1, 80, 60, 45, sound=2)),
+    ("Melodic Rap", "Late Night Flow",   ml(1, 40, 80, 30, swing=15, reg=0, sound=1)),
+    ("Trap", "Trap Bell Loop",           ml(2, 60, 85, 40, reg=2, sound=0)),
+    ("Trap", "Dark Bell Riff",           ml(2, 45, 80, 30, sound=0)),
+    ("Trap", "Busy Pluck Lead",          ml(2, 85, 70, 55, sound=3)),
+    ("Boom Bap", "Dusty Keys Answers",   ml(3, 45, 60, 55, swing=45, sound=1)),
+    ("Boom Bap", "Jazzy Fills",          ml(3, 70, 45, 70, swing=55, sound=1)),
+    ("Boom Bap", "Sparse Piano",         ml(3, 25, 70, 40, swing=30, sound=1)),
+    ("R&B", "R&B Runs",                  ml(4, 65, 55, 55, swing=20, sound=1)),
+    ("R&B", "Slow Jam Lead",             ml(4, 40, 70, 45, swing=10, sound=2)),
+    ("Arp", "Rising Arp",                ml(5, 55, 85, 50, reg=2, sound=3)),
+    ("Arp", "Bell Arp",                  ml(5, 40, 90, 40, reg=2, sound=0)),
+    ("Arp", "Sixteenth Arp",             ml(5, 95, 85, 60, sound=3)),
+    ("Counter", "Guide Tones",           ml(6, 30, 70, 40, reg=0, sound=2)),
+    ("Counter", "Moving Counter",        ml(6, 70, 60, 50, sound=1)),
+    ("Counter", "High Pad Line",         ml(6, 40, 80, 35, reg=2, sound=2)),
+]
+
+def rs(mode, reg=1, octs=1, decay=1500, tone=60, glide=60, width=70, mix=50, inp=0, chord=None):
+    d = dict(mode=mode, register=reg, octaves=octs, decay=decay, tone=tone, glide=glide, width=width, mix=mix, input=inp)
+    if chord is not None: d["chord"] = chord
+    return d
+# modes: 0 Strings, 1 Hollow, 2 Glass. octaves index: 0..3 = 1..4 octaves
+RESONATOR = [
+    ("Strings", "Sympathetic Strings",   rs(0, 1, 1, 1800, 55, 60, 70, 45)),
+    ("Strings", "Harp Drums",            rs(0, 1, 2, 900, 70, 40, 85, 55)),
+    ("Strings", "Long Drone",            rs(0, 0, 2, 8000, 40, 300, 80, 40)),
+    ("Strings", "Tight Pluck",           rs(0, 1, 1, 250, 80, 20, 60, 60)),
+    ("Strings", "Dark Wood",             rs(0, 0, 1, 1200, 20, 80, 60, 50)),
+    ("Hollow", "Hollow Pipes",           rs(1, 1, 1, 1500, 50, 80, 70, 50)),
+    ("Hollow", "Clarinet Hats",          rs(1, 1, 2, 600, 65, 40, 80, 60)),
+    ("Hollow", "Tunnel Drone",           rs(1, 0, 2, 6000, 35, 400, 90, 45)),
+    ("Glass", "Glass Bells",             rs(2, 2, 1, 2500, 70, 60, 80, 50)),
+    ("Glass", "Crystal Rain",            rs(2, 2, 2, 5000, 85, 150, 100, 45)),
+    ("Glass", "Kalimba Hits",            rs(2, 1, 1, 700, 55, 20, 60, 60)),
+    ("Glass", "Frozen Choir",            rs(2, 1, 3, 9000, 45, 500, 100, 55)),
+    ("Sound Design", "Tuned Noise Wash", rs(0, 1, 3, 4000, 60, 250, 100, 100, inp=-6)),
+    ("Sound Design", "Pitched Snare",    rs(0, 1, 0, 400, 75, 10, 40, 35)),
+    ("Sound Design", "Subtle Glue",      rs(0, 1, 1, 1200, 50, 80, 60, 15)),
+    ("Sound Design", "Robot Choir",      rs(1, 1, 3, 3000, 90, 200, 100, 70)),
+]
+
 PLUGINS = {
     "eq": (EQ, ["spectrum"]),
     "comp": (COMP, []),
@@ -598,6 +649,8 @@ PLUGINS = {
     "chop": (CHOP, CHOP_KEEP),
     "progression": (PROGRESSION, ["key", "scale", "follow", "volume"]),
     "bassline": (BASSLINE, ["follow", "volume"]),
+    "melody": (MELODY, ["follow", "volume"]),
+    "resonator": (RESONATOR, ["source", "key", "chord", "output"]),
 }
 
 def num(x):

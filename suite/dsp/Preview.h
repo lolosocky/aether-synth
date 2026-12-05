@@ -11,7 +11,7 @@ constexpr double kTwoPi = 6.283185307179586;
 
 class PreviewKeys {
 public:
-    enum Sound { Keys, Pad, Pluck, Off };
+    enum Sound { Keys, Pad, Pluck, Off, Bell, Lead };   // keep the order: Progression stores the first four
     void prepare(double sampleRate) { sr = sampleRate; for (auto& v : voices) v = {}; lpL = lpR = 0; }
     void setSound(int s) { sound = s; }
     void noteOn(int note, float vel) {
@@ -47,14 +47,27 @@ public:
                     s = a / 3;
                     const double target = v.held ? 1.0 : 0.0, rate = v.held ? 0.35 : 0.6;
                     v.env += (target - v.env) * (1 - std::exp(-dt / rate));
+                } else if (sound == Bell) {
+                    // trap bell: inharmonic FM with a bright strike that rings down
+                    const double idx = 2.2 * std::exp(-t * 9.0) + 0.35 * std::exp(-t * 1.5);
+                    s = std::sin(kTwoPi * v.ph + std::sin(kTwoPi * v.ph * 3.5) * idx) * 0.8 + std::sin(kTwoPi * v.ph * 2.0) * 0.12 * std::exp(-t * 3.0);
+                    v.env = (t < 0.002 ? t / 0.002 : std::exp(-(t - 0.002) * 1.6)) * (v.held ? 1.0 : std::exp(-v.rel * 6.0));
+                } else if (sound == Lead) {
+                    // soft lead: two detuned saws and a sub sine, a delayed vibrato
+                    const double vib = 1.0 + 0.0045 * std::sin(kTwoPi * 5.2 * t) * std::min(1.0, std::max(0.0, (t - 0.25) * 3));
+                    v.ph2 += v.hz * vib * 1.004 * dt; v.ph2 -= std::floor(v.ph2);
+                    double a = v.ph - std::floor(v.ph);
+                    s = (2 * a - 1) * 0.42 + (2 * v.ph2 - 1) * 0.42 + std::sin(kTwoPi * v.ph) * 0.35;
+                    const double target = v.held ? 1.0 : 0.0, rate = v.held ? 0.012 : 0.09;
+                    v.env += (target - v.env) * (1 - std::exp(-dt / rate));
                 } else {
                     double p = v.ph - std::floor(v.ph);
-                    s = (2 * p - 1) * 0.6 + std::sin(kTwoPi * v.ph) * 0.4;
+                    s = ((2 * p - 1) * 0.6 + std::sin(kTwoPi * v.ph) * 0.4) * 1.7;
                     v.env = (t < 0.002 ? t / 0.002 : std::exp(-(t - 0.002) * 5.0)) * (v.held ? 1.0 : std::exp(-v.rel * 25.0));
                 }
                 // per-voice one-pole low-pass that opens with velocity (pad and pluck)
-                if (sound != Keys) {
-                    const double cut = sound == Pad ? 1400 + 1400 * v.vel : 600 + 5200 * v.vel * std::exp(-t * 4.0);
+                if (sound != Keys && sound != Bell) {
+                    const double cut = sound == Pad ? 1400 + 1400 * v.vel : sound == Lead ? 1800 + 2600 * v.vel : 600 + 5200 * v.vel * std::exp(-t * 4.0);
                     const double a = 1 - std::exp(-kTwoPi * cut / sr);
                     v.lp += (s - v.lp) * a; s = v.lp;
                 }
@@ -70,7 +83,7 @@ public:
         for (int i = 0; i < n; i++) { L[i] = (float)std::tanh(L[i]); R[i] = (float)std::tanh(R[i]); }
     }
 private:
-    struct Voice { bool active = false, held = false; int note = 0; float vel = 0; double hz = 0, ph = 0, t = 0, env = 0, rel = 0, lp = 0, pan = 0.5; int age = 0; uint32_t seed = 1; };
+    struct Voice { bool active = false, held = false; int note = 0; float vel = 0; double hz = 0, ph = 0, ph2 = 0, t = 0, env = 0, rel = 0, lp = 0, pan = 0.5; int age = 0; uint32_t seed = 1; };
     std::array<Voice, 32> voices{};
     double sr = 48000, lpL = 0, lpR = 0; int sound = Keys;
 };

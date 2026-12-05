@@ -23,6 +23,8 @@
 #include "Mod.h"
 #include "Loudness.h"
 #include "Multiband.h"
+#include "Theory.h"
+#include "Preview.h"
 #include <set>
 #include <cstdio>
 #include <functional>
@@ -1002,8 +1004,135 @@ static void testMultiband() {
         expect(20 * std::log10(lo / 0.25) < -40 && std::abs(20 * std::log10(hi / 0.25)) < 0.3, "solo plays only that band"); }
 }
 
+static void testTheory() {
+    using namespace lgn::theory;
+    std::printf("Theory\n");
+    {   const Chord cm9{ 0, Q::Min7, Ext::Nine }, f7{ 5, Q::Dom7 }, dmaj7{ 2, Q::Maj7 }, bb{ 10, Q::Maj, Ext::None, 1 };
+        expect(chordName(cm9, true) == "Cm9" && chordName(f7, true) == "F7" && chordName(dmaj7, false) == "Dmaj7" && chordName(bb, true) == "Bb/D",
+               "chord names (" + chordName(cm9, true) + " " + chordName(f7, true) + " " + chordName(dmaj7, false) + " " + chordName(bb, true) + ")"); }
+    {   const Chord c = diatonic(0, theory::Scale::Major, 4, true), a = diatonic(9, theory::Scale::Minor, 0, false), b = diatonic(0, theory::Scale::Major, 6, true);
+        expect(c.root == 7 && c.q == Q::Dom7 && a.q == Q::Min && b.q == Q::HalfDim, "diatonic chords: V7, i, viiø7"); }
+    {   expect(numeral(Chord{ 8, Q::Maj7 }, 0) == "bVImaj7", "bVImaj7 numeral (" + numeral(Chord{ 8, Q::Maj7 }, 0) + ")");
+        expect(numeral(Chord{ 2, Q::Min7, Ext::Nine }, 0) == "ii9", "ii9 numeral"); }
+    {   // after G7 in C major, C should be on top
+        const Chord g7{ 7, Q::Dom7 };
+        auto s = suggest(0, theory::Scale::Major, Mood::Soulful, 0, &g7);
+        expect(!s.empty() && s.front().chord.root == 0, "after G7 the top suggestion resolves to C (" + chordName(s.front().chord, false) + ")"); }
+    {   // every mood, every scale: suggestions are well formed and normalised
+        bool ok = true;
+        for (int m = 0; m < (int)Mood::count; m++) for (int sc = 0; sc < (int)theory::Scale::count; sc++) for (int k = 0; k < 12; k += 5) {
+            const Chord prev{ k, Q::Min };
+            auto s = suggest(k, (theory::Scale)sc, (Mood)m, 0.5, &prev);
+            ok = ok && s.size() >= 5 && std::abs(s.front().score - 1.0) < 1e-9;
+            for (auto& x : s) ok = ok && x.score >= 0 && x.score <= 1.0 + 1e-9 && !x.why.empty() && !x.chord.sameHarmony(prev);
+        }
+        expect(ok, "suggestions are ranked, normalised and never repeat the previous chord"); }
+    {   // generation: deterministic, fills every slot, keeps locked slots, no immediate repeats
+        bool ok = true; int repeats = 0, starts = 0, total = 0;
+        for (uint32_t seed = 1; seed < 200; seed++) {
+            const Mood m = (Mood)(seed % (int)Mood::count); const theory::Scale sc = seed % 2 ? theory::Scale::Minor : theory::Scale::Major;
+            std::vector<Chord> a(8), b(8); std::vector<bool> lock(8, false);
+            generate(a, lock, (int)(seed % 12), sc, m, (seed % 3) / 2.0, seed); generate(b, lock, (int)(seed % 12), sc, m, (seed % 3) / 2.0, seed);
+            ok = ok && a == b;
+            for (int i = 1; i < 8; i++) { repeats += a[(size_t)i].sameHarmony(a[(size_t)i - 1]); total++; }
+            starts += a[0].root == (int)(seed % 12);
+            std::vector<Chord> c = a; lock[3] = true; c[3] = Chord{ 1, Q::Aug };
+            generate(c, lock, (int)(seed % 12), sc, m, 0.5, seed + 99);
+            ok = ok && c[3] == Chord{ 1, Q::Aug };
+        }
+        expect(ok, "generation is deterministic and keeps locked chords");
+        expect(repeats * 50 < total, "consecutive chords rarely repeat (" + std::to_string(repeats) + "/" + std::to_string(total) + ")");
+        expect(starts > 120, "most progressions start on the home chord (" + std::to_string(starts) + "/199)"); }
+    {   // voice leading: a ii-V-I moves less than 8 semitones in total per change, all notes in range
+        std::vector<int> prev; int worst = 0; bool range = true;
+        for (const Chord c : { Chord{ 2, Q::Min7 }, Chord{ 7, Q::Dom7 }, Chord{ 0, Q::Maj7 }, Chord{ 9, Q::Min7 }, Chord{ 2, Q::Min7 } }) {
+            auto v = voice(c, prev, 62, Voicing::Close);
+            for (int x : v) range = range && x >= 45 && x <= 80;
+            std::set<int> want; for (int pc : pitchClasses(c)) want.insert(pc);
+            std::set<int> got; for (int x : v) got.insert(pcOf(x));
+            range = range && got == want;
+            if (!prev.empty()) { int mv = 0; for (int x : v) { int d = 99; for (int y : prev) d = std::min(d, std::abs(x - y)); mv += d; } worst = std::max(worst, mv); }
+            prev = v;
+        }
+        expect(range && worst <= 6, "close voicings are complete, in range and move smoothly (worst " + std::to_string(worst) + " semitones)"); }
+    {   bool ok = true;
+        for (int v = 0; v < (int)Voicing::count; v++) for (int q = 0; q < (int)Q::count; q++) for (int e = 0; e < (int)Ext::count; e++) {
+            auto n = voice(Chord{ 4, (Q)q, (Ext)e }, {}, 60, (Voicing)v);
+            ok = ok && !n.empty() && n.front() >= 24 && n.back() <= 96;
+        }
+        expect(ok, "every quality, extension and voicing gives playable notes"); }
+    {   // progression notes: each chord fills its slot exactly with the Hold rhythm
+        std::vector<Slot> sl = { { Chord{ 0, Q::Min7 }, 4 }, { Chord{ 8, Q::Maj7 }, 4 }, { Chord{ 3, Q::Maj }, 2 }, { Chord{ 10, Q::Dom7 }, 6 } };
+        ProgressionStyle st; st.bass = true;
+        auto n = progressionNotes(sl, st);
+        double end = 0; for (auto& x : n) end = std::max(end, x.start + x.len);
+        int bass = 0; for (auto& x : n) bass += x.pitch < 48;
+        expect(std::abs(end - 16) < 0.05 && bass == 4, "progression notes span the slots with one bass note per chord");
+        bool all = true;
+        for (int r = 0; r < (int)Rhythm::count; r++) { st.rhythm = (Rhythm)r; st.strumBeats = 0.04; st.humanize = 1; auto m = progressionNotes(sl, st); all = all && !m.empty(); for (auto& x : m) all = all && x.start >= 0 && x.len > 0 && x.start < 16 && x.vel >= 1 && x.vel <= 127; }
+        expect(all, "every rhythm stays inside the loop with valid notes"); }
+    {   // basslines: every style, deterministic, in range, starts each chord on its bass note
+        std::vector<Slot> sl = { { Chord{ 9, Q::Min7 }, 4 }, { Chord{ 5, Q::Maj7 }, 4 }, { Chord{ 0, Q::Maj }, 4 }, { Chord{ 7, Q::Dom7, Ext::None, 1 }, 4 } };
+        bool ok = true, det = true, roots = true; int slides808 = 0, slidesBoom = 0;
+        for (int s = 0; s < (int)BassStyle::count; s++) for (int d = 0; d <= 2; d++) {
+            BassParams bp; bp.style = (BassStyle)s; bp.density = d / 2.0; bp.syncopation = 0.5; bp.glide = 0.6; bp.seed = 7 + (uint32_t)d; bp.swing = d == 2 ? 0.5 : 0;
+            auto a = bassline(sl, bp), b = bassline(sl, bp);
+            det = det && a.size() == b.size();
+            for (size_t i = 0; i < a.size() && i < b.size(); i++) det = det && a[i].pitch == b[i].pitch && a[i].start == b[i].start;
+            for (auto& n : a) ok = ok && n.pitch >= 20 && n.pitch <= 60 && n.len > 0 && n.start >= 0 && n.start < 16 + 0.5;
+            for (int c = 0; c < 4; c++) { bool f = false; for (auto& n : a) if (std::abs(n.start - c * 4) < 1e-6) f = f || pcOf(n.pitch) == bassPc(sl[(size_t)c].chord); roots = roots && f; }
+            for (auto& n : a) { if (s == (int)BassStyle::Trap808) slides808 += n.slide; if (s == (int)BassStyle::BoomBap) slidesBoom += n.slide; }
+        }
+        expect(ok && det, "every bass style is deterministic with notes in range");
+        expect(roots, "each chord starts on its bass note, slash chords included");
+        expect(slides808 > slidesBoom, "808 styles slide more than boom bap (" + std::to_string(slides808) + " vs " + std::to_string(slidesBoom) + ")");
+        BassParams lo, hi; lo.density = 0; hi.density = 1; lo.style = hi.style = BassStyle::Funk;
+        expect(bassline(sl, hi).size() > bassline(sl, lo).size() + 6, "density adds notes"); }
+    {   // detection round trip
+        bool ok = true;
+        for (const Chord c : { Chord{ 0, Q::Maj }, Chord{ 9, Q::Min }, Chord{ 7, Q::Dom7 }, Chord{ 2, Q::Min7 }, Chord{ 5, Q::Maj7 }, Chord{ 11, Q::HalfDim }, Chord{ 4, Q::Min7, Ext::Nine }, Chord{ 0, Q::Maj, Ext::None, 1 } }) {
+            std::vector<int> notes; for (int i : intervals(c)) notes.push_back(48 + c.root + i);
+            if (c.inv == 1) notes[0] += 12;
+            const Chord d = detectChord(notes);
+            ok = ok && d.root == c.root && d.q == c.q && d.ext == c.ext;
+            if (!(d.root == c.root && d.q == c.q && d.ext == c.ext)) std::printf("    detected %s for %s\n", chordName(d, false).c_str(), chordName(c, false).c_str());
+        }
+        expect(ok, "chord detection recognises triads, sevenths, ninths and inversions");
+        std::vector<Slot> sl = { { Chord{ 0, Q::Min7 }, 4 }, { Chord{ 8, Q::Maj7 }, 2 }, { Chord{ 10, Q::Dom7 }, 2 } };
+        ProgressionStyle st; st.rhythm = Rhythm::Quarters;
+        auto back = chordsFromNotes(progressionNotes(sl, st));
+        bool same = back.size() == 3;
+        for (size_t i = 0; same && i < 3; i++) same = back[i].chord.sameHarmony(sl[i].chord) && std::abs(back[i].beats - sl[i].beats) < 1e-6;
+        expect(same, "chords read back from the notes the progression wrote"); }
+    {   // MIDI file
+        std::vector<Note> n = { { 60, 0, 1, 100 }, { 64, 0, 1, 90 }, { 36, 0.5, 3.5, 110, true } };
+        auto f = writeMidi(n, 92, "Test");
+        bool ok = f.size() > 40 && f[0] == 'M' && f[1] == 'T' && f[2] == 'h' && f[3] == 'd' && f[14] == 'M' && f[17] == 'k';
+        const uint32_t L = (uint32_t)f[18] << 24 | (uint32_t)f[19] << 16 | (uint32_t)f[20] << 8 | f[21];
+        ok = ok && L + 22 == f.size() && f[f.size() - 3] == 0xff && f[f.size() - 2] == 0x2f;
+        int ons = 0; for (size_t i = 22; i + 2 < f.size(); i++) if ((f[i] & 0xf0) == 0x90 && f[i + 1] < 128 && f[i + 2] > 0 && f[i + 2] < 128) ons++;
+        expect(ok && ons >= 3, "MIDI file is well formed"); }
+    {   std::vector<double> times = { 0, 1.5, 3 }; int got = 0; double off = -1;
+        eventsInRange(times, 4, 3.5, 5.75, [&](size_t i, double o) { got++; if (i == 1) off = o; });
+        expect(got == 2 && std::abs(off - 2.0) < 1e-9, "loop events are found across the wrap"); }
+    {   PreviewKeys k; k.prepare(48000); Preview808 b; b.prepare(48000); b.set(1.0, 0.5, 0.06);
+        std::vector<float> L(48000), R(48000); bool ok = true;
+        for (int snd = 0; snd < 3; snd++) {
+            std::fill(L.begin(), L.end(), 0.0f); std::fill(R.begin(), R.end(), 0.0f); k.setSound(snd); k.kill();
+            for (int nn : { 48, 55, 60, 63, 67, 70, 74 }) k.noteOn(nn, 1.0f);
+            k.process(L.data(), R.data(), 24000); k.allOff(); k.process(L.data() + 24000, R.data() + 24000, 24000);
+            float pk = 0, tail = 0; for (int i = 0; i < 48000; i++) { pk = std::max(pk, std::abs(L[(size_t)i])); if (i > 47000) tail = std::max(tail, std::abs(L[(size_t)i])); }
+            ok = ok && pk > 0.05f && pk <= 1.0f && tail < pk * 0.5f && std::isfinite(pk);
+        }
+        std::fill(L.begin(), L.end(), 0.0f); std::fill(R.begin(), R.end(), 0.0f);
+        b.noteOn(33, 1); b.process(L.data(), R.data(), 12000); b.noteOn(45, 1); b.noteOff(33); b.process(L.data() + 12000, R.data() + 12000, 12000);
+        float pk = 0; for (float x : L) pk = std::max(pk, std::abs(x));
+        ok = ok && pk > 0.1f && pk < 1.2f;
+        expect(ok, "preview instruments play, stay in range and release"); }
+}
+
 int main() {
-    testEq(); testComp(); testDeEss(); testSat(); testVerb(); testDelay(); testLimit(); testGravity(); testDuck(); testGuitar(); testDistance(); testEra(); testSwing(); testMood(); testFlipside(); testHaze(); testStrike(); testChop(); testClip(); testFreeze(); testSnap(); testWidth(); testMod(); testLoudness(); testMultiband();
+    testEq(); testComp(); testDeEss(); testSat(); testVerb(); testDelay(); testLimit(); testGravity(); testDuck(); testGuitar(); testDistance(); testEra(); testSwing(); testMood(); testFlipside(); testHaze(); testStrike(); testChop(); testClip(); testFreeze(); testSnap(); testWidth(); testMod(); testLoudness(); testMultiband(); testTheory();
     std::printf(fails ? "FAILED (%d)\n" : "ALL PASS\n", fails);
     return fails ? 1 : 0;
 }

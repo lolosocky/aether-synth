@@ -98,6 +98,8 @@ lgn_plugin(LGN_Era        LgEr "LGN Era"        era       "Fx|Distortion"  era/E
 lgn_plugin(LGN_Swing      LgSw "LGN Swing"      swing     "Fx"             swing/SwingPlugin.cpp)
 lgn_plugin(LGN_Mood       LgMd "LGN Mood"       mood      "Fx|Pitch Shift" mood/MoodPlugin.cpp)
 lgn_plugin(LGN_Flipside   LgFs "LGN Flipside"   flipside  "Fx"             flipside/FlipsidePlugin.cpp MIDI)
+lgn_plugin(LGN_Progression LgPg "LGN Progression" progression "Instrument|Synth" progression/ProgressionPlugin.cpp INSTRUMENT)
+lgn_plugin(LGN_Bassline LgBl "LGN Bassline"  bassline  "Instrument|Synth" bassline/BasslinePlugin.cpp INSTRUMENT)
 lgn_plugin(LGN_Chop       LgCh "LGN Chop"       chop      "Instrument|Sampler" chop/ChopPlugin.cpp INSTRUMENT)
 
 # Stem separation for LGN Chop: Demucs v4 inference (demucs.cpp, MIT) on Eigen (MPL2), built optimised on its own.

@@ -522,6 +522,55 @@ import strike_presets
 from strike_presets import STRIKE
 from chop_presets import CHOP, KEEP as CHOP_KEEP
 
+# LGN Progression. Moods: 0 Soulful 1 Dark 2 Dreamy 3 Tense 4 Uplifting 5 Jazzy 6 Trap 7 Drill.
+# chords is the count minus 2; voicing 0 Close 1 Spread 2 Open 3 Drop 2; rhythm 0 Hold 1 Quarters 2 Eighths 3 Stabs 4 Pushed 5 Arp.
+def pg(mood, colour=55, chords=4, length=1, voicing=0, octave=1, rhythm=0, strum=0, human=15, bass=0, sound=0):
+    return dict(mood=mood, complexity=colour, chords=chords - 2, length=length, voicing=voicing, octave=octave, rhythm=rhythm, strum=strum, humanize=human, bass=bass, sound=sound)
+PROGRESSION = [
+    ("Soul", "Soul Sample Keys",        pg(0, 75, voicing=1, strum=18, human=25)),
+    ("Soul", "Church Organ Chops",      pg(0, 60, voicing=2, sound=1, length=2)),
+    ("Soul", "Neo Soul Ninths",         pg(5, 90, voicing=3, rhythm=4, strum=12, human=30)),
+    ("Boom Bap", "Dusty Jazz Loop",     pg(5, 80, voicing=3, rhythm=3, human=25)),
+    ("Boom Bap", "Golden Era Minor",    pg(0, 45, voicing=0, rhythm=3)),
+    ("Boom Bap", "Lo-Fi Pushed Keys",   pg(2, 75, voicing=1, rhythm=4, strum=20, human=35)),
+    ("Trap", "Dark Trap Pad",           pg(6, 25, voicing=1, sound=1, length=2, octave=0)),
+    ("Trap", "Trap Bell Stabs",         pg(6, 40, rhythm=3, sound=2, octave=2)),
+    ("Trap", "Melodic Trap Arp",        pg(1, 60, rhythm=5, sound=2, octave=2, chords=4)),
+    ("Drill", "Drill Minor Stabs",      pg(7, 30, rhythm=3, sound=2, octave=1)),
+    ("Drill", "Drill Choir Pad",        pg(7, 55, voicing=1, sound=1, length=2)),
+    ("Cinematic", "Tense Strings",      pg(3, 70, voicing=2, sound=1, length=2)),
+    ("Cinematic", "Villain Theme",      pg(1, 80, voicing=1, sound=1, octave=0)),
+    ("Cinematic", "Dreamy Pad",         pg(2, 85, voicing=2, sound=1, length=2, octave=2)),
+    ("R&B", "R&B Pocket",               pg(5, 85, voicing=3, rhythm=4, strum=10, human=25)),
+    ("R&B", "Uplifting Gospel",         pg(4, 70, voicing=1, rhythm=1, strum=8)),
+    ("Writing", "Simple Triads",        pg(0, 0, voicing=0)),
+    ("Writing", "Eight Bar Journey",    pg(0, 60, chords=8, voicing=0)),
+    ("Writing", "Two Chord Vamp",       pg(1, 60, chords=2, length=2, voicing=1)),
+    ("Writing", "With Bass Notes",      pg(0, 55, voicing=0, bass=1)),
+]
+
+# LGN Bassline. Styles: 0 Boom Bap 1 Trap 808 2 Drill 3 Lo-Fi 4 R&B 5 Funk 6 Walking. register 0 Low 1 Mid 2 High.
+def bl(style, dens=50, sync=50, glide=35, swing=0, reg=1, decay=1100, drive=30):
+    return dict(style=style, density=dens, sync=sync, glide=glide, swing=swing, register=reg, decay=decay, drive=drive)
+BASSLINE = [
+    ("Boom Bap", "Boom Bap Root Walk",    bl(0, 45, 45, 10, 35, decay=500, drive=15)),
+    ("Boom Bap", "Dilla Pocket",          bl(0, 60, 65, 10, 60, decay=450, drive=20)),
+    ("Boom Bap", "Sparse Knock",          bl(0, 20, 30, 5, 20, decay=600)),
+    ("Trap", "Trap 808 Classic",          bl(1, 45, 50, 35, decay=1600, drive=35)),
+    ("Trap", "Trap 808 Bouncy",           bl(1, 75, 70, 50, decay=900, drive=40)),
+    ("Trap", "Long 808 Holds",            bl(1, 10, 30, 25, decay=2600, drive=25, reg=0)),
+    ("Drill", "UK Drill Slides",          bl(2, 60, 70, 75, decay=1400, drive=40)),
+    ("Drill", "NY Drill Bounce",          bl(2, 75, 80, 60, decay=1100, drive=55)),
+    ("Lo-Fi", "Lo-Fi Lazy",               bl(3, 40, 35, 10, 45, decay=700, drive=10)),
+    ("Lo-Fi", "Lo-Fi Halves",             bl(3, 15, 20, 5, 30, decay=900, drive=5)),
+    ("R&B", "R&B Pocket",                 bl(4, 55, 60, 20, 25, decay=650, drive=15)),
+    ("R&B", "Slow Jam",                   bl(4, 35, 45, 30, 15, decay=1000, drive=10, reg=0)),
+    ("Funk", "Funk Octaves",              bl(5, 65, 65, 10, 15, decay=350, drive=30, reg=2)),
+    ("Funk", "Busy Funk",                 bl(5, 90, 75, 15, 20, decay=300, drive=35, reg=2)),
+    ("Jazz", "Walking Upright",           bl(6, 30, 20, 5, 40, decay=500, drive=5, reg=2)),
+    ("Jazz", "Walking With Pickups",      bl(6, 80, 40, 10, 50, decay=450, drive=5, reg=2)),
+]
+
 PLUGINS = {
     "eq": (EQ, ["spectrum"]),
     "comp": (COMP, []),
@@ -547,6 +596,8 @@ PLUGINS = {
     "haze": (HAZE, []),
     "strike": (STRIKE, []),
     "chop": (CHOP, CHOP_KEEP),
+    "progression": (PROGRESSION, ["key", "scale", "follow", "volume"]),
+    "bassline": (BASSLINE, ["follow", "volume"]),
 }
 
 def num(x):

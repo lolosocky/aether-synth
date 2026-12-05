@@ -16,4 +16,5 @@ LGN Chop: its stem-separation model (Demucs v4, about 80 MB) is inside LGN Chop.
 the plugin. Separated stems are cached per sample, so a sample is only ever separated once.
 
 New: LGN Snap (transient shaper), LGN Width (stereo imager), LGN Mod (chorus, flanger, phaser, vibrato), LGN Meter (LUFS and true peak) and LGN Multiband (3-band compressor) appear under Effects.
+New: LGN Progression (chord writer) and LGN Bassline (bass writer) appear under Generators / Instruments. Drag their MIDI into the piano roll.
 Also: LGN Clipper (drum and master clipper) and LGN Freeze (spectral freeze and blur).

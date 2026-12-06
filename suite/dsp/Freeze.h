@@ -35,6 +35,8 @@ public:
     }
     int latency() const { return N; }
     double frozenAmount() const { return f; }
+    // grab the sound again on the next frames (e.g. when playback starts with Freeze already on)
+    void recapture() { wasFrozen = false; }
 
     // magnitude spectra for display, in dB, on kDisplay log-spaced bands from 20 Hz to 20 kHz
     static constexpr int kDisplay = 160;
@@ -69,6 +71,8 @@ private:
     std::vector<double> expected, tiltGain;
     double f = 0, fTarget = 0;   // freeze crossfade, 0 live .. 1 frozen
     bool wasFrozen = false, blurPrimed = false;
+    int captureLeft = 0; double capEnergy = 0; bool waiting = false;
+    static constexpr double kSilent = 1e-8;   // mean square, about -80 dBFS
     std::mt19937 rng{ 7 };
     std::uniform_real_distribution<double> uni{ -1.0, 1.0 };
     Smooth mixS, outS;
@@ -91,7 +95,7 @@ private:
         expected.assign((size_t)half + 1, 0.0);
         for (int k = 0; k <= half; k++) expected[(size_t)k] = 2 * kPi * k * H / N;
         buf.assign((size_t)N, {});
-        hp = dp = 0; f = 0; wasFrozen = false; blurPrimed = false;
+        hp = dp = 0; f = 0; wasFrozen = false; blurPrimed = false; captureLeft = 0; capEnergy = 0;
         mixS.setTime(sr, 0.03); mixS.reset(p.mix); outS.setTime(sr, 0.03); outS.reset(dbToGain(p.outputDb));
         tiltGain.assign((size_t)half + 1, 1.0); lastTilt = 1e9;
     }
@@ -102,6 +106,9 @@ private:
     void frame() {
         // analysis: left in the real part, right in the imaginary part
         for (int i = 0; i < N; i++) buf[(size_t)i] = { in[0][(size_t)i] * win[(size_t)i], in[1][(size_t)i] * win[(size_t)i] };
+        double energy = 0;   // mean square of the windowed frame (both channels)
+        for (int i = 0; i < N; i++) energy += std::norm(buf[(size_t)i]);
+        energy /= (0.375 * N);
         fft.transform(buf.data(), false);
         if (std::abs(p.tilt - lastTilt) > 1e-9) {
             lastTilt = p.tilt;
@@ -110,8 +117,18 @@ private:
         // the freeze crossfade moves once per frame
         fTarget = p.freeze ? 1.0 : 0.0;
         const double fc = 1 - std::exp(-(double)H / (std::max(1.0, p.fadeMs) * 0.001 * sr));
-        const bool capture = p.freeze && !wasFrozen;
+        // Capturing: when Freeze turns on, the frame holds the last ~N samples, which can be mostly silence if it was
+        // switched on right as a sound hits (an automation point on the downbeat). So for one window after it turns on,
+        // keep the loudest frame; and if everything so far is silent, keep waiting for sound.
+        if (p.freeze && !wasFrozen) { captureLeft = N / H + 1; capEnergy = -1; waiting = false; }
+        if (!p.freeze) captureLeft = 0;
         wasFrozen = p.freeze;
+        bool capture = false;
+        if (captureLeft > 0) {
+            if (waiting && energy >= kSilent) { waiting = false; captureLeft = N / H + 1; }   // sound arrived: a fresh window
+            if (energy > capEnergy) { capture = true; capEnergy = energy; }
+            if (--captureLeft == 0 && capEnergy < kSilent) { captureLeft = 1; waiting = true; }   // only silence yet: wait for sound
+        }
         f += (fTarget - f) * fc; if (std::abs(f - fTarget) < 1e-4) f = fTarget;
         const double blurSecs = p.blur <= 0 ? 0.0 : 0.01 * (std::pow(1000.0, p.blur) - 1);
         const double ba = blurSecs <= 0 ? 0.0 : std::exp(-(double)H / (blurSecs * sr));

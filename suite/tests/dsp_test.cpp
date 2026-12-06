@@ -880,6 +880,19 @@ static void testFreeze() {
         auto sig = [&](int i) { return i < (int)sr ? (float)(0.3 * std::sin(2 * kPi * 440 * i / sr)) : 0.0f; };
         auto y = run(sig, len, [&](FreezeParams& q, int o) { q.freeze = o >= (int)(0.6 * sr) && o < (int)(2 * sr); q.fadeMs = 100; }, lat);
         expect(rms(y, (int)(3 * sr), len) < 1e-3, "unfreezing fades out"); }
+    {   // automation on the downbeat: Freeze turns on exactly as a short hit starts (silence before it). It must hold
+        // the hit, not the silence that came before it
+        const int len = (int)(sr * 4), on = (int)sr;
+        auto sig = [&](int i) { return i >= on && i < on + (int)(0.25 * sr) ? (float)(0.3 * std::sin(2 * kPi * 330 * i / sr)) : 0.0f; };
+        auto y = run(sig, len, [&](FreezeParams& q, int o) { q.freeze = o >= on; q.fadeMs = 30; }, lat);
+        const double a = rms(y, (int)(2.5 * sr), (int)(3.5 * sr)), in = 0.3 / std::sqrt(2.0);
+        expect(20 * std::log10(a / in) > -4, "freeze switched on right at a hit holds the hit (" + std::to_string(20 * std::log10(a / in + 1e-12)) + " dB)"); }
+    {   // Freeze already on before any sound (a clip that starts frozen): it waits and holds the first sound
+        const int len = (int)(sr * 4), on = (int)sr;
+        auto sig = [&](int i) { return i >= on && i < on + (int)(0.3 * sr) ? (float)(0.3 * std::sin(2 * kPi * 330 * i / sr)) : 0.0f; };
+        auto y = run(sig, len, [&](FreezeParams& q, int) { q.freeze = true; q.fadeMs = 30; }, lat);
+        const double a = rms(y, (int)(2.5 * sr), (int)(3.5 * sr)), in = 0.3 / std::sqrt(2.0);
+        expect(20 * std::log10(a / in) > -4, "freeze on during silence holds the first sound that arrives (" + std::to_string(20 * std::log10(a / in + 1e-12)) + " dB)"); }
     {   // blur smears clicks: the peak-to-RMS ratio drops a lot
         const int len = (int)(sr * 3);
         auto sig = [&](int i) { return i % 12000 == 0 ? 0.9f : 0.0f; };

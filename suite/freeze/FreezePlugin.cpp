@@ -47,6 +47,11 @@ public:
             else if (msg.isAllNotesOff() || msg.isAllSoundOff()) held = 0;
         }
         meterInput(buf, n);
+        // playback starting with Freeze already on (an automation clip that starts frozen): grab the new sound
+        bool playing = false;
+        if (auto* ph = getPlayHead()) if (auto pos = ph->getPosition()) playing = pos->getIsPlaying();
+        if (playing && !wasPlaying) dsp.recapture();
+        wasPlaying = playing;
         dsp.set(params());
         if (dsp.latency() != lat) { lat = dsp.latency(); setLatencySamples(lat); }
         float* ptrs[2] = { buf.getWritePointer(0), ch > 1 ? buf.getWritePointer(1) : buf.getWritePointer(0) };
@@ -60,7 +65,7 @@ public:
     std::atomic<float> frozen{ 0 };
     int held = 0;
 private:
-    int lat = 0;
+    int lat = 0; bool wasPlaying = false;
 };
 
 // The live input spectrum (faint) and what Freeze is playing (filled in the accent).
@@ -129,12 +134,17 @@ public:
         station::drawCaps(g, proc.p("midi") > 0.5f ? "Click, or hold a MIDI note" : "Click to hold the sound", r.removeFromBottom(r.getHeight() * 0.32f), juce::Justification::centred, 8.5f,
                           lit ? juce::Colours::white.withAlpha(0.75f) : dim);
     }
+    // A click toggles Freeze. The edit is held open while the mouse is down, like turning a knob, so FL's
+    // "Last tweaked" and automation recording pick it up.
     void mouseDown(const juce::MouseEvent&) override {
-        if (auto* q = proc.apvts.getParameter("freeze")) { q->beginChangeGesture(); q->setValueNotifyingHost(q->getValue() > 0.5f ? 0.0f : 1.0f); q->endChangeGesture(); }
+        if (auto* q = proc.apvts.getParameter("freeze")) { q->beginChangeGesture(); q->setValueNotifyingHost(q->getValue() > 0.5f ? 0.0f : 1.0f); inGesture = true; }
         repaint();
     }
+    void mouseUp(const juce::MouseEvent&) override { endGesture(); }
+    ~FreezeKey() override { endGesture(); }
 private:
-    FreezeProcessor& proc;
+    void endGesture() { if (inGesture) if (auto* q = proc.apvts.getParameter("freeze")) q->endChangeGesture(); inGesture = false; }
+    FreezeProcessor& proc; bool inGesture = false;
 };
 
 class FreezeEditor : public Editor {

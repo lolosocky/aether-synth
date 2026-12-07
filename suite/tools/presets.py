@@ -622,6 +622,35 @@ RESONATOR = [
     ("Sound Design", "Robot Choir",      rs(1, 1, 3, 3000, 90, 200, 100, 70)),
 ]
 
+def br(player, art=0, octave=2, attack=0, release=1200, legato=0, glide=90, scoop=0, fall=0, vib=0, hum=35, vel=60, tone=50, width=100, vol=0):
+    return dict(volume=vol, player=player, art=art, octave=octave, attack=attack, release=release, legato=legato, glide=glide,
+                scoop=scoop, fall=fall, vibrato=vib, humanize=hum, velocity=vel, tone=tone, width=width)
+# players: 0 Trumpet, 1 Trombone, 2 French Horn, 3 Tuba, 4 Tenor Sax, 5 Soul Horns, 6 Brass Section, 7 Low Brass
+# articulations: 0 Sustain, 1 Vibrato, 2 Staccato, 3 Mute, 4 Harmon, 5 Fall, 6 Growl. octave index 2 = 0
+BRASS = [
+    ("Soul", "Soul Horn Stabs",          br(5, 2, hum=40, tone=55)),
+    ("Soul", "Memphis Section",          br(5, 0, attack=25, release=1400, scoop=15, hum=45)),
+    ("Soul", "Hook Horns",               br(5, 0, scoop=40, hum=45, tone=55)),
+    ("Soul", "Soul Horns Fall Off",      br(5, 0, fall=60, release=900)),
+    ("Soul", "Sample Flip Horns",        br(5, 2, hum=55, tone=35, width=70)),
+    ("Boom Bap", "Dusty Trumpet Line",   br(0, 0, legato=1, glide=70, tone=35, release=900, vol=2)),
+    ("Boom Bap", "Late Night Harmon",    br(0, 4, legato=1, glide=80, tone=45, release=900, vol=3)),
+    ("Boom Bap", "Muted Trumpet Stabs",  br(0, 3, release=300, tone=45)),
+    ("Boom Bap", "Trombone Growl Hits",  br(1, 6, release=400)),
+    ("Boom Bap", "Tuba Bass",            br(3, 0, attack=4, release=500, hum=10, tone=40, vol=-4)),
+    ("Big", "Brass Section Stabs",       br(6, 2, hum=40, tone=60)),
+    ("Big", "Big Brass Swell",           br(6, 0, attack=260, release=2200, hum=40)),
+    ("Big", "Victory Brass",             br(6, 0, release=1600, tone=65, scoop=10)),
+    ("Big", "Horn Choir",                br(2, 0, attack=120, release=2500, tone=45, vol=-3)),
+    ("Big", "Low Brass Drone",           br(7, 0, attack=200, release=2400, tone=40)),
+    ("Solo", "Trumpet Lead",             br(0, 1, legato=1, glide=60)),
+    ("Solo", "Smooth Tenor Sax",         br(4, 0, legato=1, glide=70, tone=45)),
+    ("Solo", "Tenor Sax Vibrato",        br(4, 1, legato=1, glide=60)),
+    ("Solo", "Trombone Slides",          br(1, 0, legato=1, glide=180)),
+    ("Solo", "Trombone Falls",           br(1, 5, vol=-3)),
+    ("Solo", "French Horn Stabs",        br(2, 2, tone=55, vol=-5)),
+]
+
 PLUGINS = {
     "eq": (EQ, ["spectrum"]),
     "comp": (COMP, []),
@@ -647,10 +676,11 @@ PLUGINS = {
     "haze": (HAZE, []),
     "strike": (STRIKE, []),
     "chop": (CHOP, CHOP_KEEP),
-    "progression": (PROGRESSION, ["key", "scale", "follow", "volume"]),
+    "progression": (PROGRESSION, ["key", "scale", "follow", "volume", "instrument", "gpattern", "gposition", "gtone"]),
     "bassline": (BASSLINE, ["follow", "volume"]),
     "melody": (MELODY, ["follow", "volume"]),
     "resonator": (RESONATOR, ["source", "key", "chord", "output"]),
+    "brass": (BRASS, ["keyswitch", "modwheel"]),
 }
 
 def num(x):

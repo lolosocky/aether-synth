@@ -101,6 +101,7 @@ lgn_plugin(LGN_Flipside   LgFs "LGN Flipside"   flipside  "Fx"             flips
 lgn_plugin(LGN_Progression LgPg "LGN Progression" progression "Instrument|Synth" progression/ProgressionPlugin.cpp INSTRUMENT)
 lgn_plugin(LGN_Bassline LgBl "LGN Bassline"  bassline  "Instrument|Synth" bassline/BasslinePlugin.cpp INSTRUMENT)
 lgn_plugin(LGN_Melody     LgMl "LGN Melody"     melody    "Instrument|Synth" melody/MelodyPlugin.cpp INSTRUMENT)
+lgn_plugin(LGN_Brass      LgBr "LGN Brass"      brass     "Instrument|Sampler" brass/BrassPlugin.cpp INSTRUMENT)
 lgn_plugin(LGN_Resonator  LgRs "LGN Resonator"  resonator "Fx|Filter"      resonator/ResonatorPlugin.cpp MIDI)
 lgn_plugin(LGN_Chop       LgCh "LGN Chop"       chop      "Instrument|Sampler" chop/ChopPlugin.cpp INSTRUMENT)
 

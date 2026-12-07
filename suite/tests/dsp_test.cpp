@@ -26,6 +26,8 @@
 #include "Theory.h"
 #include "Preview.h"
 #include "Resonator.h"
+#include "Brass.h"
+#include "GuitarChords.h"
 #include <set>
 #include <cstdio>
 #include <functional>
@@ -1203,8 +1205,136 @@ static void testTheory() {
         expect(ok, "preview instruments play, stay in range and release"); }
 }
 
+// LGN Brass sample player, with synthetic "recordings" (sines) so pitch and timing can be measured exactly
+static void testBrass() {
+    using namespace lgn;
+    std::printf("Brass\n");
+    const double sr = 48000;
+    // a sustain zone: a sine at its root, 1 s body with a loop of exactly 100 periods, then a 0.3 s decaying tail
+    auto sineZone = [&](int inst, int art, int note, int layer, int layers, int rr, double amp, int kind) {
+        BrassZone z; z.inst = inst; z.art = art; z.note = note; z.root = note; z.layer = layer; z.layers = layers; z.rr = rr; z.kind = kind; z.sr = 44100;
+        const double f = 440.0 * std::pow(2.0, (note - 69) / 12.0);
+        const int body = 44100, tail = kind == brass::Loop ? 13230 : 0, n = body + tail;
+        std::vector<float> l((size_t)n);
+        for (int i = 0; i < n; i++) { const double env = i < body ? 1.0 : std::exp(-(i - body) / 3000.0); l[(size_t)i] = (float)(amp * env * std::sin(2 * kPi * f * i / 44100.0)); }
+        if (kind == brass::Loop) {
+            const int per = (int)std::lround(100 * 44100.0 / f);
+            // retune so the loop length holds a whole number of periods exactly
+            const double f2 = 100 * 44100.0 / per;
+            for (int i = 0; i < n; i++) { const double env = i < body ? 1.0 : std::exp(-(i - body) / 3000.0); l[(size_t)i] = (float)(amp * env * std::sin(2 * kPi * f2 * i / 44100.0)); }
+            z.root = 69 + 12 * std::log2(f2 / 440.0);
+            z.loopEnd = body; z.loopStart = body - per; z.bodyLen = body;
+        }
+        z.setAudio(l.data(), l.data(), n);
+        return z;
+    };
+    auto lib = std::make_shared<BrassLibrary>();
+    for (int note : { 48, 55, 60, 67, 72 }) {
+        lib->zones.push_back(sineZone(brass::Trumpet, brass::Sustain, note, 0, 2, 0, 0.2, brass::Loop));
+        lib->zones.push_back(sineZone(brass::Trumpet, brass::Sustain, note, 1, 2, 0, 0.6, brass::Loop));
+        lib->zones.push_back(sineZone(brass::Trumpet, brass::Staccato, note, 0, 1, 0, 0.5, brass::Shot));
+        lib->zones.push_back(sineZone(brass::Trumpet, brass::Staccato, note, 0, 1, 1, 0.3, brass::Shot));
+        lib->zones.push_back(sineZone(brass::Trombone, brass::Sustain, note - 12, 0, 1, 0, 0.5, brass::Loop));
+    }
+    lib->index();
+    auto run = [&](BrassEngine& e, int len, std::function<void(int)> at) {
+        std::vector<float> L((size_t)len), R((size_t)len);
+        for (int o = 0; o < len; o += 128) { at(o); e.process(L.data() + o, R.data() + o, std::min(128, len - o)); }
+        return L;
+    };
+    auto rms = [](const std::vector<float>& x, int a, int b) { double s = 0; for (int i = a; i < b; i++) s += x[(size_t)i] * x[(size_t)i]; return std::sqrt(s / std::max(1, b - a)); };
+    auto zcHz = [&](const std::vector<float>& x, int a, int b) { int c = 0; double first = -1, last = -1; for (int i = a + 1; i < b; i++) if (x[(size_t)i - 1] < 0 && x[(size_t)i] >= 0) { const double t = i - 1 + x[(size_t)i - 1] / (x[(size_t)i - 1] - x[(size_t)i]); if (first < 0) first = t; last = t; c++; } return c > 1 ? (c - 1) * sr / (last - first) : 0.0; };
+    auto make = [&](BrassSettings s) { BrassEngine e; e.setLibrary(lib); e.prepare(sr); s.humanize = 0; e.set(s); return e; };
+    {   // pitch: E4 from the C4 and G4 zones (nearest below), at the host rate
+        BrassSettings s; auto e = make(s);
+        auto y = run(e, (int)sr, [&](int o) { if (o == 0) e.noteOn(64, 0.9); });
+        const double hz = zcHz(y, 4800, 40000), want = 440 * std::pow(2.0, (64 - 69) / 12.0);
+        expect(std::abs(1200 * std::log2(hz / want)) < 2, "note 64 plays at " + std::to_string(hz) + " Hz (" + std::to_string(want) + ")");
+    }
+    {   // the loop: a 1 s sustain held for 5 s stays at a steady level, then the release tail ends the note
+        BrassSettings s; s.releaseMs = 400; auto e = make(s);
+        auto y = run(e, (int)(sr * 6.5), [&](int o) { if (o == 0) e.noteOn(60, 0.9); if (o == (int)(sr * 5)) e.noteOff(60); });
+        const double a = rms(y, (int)(0.2 * sr), (int)(0.9 * sr)), b = rms(y, (int)(4.0 * sr), (int)(4.9 * sr));
+        double jump = 0; for (int i = (int)(0.5 * sr); i < (int)(4.9 * sr); i++) jump = std::max(jump, (double)std::abs(y[(size_t)i] - y[(size_t)i - 1]));
+        const double maxStep = 0.6 * 2 * kPi * 262 / sr * 1.3;   // the sine's own steepest step, with margin
+        expect(std::abs(20 * std::log10(b / a)) < 0.3 && jump < maxStep, "a held note loops seamlessly (level " + std::to_string(20 * std::log10(b / a)) + " dB, biggest step " + std::to_string(jump) + ")");
+        expect(rms(y, (int)(6.2 * sr), (int)(6.5 * sr)) < 1e-4 && e.activeVoices() == 0, "release ends the note");
+    }
+    {   // velocity picks the dynamic layer (soft 0.2, loud 0.6)
+        BrassSettings s; s.velSens = 0; auto e1 = make(s), e2 = make(s);
+        auto soft = run(e1, (int)(0.5 * sr), [&](int o) { if (o == 0) e1.noteOn(60, 0.2); });
+        auto loud = run(e2, (int)(0.5 * sr), [&](int o) { if (o == 0) e2.noteOn(60, 0.95); });
+        const double r = rms(loud, 4800, 20000) / rms(soft, 4800, 20000);
+        expect(std::abs(r - 3.0) < 0.1, "velocity selects the layer (loud/soft " + std::to_string(r) + ", recorded 3.0)");
+    }
+    {   // staccato plays through a short note and round robins alternate
+        BrassSettings s; s.art = brass::Staccato; auto e = make(s);
+        auto y = run(e, (int)(2.4 * sr), [&](int o) { if (o == 0) e.noteOn(60, 0.9); if (o == 1280) e.noteOff(60); if (o == (int)(1.2 * sr)) e.noteOn(60, 0.9); if (o == (int)(1.2 * sr) + 1280) e.noteOff(60); });
+        const double a = rms(y, (int)(0.5 * sr), (int)(0.9 * sr)), b = rms(y, (int)(1.7 * sr), (int)(2.1 * sr));
+        expect(a > 0.2 && b > 0.1 && std::abs(a / b - 0.5 / 0.3) < 0.1, "staccato plays through and round robins alternate (" + std::to_string(a) + ", " + std::to_string(b) + ")");
+    }
+    {   // a missing articulation falls back to sustain, with vibrato added for Vibrato
+        expect(lib->resolve(brass::Trombone, brass::Harmon) == brass::Sustain && lib->resolve(brass::Trumpet, brass::Staccato) == brass::Staccato, "missing articulations fall back to sustain");
+    }
+    {   // legato: the slide lands on the new pitch, with no second attack left sounding
+        BrassSettings s; s.legato = true; s.glideMs = 80; auto e = make(s);
+        auto y = run(e, (int)(2 * sr), [&](int o) { if (o == 0) e.noteOn(60, 0.9); if (o == (int)(0.8 * sr)) e.noteOn(65, 0.9); if (o == (int)(0.81 * sr)) e.noteOff(60); });
+        const double hz = zcHz(y, (int)(1.3 * sr), (int)(1.9 * sr)), want = 440 * std::pow(2.0, (65 - 69) / 12.0);
+        expect(std::abs(1200 * std::log2(hz / want)) < 3 && e.activeVoices() == 1, "legato slides to the new note (" + std::to_string(hz) + " Hz, " + std::to_string(e.activeVoices()) + " voice)");
+    }
+    {   // a section: trumpet plus trombone an octave down, both sounding
+        BrassSettings s; s.members = { { brass::Trumpet, 0 }, { brass::Trombone, -1 } }; auto e = make(s);
+        auto y = run(e, (int)(0.6 * sr), [&](int o) { if (o == 0) e.noteOn(60, 0.9); });
+        auto level = [&](double f) { double re = 0, im = 0; for (int i = 4800; i < 28800; i++) { re += y[(size_t)i] * std::cos(2 * kPi * f * i / sr); im += y[(size_t)i] * std::sin(2 * kPi * f * i / sr); } return 2 * std::sqrt(re * re + im * im) / 24000; };
+        expect(level(261.6) > 0.3 && level(130.8) > 0.3 && e.activeVoices() == 2, "a section plays each player at its octave");
+    }
+    {   // a fall bends the note down as it ends
+        BrassSettings s; s.fall = 1.0; s.releaseMs = 1500; auto e = make(s);
+        auto y = run(e, (int)(1.6 * sr), [&](int o) { if (o == 0) e.noteOn(72, 0.9); if (o == (int)(0.6 * sr)) e.noteOff(72); });
+        const double a = zcHz(y, (int)(0.2 * sr), (int)(0.55 * sr)), b = zcHz(y, (int)(0.78 * sr), (int)(0.86 * sr));
+        expect(b > a * 0.3 && b < a * 0.85, "fall drops the pitch on release (" + std::to_string(a) + " -> " + std::to_string(b) + " Hz)");
+    }
+}
+
+// Guitar shapes for LGN Progression: playable, right bass, the chord's colour tones present
+static void testGuitarChords() {
+    using namespace lgn::theory;
+    std::printf("Guitar chords\n");
+    int bad = 0, total = 0, maxSpan = 0; std::string example;
+    const Q qs[] = { Q::Maj, Q::Min, Q::Dom7, Q::Maj7, Q::Min7, Q::HalfDim, Q::Dim7, Q::Sus4, Q::Min6 };
+    for (int root = 0; root < 12; root++) for (Q q : qs) for (int inv = 0; inv < 2; inv++) for (int pos = 0; pos < 3; pos++) {
+        Chord c{ root, q, Ext::None, inv };
+        const auto sh = guitarShape(c, (GuitarPosition)pos);
+        total++;
+        const auto pcs = pitchClasses(c);
+        bool ok = sh.valid();
+        const auto notes = sh.notes();
+        if (ok && pcOf(notes.front()) != bassPc(c)) ok = false;
+        for (int n : notes) if (std::find(pcs.begin(), pcs.end(), pcOf(n)) == pcs.end()) ok = false;
+        // the third and the seventh are there
+        for (int i : intervals(c)) if (i == 3 || i == 4 || i == 10 || i == 11) { bool have = false; for (int n : notes) have |= pcOf(n) == pcOf(root + i); ok &= have; }
+        int lo = 99, hi = 0; for (int f : sh.fret) if (f > 0) { lo = std::min(lo, f); hi = std::max(hi, f); }
+        if (hi > 0) maxSpan = std::max(maxSpan, hi - lo);
+        if (!ok) { bad++; if (example.empty()) example = std::to_string(root) + "/" + std::to_string((int)q) + " " + sh.text(); }
+    }
+    expect(bad == 0 && maxSpan <= 3, "every chord gets a playable shape (" + std::to_string(total) + " tried, " + std::to_string(bad) + " bad " + example + ", widest stretch " + std::to_string(maxSpan) + " frets)");
+    const auto C = guitarShape({ 0, Q::Maj }, GuitarPosition::Open), G = guitarShape({ 7, Q::Maj }, GuitarPosition::Open), Am = guitarShape({ 9, Q::Min }, GuitarPosition::Open), D = guitarShape({ 2, Q::Maj }, GuitarPosition::Open);
+    expect(C.text() == "x32010" && Am.text() == "x02210" && D.text() == "xx0232", "open position finds the classic shapes (C " + C.text() + ", G " + G.text() + ", Am " + Am.text() + ", D " + D.text() + ")");
+    std::vector<Slot> sl = { { { 9, Q::Min7 }, 4 }, { { 2, Q::Min7 }, 4 }, { { 7, Q::Dom7 }, 4 }, { { 0, Q::Maj7 }, 4 } };
+    const auto shapes = guitarShapes(sl, GuitarPosition::Middle);
+    bool fromShape = true; int notes = 0;
+    for (int pat = 0; pat < (int)GuitarPattern::count; pat++) {
+        GuitarStyle st; st.pattern = (GuitarPattern)pat;
+        const auto n = guitarNotes(sl, shapes, st);
+        notes += (int)n.size();
+        for (auto& x : n) { const int slot = std::min(3, (int)((x.start + 0.6) / 4)); const auto v = shapes[(size_t)slot].notes(); const int prevSlot = std::max(0, slot - 1); const auto pv = shapes[(size_t)prevSlot].notes();
+            fromShape &= std::find(v.begin(), v.end(), x.pitch) != v.end() || std::find(pv.begin(), pv.end(), x.pitch) != pv.end(); }
+    }
+    expect(fromShape && notes > 100, "every pattern plays the shape's strings (" + std::to_string(notes) + " notes)");
+}
+
 int main() {
-    testEq(); testComp(); testDeEss(); testSat(); testVerb(); testDelay(); testLimit(); testGravity(); testDuck(); testGuitar(); testDistance(); testEra(); testSwing(); testMood(); testFlipside(); testHaze(); testStrike(); testChop(); testClip(); testFreeze(); testSnap(); testWidth(); testMod(); testLoudness(); testMultiband(); testTheory(); testMelodyAndResonator();
+    testEq(); testComp(); testDeEss(); testSat(); testVerb(); testDelay(); testLimit(); testGravity(); testDuck(); testGuitar(); testDistance(); testEra(); testSwing(); testMood(); testFlipside(); testHaze(); testStrike(); testChop(); testClip(); testFreeze(); testSnap(); testWidth(); testMod(); testLoudness(); testMultiband(); testTheory(); testMelodyAndResonator(); testBrass(); testGuitarChords();
     std::printf(fails ? "FAILED (%d)\n" : "ALL PASS\n", fails);
     return fails ? 1 : 0;
 }

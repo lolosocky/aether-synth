@@ -18,4 +18,5 @@ the plugin. Separated stems are cached per sample, so a sample is only ever sepa
 New: LGN Snap (transient shaper), LGN Width (stereo imager), LGN Mod (chorus, flanger, phaser, vibrato), LGN Meter (LUFS and true peak) and LGN Multiband (3-band compressor) appear under Effects.
 New: LGN Progression (chord writer) and LGN Bassline (bass writer) appear under Generators / Instruments. Drag their MIDI into the piano roll.
 New: LGN Melody (melody writer, under Generators) and LGN Resonator (tunes any sound to your chords, under Effects).
+New: LGN Brass (real recorded trumpet, trombone, French horn, tuba, tenor sax and horn sections, under Generators / Instruments). LGN Progression has a Guitar mode with real chord shapes, strum patterns and a guitar sound.
 Also: LGN Clipper (drum and master clipper) and LGN Freeze (spectral freeze and blur).

@@ -128,7 +128,7 @@ int demos(const juce::String& dir) {
     for (auto* v : { &chords, &melody }) std::sort(v->begin(), v->end(), [](const Ev& a, const Ev& b) { return a.t < b.t || (a.t == b.t && !a.on && b.on); });
     for (int i = 1; i < lp->getNumPrograms(); i++) {
         lp->setCurrentProgram(i);
-        const bool legato = juce::roundToInt(lp->p("mode")) == 2;
+        const bool legato = lp->apvts.getParameter("mode") ? juce::roundToInt(lp->p("mode")) == 2 : (lp->apvts.getParameter("legato") != nullptr && lp->p("legato") > 0.5f);
         const auto& ev = legato ? melody : chords;
         p->setRateAndBufferSizeDetails(sr, B); TestHead head; head.playing = true; p->setPlayHead(&head); p->prepareToPlay(sr, B);
         const int N = (int)(sr * (legato ? 10 * beat : 21 * beat));

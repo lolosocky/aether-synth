@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 env:
-  PLUGINS: LGN_EQ LGN_Compressor LGN_DeEsser LGN_Saturator LGN_Reverb LGN_Delay LGN_Limiter LGN_Gravity LGN_Duck LGN_Distance LGN_Era LGN_Swing LGN_Mood LGN_Flipside LGN_Fret LGN_Haze LGN_Strike LGN_Chop LGN_Clipper LGN_Freeze LGN_Snap LGN_Width LGN_Mod LGN_Meter LGN_Multiband LGN_Progression LGN_Bassline LGN_Melody LGN_Resonator
+  PLUGINS: LGN_EQ LGN_Compressor LGN_DeEsser LGN_Saturator LGN_Reverb LGN_Delay LGN_Limiter LGN_Gravity LGN_Duck LGN_Distance LGN_Era LGN_Swing LGN_Mood LGN_Flipside LGN_Fret LGN_Haze LGN_Strike LGN_Chop LGN_Clipper LGN_Freeze LGN_Snap LGN_Width LGN_Mod LGN_Meter LGN_Multiband LGN_Progression LGN_Bassline LGN_Melody LGN_Resonator LGN_Brass
 
 jobs:
   test:
@@ -41,6 +41,8 @@ jobs:
           # LGN Chop's stem model ships inside its VST3 (the AU finds it there)
           curl -sSL -o model.bin https://github.com/${{ github.repository }}/releases/download/models/ggml-model-htdemucs-4s-f16.bin
           mkdir -p "dist/LGN Chop.vst3/Contents/Resources" && cp model.bin "dist/LGN Chop.vst3/Contents/Resources/ggml-model-htdemucs-4s-f16.bin"
+          # LGN Brass's samples ship inside its VST3 and AU
+          for b in "dist/LGN Brass.vst3" "dist/LGN Brass.component"; do mkdir -p "$b/Contents/Resources" && cp "suite/brass/samples/LGN Brass Samples.bin" "$b/Contents/Resources/"; done
           for b in dist/*.vst3 dist/*.component; do codesign --force --deep --sign - "$b"; done
           ls dist
           cp suite/packaging/INSTALL-mac.txt dist/
@@ -63,7 +65,7 @@ jobs:
           mkdir -p ~/Library/Audio/Plug-Ins/Components
           cp -R dist/*.component ~/Library/Audio/Plug-Ins/Components/
           killall -9 AudioComponentRegistrar || true
-          for c in LgEq LgCp LgDs LgSt LgRv LgDl LgLm LgGv Duck LgDt LgEr LgSw LgMd LgCl LgSn LgWd LgMo LgMt LgMb; do auval -v aufx $c Lgnx | tail -3; done; auval -v aumf LgFs Lgnx | tail -3; auval -v aumf LgFz Lgnx | tail -3; auval -v aumu Fret Lgnx | tail -3; auval -v aumu LgHz Lgnx | tail -3; auval -v aumu LgSk Lgnx | tail -3; auval -v aumu LgCh Lgnx | tail -3; auval -v aumu LgPg Lgnx | tail -3; auval -v aumu LgBl Lgnx | tail -3; auval -v aumu LgMl Lgnx | tail -3; auval -v aumf LgRs Lgnx | tail -3
+          for c in LgEq LgCp LgDs LgSt LgRv LgDl LgLm LgGv Duck LgDt LgEr LgSw LgMd LgCl LgSn LgWd LgMo LgMt LgMb; do auval -v aufx $c Lgnx | tail -3; done; auval -v aumf LgFs Lgnx | tail -3; auval -v aumf LgFz Lgnx | tail -3; auval -v aumu Fret Lgnx | tail -3; auval -v aumu LgHz Lgnx | tail -3; auval -v aumu LgSk Lgnx | tail -3; auval -v aumu LgCh Lgnx | tail -3; auval -v aumu LgPg Lgnx | tail -3; auval -v aumu LgBl Lgnx | tail -3; auval -v aumu LgMl Lgnx | tail -3; auval -v aumf LgRs Lgnx | tail -3; auval -v aumu LgBr Lgnx | tail -3
       - uses: actions/upload-artifact@v4
         with:
           name: LGN-Suite-mac
@@ -89,6 +91,8 @@ jobs:
           Invoke-WebRequest "https://github.com/${{ github.repository }}/releases/download/models/ggml-model-htdemucs-4s-f16.bin" -OutFile model.bin
           New-Item -ItemType Directory -Force "dist/LGN Chop.vst3/Contents/Resources" | Out-Null
           Copy-Item model.bin "dist/LGN Chop.vst3/Contents/Resources/ggml-model-htdemucs-4s-f16.bin"
+          New-Item -ItemType Directory -Force "dist/LGN Brass.vst3/Contents/Resources" | Out-Null
+          Copy-Item "suite/brass/samples/LGN Brass Samples.bin" "dist/LGN Brass.vst3/Contents/Resources/"
           Copy-Item suite/packaging/INSTALL-windows.txt dist/
           Get-ChildItem dist
           Compress-Archive -Path dist/* -DestinationPath LGN-Suite-windows.zip

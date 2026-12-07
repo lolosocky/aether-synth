@@ -2,8 +2,12 @@
 // suggestions, colour them with sevenths and extensions, choose a voicing and a rhythm, hear them on a preview
 // keys sound (in time with the song or on its own), and drag the result into FL Studio's piano roll as MIDI.
 // LGN Bassline follows whatever is written here.
+// Guitar mode turns the chords into real six-string shapes (open, middle or high on the neck, each moving the
+// least from the last), strums or picks them in a pattern, shows the fingering, and plays them on a modelled guitar.
 #include "../common/Harmony.h"
 #include "../dsp/Preview.h"
+#include "../dsp/GuitarChords.h"
+#include "../dsp/Guitar.h"
 
 namespace {
 #include "Presets.inc"
@@ -48,6 +52,10 @@ public:
         addChoice(l, "sound", "Preview Sound", { "Keys", "Pad", "Pluck", "Off" }, 0);
         addDb(l, "volume", "Volume", -30, 6, -6);
         addBool(l, "follow", "Play With Song", true);
+        addChoice(l, "instrument", "Instrument", { "Keys", "Guitar" }, 0);
+        addChoice(l, "gpattern", "Guitar Pattern", fromC(th::guitarPatternNames(), (int)th::GuitarPattern::count), 2);
+        addChoice(l, "gposition", "Neck Position", fromC(th::guitarPositionNames(), (int)th::GuitarPosition::count), 0);
+        addChoice(l, "gtone", "Guitar", { "Acoustic", "Nylon", "Electric" }, 0);
         return l;
     }
 
@@ -101,10 +109,13 @@ public:
         return th::suggest(key(), scale(), mood(), complexity(), prev, prev2, towards, 8);
     }
     void audition(int slot) { auditionReq = slot; }
-    std::vector<th::Note> exportNotes() const { return th::progressionNotes(slots(), style()); }
+    std::vector<th::Note> exportNotes() const {
+        if (guitarMode()) { const auto sl = slots(); return th::guitarNotes(sl, th::guitarShapes(sl, position()), guitarStyle()); }
+        return th::progressionNotes(slots(), style());
+    }
     juce::File exportFile() const {
         juce::StringArray names; for (auto& s : slots()) names.add(name(s.chord));
-        return harmony::writeTempMidi(exportNotes(), lastBpm.load(), "LGN Progression - " + names.joinIntoString(" "));
+        return harmony::writeTempMidi(exportNotes(), lastBpm.load(), juce::String(guitarMode() ? "LGN Progression Guitar - " : "LGN Progression - ") + names.joinIntoString(" "));
     }
 
     std::array<th::Chord, kSlots> chords{};
@@ -114,6 +125,8 @@ public:
     std::atomic<int> uiSlot{ -1 }; std::atomic<float> uiBeat{ -1 };
     std::atomic<double> lastBpm{ 90 };
     std::vector<std::vector<int>> uiVoicings;   // per slot, message thread
+    std::vector<th::GuitarShape> uiShapes;      // per slot, guitar mode
+    bool guitarMode() const { return p("instrument") > 0.5f; }
     int uiVersion = 0;                          // bumps whenever the progression or its playback changes
 
     // ------------------------------------------------------------ audio
@@ -122,14 +135,21 @@ public:
         return b.inputBuses.isEmpty() && (out == juce::AudioChannelSet::mono() || out == juce::AudioChannelSet::stereo());
     }
     bool acceptsMidi() const override { return true; }
-    void prepareToPlay(double sr, int) override { sampleRate = sr; keys.prepare(sr); heldSlot.fill(-1); auditionLeft = 0; auditionCount = 0; rebuild(); }
-    void reset() override { keys.kill(); }
+    void prepareToPlay(double sr, int) override { sampleRate = sr; keys.prepare(sr); guitar.set(guitarParams()); guitar.prepare(sr); heldSlot.fill(-1); auditionLeft = 0; auditionCount = 0; rebuild(); }
+    void reset() override { keys.kill(); guitar.allNotesOff(); }
     void processBlock(juce::AudioBuffer<float>& buf, juce::MidiBuffer& midi) override {
         juce::ScopedNoDenormals nd;
         const int n = buf.getNumSamples();
         buf.clear();
         shared.fetch(play, seen);
         keys.setSound(juce::roundToInt(p("sound")));
+        const bool gtr = guitarMode();
+        if (gtr != wasGuitar) { keys.allOff(); guitar.allNotesOff(); wasGuitar = gtr; }
+        const int tone = juce::roundToInt(p("gtone"));
+        if (tone != lastTone) { lastTone = tone; guitar.set(guitarParams()); }
+        const bool silent = !gtr && juce::roundToInt(p("sound")) == 3;   // keys "Off"
+        auto on = [&](int pitch, float vel, int offset) { if (silent) return; if (gtr) guitar.noteOn(pitch, vel, offset); else keys.noteOn(pitch, vel); };
+        auto off = [&](int pitch) { if (gtr) guitar.noteOff(pitch, 0); else keys.noteOff(pitch); };
         // white keys from C3 up play slots 1-8 (and wrap)
         for (const auto m : midi) {
             const auto msg = m.getMessage();
@@ -137,7 +157,7 @@ public:
                 const int s = slotForKey(msg.getNoteNumber());
                 if (s >= 0 && s < play.slots) { releaseHeld(msg.getNoteNumber()); heldSlot[(size_t)msg.getNoteNumber()] = s; playVoicing(s, msg.getFloatVelocity(), true); uiSlot = s; }
             } else if (msg.isNoteOff()) releaseHeld(msg.getNoteNumber());
-            else if (msg.isAllNotesOff() || msg.isAllSoundOff()) { keys.allOff(); heldSlot.fill(-1); }
+            else if (msg.isAllNotesOff() || msg.isAllSoundOff()) { keys.allOff(); guitar.allNotesOff(); heldSlot.fill(-1); }
         }
         // clicks in the editor
         const int a = auditionReq.exchange(-1);
@@ -151,18 +171,18 @@ public:
         scratch.resize((size_t)n);
         float* RR = R ? R : scratch.data();
         if (running) {
-            if (restarted) keys.allOff();
+            if (restarted) { keys.allOff(); guitar.allNotesOff(); }
             harmony::playLoop(play, from, to, restarted, n,
-                [&](int pitch, int vel) { keys.noteOn(pitch, vel / 127.0f); },
-                [&](int pitch) { keys.noteOff(pitch); },
-                [&](int o, int m) { keys.process(L + o, RR + o, m); });
+                [&](int pitch, int vel) { on(pitch, vel / 127.0f, 0); },
+                [&](int pitch) { off(pitch); },
+                [&](int o, int m) { keys.process(L + o, RR + o, m); guitar.process(L + o, RR + o, m); });
             const double pos = std::fmod(std::fmod(to, play.loop) + play.loop, play.loop);
             uiBeat = (float)pos;
             int s = 0; for (int i = 0; i < play.slots; i++) if (pos >= play.slotStart[(size_t)i]) s = i;
             uiSlot = s;
         } else {
-            if (wasRunning) keys.allOff();
-            keys.process(L, RR, n);
+            if (wasRunning) { keys.allOff(); guitar.allNotesOff(); }
+            keys.process(L, RR, n); guitar.process(L, RR, n);
             uiBeat = -1;
             if (auditionLeft <= 0 && heldCount() == 0) uiSlot = -1;
         }
@@ -212,11 +232,39 @@ private:
         st.seed = seed;
         return st;
     }
+    th::GuitarPosition position() const { return (th::GuitarPosition)juce::roundToInt(p("gposition")); }
+    th::GuitarStyle guitarStyle() const {
+        th::GuitarStyle g;
+        g.pattern = (th::GuitarPattern)juce::roundToInt(p("gpattern"));
+        const double ms = p("strum") > 0.5f ? p("strum") : 28.0;   // a hand always takes a moment to cross six strings
+        g.strumBeats = ms / 1000.0 * lastBpm.load() / 60.0;
+        g.humanize = p("humanize") / 100.0;
+        g.seed = seed;
+        return g;
+    }
+    GuitarParams guitarParams() const {
+        GuitarParams g;
+        g.mode = 1; g.strumMs = 0; g.humanize = 0; g.verbMix = 0.12; g.width = 0.6; g.volumeDb = 5;
+        switch (juce::roundToInt(p("gtone"))) {
+            case 1: g.body = 3; g.pick = 1; g.pickHard = 0.45; g.bright = 0.42; g.decayS = 3.0; g.pickPos = 0.2; g.verbMix = 0.15; break;      // nylon
+            case 2: g.body = 0; g.pickup = 1; g.pickupPos = 0.3; g.amp = 1; g.driveDb = 4; g.cab = 1; g.chorus = 0.3; g.bright = 0.6; g.decayS = 3.5; g.verbMix = 0.16; g.volumeDb = 2; break;   // clean electric
+            default: g.body = 1; g.pick = 0; g.pickHard = 0.55; g.bright = 0.55; g.decayS = 3.5; break;   // steel-string acoustic
+        }
+        return g;
+    }
     void changed() { dirty = true; rebuild(); }
     void rebuild() {
         std::vector<std::vector<int>> v;
         const auto sl = slots();
-        const auto notes = th::progressionNotes(sl, style(), &v);
+        std::vector<th::Note> notes;
+        std::vector<th::GuitarShape> shapes;
+        if (guitarMode()) {
+            shapes = th::guitarShapes(sl, position());
+            notes = th::guitarNotes(sl, shapes, guitarStyle());
+            for (auto& sh : shapes) v.push_back(sh.notes());
+            if (style().bass) for (size_t i = 0; i < sl.size(); i++) notes.push_back({ th::bassNote(sl[i].chord, 36), th::totalBeats({ sl.begin(), sl.begin() + (long)i }), sl[i].beats - 0.02, 100, false });
+        } else notes = th::progressionNotes(sl, style(), &v);
+        std::sort(notes.begin(), notes.end(), [](const th::Note& a, const th::Note& b) { return a.start < b.start; });
         harmony::PlayData d;
         d.count = std::min<int>((int)notes.size(), harmony::PlayData::kMaxNotes);
         for (int i = 0; i < d.count; i++) d.notes[(size_t)i] = notes[(size_t)i];
@@ -230,13 +278,13 @@ private:
             for (int k = 0; k < d.voicingSize[(size_t)i]; k++) d.voicing[(size_t)i][(size_t)k] = vv[(size_t)k];
         }
         shared.publish(d);
-        uiVoicings = v; uiVersion++;
+        uiVoicings = v; uiShapes = shapes; uiVersion++;
         linkDue = juce::Time::getMillisecondCounter() + 250;
     }
     // parameters that change what plays: rebuild when they move (automation included)
     void timerCallback() override {
         double h = 0;
-        for (auto* id : { "key", "scale", "chords", "length", "voicing", "octave", "rhythm", "strum", "humanize", "bass" }) h = h * 31.0 + p(id);
+        for (auto* id : { "key", "scale", "chords", "length", "voicing", "octave", "rhythm", "strum", "humanize", "bass", "instrument", "gpattern", "gposition" }) h = h * 31.0 + p(id);
         h += lastBpm.load() * 0.001 * p("strum");
         if (h != paramHash) { paramHash = h; rebuild(); }
         if (linkDue && juce::Time::getMillisecondCounter() >= linkDue) {
@@ -252,15 +300,20 @@ private:
         return ((wi % kSlots) + kSlots) % kSlots;
     }
     void playVoicing(int s, float vel, bool fromKey) {
-        juce::ignoreUnused(fromKey);
-        for (int k = 0; k < play.voicingSize[(size_t)s]; k++) keys.noteOn(play.voicing[(size_t)s][(size_t)k], vel);
+        // guitar: a down strum across the strings
+        const int strumSamples = guitarMode() ? (int)(sampleRate * std::max(12.0, (double)p("strum")) * 0.001 / std::max(1, play.voicingSize[(size_t)s] - 1)) : 0;
+        if (guitarMode() || juce::roundToInt(p("sound")) != 3)
+            for (int k = 0; k < play.voicingSize[(size_t)s]; k++) {
+                if (guitarMode()) guitar.noteOn(play.voicing[(size_t)s][(size_t)k], vel, k * strumSamples);
+                else keys.noteOn(play.voicing[(size_t)s][(size_t)k], vel);
+            }
         if (!fromKey) { auditionCount = play.voicingSize[(size_t)s]; for (int k = 0; k < auditionCount; k++) auditionNotes[(size_t)k] = play.voicing[(size_t)s][(size_t)k]; }
     }
-    void stopAudition() { for (int k = 0; k < auditionCount; k++) keys.noteOff(auditionNotes[(size_t)k]); auditionCount = 0; auditionLeft = 0; }
+    void stopAudition() { for (int k = 0; k < auditionCount; k++) { keys.noteOff(auditionNotes[(size_t)k]); guitar.noteOff(auditionNotes[(size_t)k], 0); } auditionCount = 0; auditionLeft = 0; }
     void releaseHeld(int note) {
         const int s = heldSlot[(size_t)note]; if (s < 0) return;
         heldSlot[(size_t)note] = -1;
-        for (int k = 0; k < play.voicingSize[(size_t)s]; k++) keys.noteOff(play.voicing[(size_t)s][(size_t)k]);
+        for (int k = 0; k < play.voicingSize[(size_t)s]; k++) { keys.noteOff(play.voicing[(size_t)s][(size_t)k]); guitar.noteOff(play.voicing[(size_t)s][(size_t)k], 0); }
     }
     int heldCount() const { int c = 0; for (int s : heldSlot) c += s >= 0; return c; }
 
@@ -268,7 +321,7 @@ private:
     bool dirty = false, linkedOnce = false; juce::uint32 linkDue = 0; double paramHash = -1;
     harmony::Shared shared; harmony::PlayData play; uint64_t seen = 0;
     harmony::Clock clock; bool wasRunning = false;
-    PreviewKeys keys; double sampleRate = 48000; std::vector<float> scratch;
+    PreviewKeys keys; GuitarDsp guitar; bool wasGuitar = false; int lastTone = -1; double sampleRate = 48000; std::vector<float> scratch;
     std::array<int, 128> heldSlot{};
     std::atomic<int> auditionReq{ -1 }; int auditionLeft = 0, auditionCount = 0; std::array<int, harmony::PlayData::kMaxVoice> auditionNotes{};
 };
@@ -303,6 +356,10 @@ public:
             if (lock) { drawLock(g, bottom.removeFromLeft(12).withSizeKeepingCentre(10, 12), kAccent); bottom.removeFromLeft(4); }
             g.setColour(faint); g.setFont(station::mono(9.5f));
             g.drawText(kLengths[juce::jlimit(0, 2, juce::roundToInt(proc.p("length")))].toUpperCase(), bottom, juce::Justification::right);
+            if (proc.guitarMode() && i < (int)proc.uiShapes.size()) {   // the fingering, low E to high E
+                g.setColour(sel ? kAccent : dim); g.setFont(station::mono(10.5f, true));
+                g.drawText(juce::String(proc.uiShapes[(size_t)i].text()), bottom.withTrimmedRight(46), juce::Justification::left);
+            }
             const auto nm = proc.name(c);
             g.setColour(ink);
             g.setFont(station::sans(nm.length() > 7 ? 20.0f : nm.length() > 5 ? 25.0f : 30.0f, station::bold));
@@ -476,6 +533,45 @@ private:
     juce::Rectangle<int> nameArea, extLabel, invLabel;
 };
 
+// ---------------------------------------------------------------- guitar: the fingering of the selected chord
+class Fretboard : public juce::Component {
+public:
+    th::GuitarShape shape; juce::String name;
+    void paint(juce::Graphics& g) override {
+        auto r = getLocalBounds().toFloat();
+        station::drawWell(g, r, 8);
+        r = r.reduced(10, 8);
+        auto label = r.removeFromLeft(112);
+        g.setColour(ink); g.setFont(station::sans(20.0f, station::bold));
+        g.drawFittedText(name, label.removeFromTop(label.getHeight() * 0.6f).toNearestInt(), juce::Justification::bottomLeft, 1, 0.7f);
+        g.setColour(kAccent); g.setFont(station::mono(12.0f, true));
+        g.drawText(juce::String(shape.text()), label, juce::Justification::topLeft);
+        // the neck: strings run left to right (low E at the bottom, as you look down at a guitar), frets across
+        const int lo = shape.lowestFret(), hi = shape.highestFret();
+        const int first = hi <= 4 ? 1 : lo, frets = std::max(5, hi - first + 1);
+        auto nut = r.removeFromLeft(26);
+        const float fw = r.getWidth() / frets, sh = r.getHeight() / 5.6f;
+        auto y = [&](int s) { return r.getY() + sh * 0.3f + (5 - s) * sh; };
+        g.setFont(station::mono(9.5f));
+        for (int f = 0; f <= frets; f++) {
+            const float x = r.getX() + f * fw;
+            g.setColour(f == 0 && first == 1 ? ink : station::hairlineHi); g.fillRect(x - (f == 0 && first == 1 ? 1.5f : 0.5f), y(5), f == 0 && first == 1 ? 3.0f : 1.0f, y(0) - y(5));
+        }
+        if (first > 1) { g.setColour(dim); g.drawText(juce::String(first) + "fr", juce::Rectangle<float>(r.getX(), r.getBottom() - 11, 40, 11), juce::Justification::left); }
+        for (int s = 0; s < 6; s++) { g.setColour(station::faint.withAlpha(0.8f)); g.fillRect(r.getX(), y(s) - (s < 3 ? 0.9f : 0.5f), r.getWidth(), s < 3 ? 1.8f : 1.0f); }
+        for (int s = 0; s < 6; s++) {
+            const int f = shape.fret[(size_t)s];
+            const float cy = y(s);
+            if (f < 0) { g.setColour(faint); g.drawText("x", juce::Rectangle<float>(nut.getX(), cy - 6, 20, 12), juce::Justification::centred); continue; }
+            if (f == 0) { g.setColour(kAccent); g.drawEllipse(nut.getX() + 5, cy - 5, 10, 10, 1.6f); continue; }
+            const float cx = r.getX() + (f - first + 0.5f) * fw;
+            g.setColour(kAccent); g.fillEllipse(cx - 7, cy - 7, 14, 14);
+            g.setColour(station::onAccent(kAccent)); g.setFont(station::mono(9.0f, true));
+            g.drawText(juce::String(f), juce::Rectangle<float>(cx - 7, cy - 7, 14, 14), juce::Justification::centred);
+        }
+    }
+};
+
 // ---------------------------------------------------------------- the editor
 class ProgressionEditor : public Editor, private juce::AudioProcessorValueTreeState::Listener {
 public:
@@ -485,10 +581,13 @@ public:
           countS(p.apvts, "chords"), lengthS(p.apvts, "length", { "2 beats", "1 bar", "2 bars" }),
           voicing(p.apvts, "voicing", "Voicing"), octave(p.apvts, "octave"), rhythm(p.apvts, "rhythm", "Rhythm"),
           strum(p.apvts, "strum", "Strum"), humanize(p.apvts, "humanize", "Humanize"),
-          sound(p.apvts, "sound"), volume(p.apvts, "volume", "Volume"), bass(p.apvts, "bass", "Bass note"), follow(p.apvts, "follow", "Play with song") {
+          sound(p.apvts, "sound"), volume(p.apvts, "volume", "Volume"), bass(p.apvts, "bass", "Bass note"), follow(p.apvts, "follow", "Play with song"),
+          instrument(p.apvts, "instrument"), gpattern(p.apvts, "gpattern", "Pattern"), gposition(p.apvts, "gposition"), gtone(p.apvts, "gtone") {
         for (juce::Component* c : std::initializer_list<juce::Component*>{ &strip, &sugg, &panel, &keysView, &drag, &keyC, &scaleC, &mood, &complexity, &countS, &lengthS,
-                                                                         &voicing, &octave, &rhythm, &strum, &humanize, &sound, &volume, &bass, &follow, &generateB, &recolourB, &playB })
+                                                                         &voicing, &octave, &rhythm, &strum, &humanize, &sound, &volume, &bass, &follow, &generateB, &recolourB, &playB,
+                                                                         &instrument, &gpattern, &gposition, &gtone, &fretboard })
             body.addAndMakeVisible(c);
+        gpattern.box.setTooltip("Strum: one down strum per chord. Quarters, Folk and Soul: strum patterns with down and up strokes. Pushed: lands each change an eighth early. Arpeggio and Travis: fingerpicked");
         generateB.getProperties().set("tone", "accent");
         generateB.setTooltip("Write a new progression in this key and mood (locked chords stay)");
         generateB.onClick = [this] { pp.generate(); refreshAll(); };
@@ -510,19 +609,28 @@ public:
             const int n = pp.count(); const double beats = n * pp.beatsPerChord();
             return juce::String(n) + " chords, " + juce::String(beats / 4.0, beats < 4 ? 1 : 0) + (beats == 4 ? " bar" : " bars") + (pp.p("bass") > 0.5f ? " + bass" : "");
         };
-        for (auto* id : { "key", "scale", "mood", "complexity", "chords" }) p.apvts.addParameterListener(id, this);
+        for (auto* id : { "key", "scale", "mood", "complexity", "chords", "instrument" }) p.apvts.addParameterListener(id, this);
         setReady();
         refreshAll();
     }
-    ~ProgressionEditor() override { for (auto* id : { "key", "scale", "mood", "complexity", "chords" }) pp.apvts.removeParameterListener(id, this); }
+    ~ProgressionEditor() override { for (auto* id : { "key", "scale", "mood", "complexity", "chords", "instrument" }) pp.apvts.removeParameterListener(id, this); }
 protected:
     void parameterChanged(const juce::String& id, float) override {
         if (id == "chords") juce::MessageManager::callAsync([sp = juce::Component::SafePointer<ProgressionEditor>(this)] { if (sp) { sp->pp.selected = juce::jmin(sp->pp.selected, sp->pp.count() - 1); sp->refreshAll(); } });
         else juce::MessageManager::callAsync([sp = juce::Component::SafePointer<ProgressionEditor>(this)] { if (sp) sp->refreshAll(); });
     }
-    void refreshAll() { pp.selected = juce::jmin(pp.selected, pp.count() - 1); strip.repaint(); sugg.refresh(); panel.refresh(); updateKeys(); drag.repaint(); body.repaint(); }
+    void refreshAll() { pp.selected = juce::jmin(pp.selected, pp.count() - 1); showMode(); strip.repaint(); sugg.refresh(); panel.refresh(); updateKeys(); drag.repaint(); body.repaint(); }
+    // keys controls or guitar controls in the voicing and preview panels
+    void showMode() {
+        const bool gtr = pp.guitarMode();
+        for (juce::Component* c : std::initializer_list<juce::Component*>{ &keysView, &voicing, &rhythm, &octave, &sound }) c->setVisible(!gtr);
+        for (juce::Component* c : std::initializer_list<juce::Component*>{ &fretboard, &gpattern, &gposition, &gtone }) c->setVisible(gtr);
+        strum.slider.setTooltip(gtr ? "How long the hand takes to cross the strings (0 = a natural 28 ms)" : "Roll the notes of each chord like a hand on keys");
+    }
     void updateKeys() {
         const int s = pp.selected;
+        if (s < (int)pp.uiShapes.size()) { fretboard.shape = pp.uiShapes[(size_t)s]; fretboard.name = pp.name(pp.chords[(size_t)s]); }
+        fretboard.repaint();
         keysView.lit = s < (int)pp.uiVoicings.size() ? pp.uiVoicings[(size_t)s] : std::vector<int>{};
         keysView.bass.clear();
         if (pp.p("bass") > 0.5f) keysView.bass.push_back(th::bassNote(pp.chords[(size_t)s], 36));
@@ -553,8 +661,13 @@ protected:
         panel.setBounds(chordArea.reduced(16, 10).withTrimmedTop(station::kModuleTitle - 12));
         // row 4: voicing + sound + drag
         soundArea = r.removeFromRight(360); r.removeFromRight(12); voiceArea = r;
+        instrument.setBounds(voiceArea.getRight() - 14 - 180, voiceArea.getY() + 6, 180, 22);
         {   auto a = voiceArea.reduced(14, 10).withTrimmedTop(station::kModuleTitle - 10);
+            fretboard.setBounds(a.getX(), a.getY(), a.getWidth(), 88);
             keysView.setBounds(a.removeFromTop(70)); a.removeFromTop(10);
+            {   auto g = a.withTrimmedTop(16);   // guitar mode: pattern and neck position where voicing, rhythm and register sit
+                gpattern.setBounds(g.removeFromLeft(150).withSizeKeepingCentre(150, 60)); g.removeFromLeft(10);
+                auto np = g.removeFromLeft(250).withSizeKeepingCentre(250, 54); positionLabel = np.removeFromTop(18); gposition.setBounds(np.removeFromTop(30)); }
             voicing.setBounds(a.removeFromLeft(130).withSizeKeepingCentre(130, 60)); a.removeFromLeft(10);
             rhythm.setBounds(a.removeFromLeft(130).withSizeKeepingCentre(130, 60)); a.removeFromLeft(10);
             auto oc = a.removeFromLeft(170).withSizeKeepingCentre(170, 54); octaveLabel = oc.removeFromTop(18); octave.setBounds(oc.removeFromTop(30));
@@ -564,7 +677,8 @@ protected:
             drag.setBounds(a.removeFromBottom(62)); a.removeFromBottom(10);
             auto left = a.removeFromLeft(a.getWidth() - 92);
             volume.setBounds(a);
-            sound.setBounds(left.removeFromTop(28)); left.removeFromTop(8);
+            sound.setBounds(left.getX(), left.getY(), left.getWidth(), 28); gtone.setBounds(sound.getBounds());
+            left.removeFromTop(36);
             auto row = left.removeFromTop(30);
             playB.setBounds(row.removeFromLeft(84)); row.removeFromLeft(10); follow.setBounds(row);
             left.removeFromTop(8); bass.setBounds(left.removeFromTop(28).withWidth(160)); }
@@ -574,10 +688,11 @@ protected:
         module(g, stripArea, "Progression", "PG-02");
         module(g, suggArea, "What comes next", "PG-03");
         module(g, chordArea, "Chord", "PG-04");
-        module(g, voiceArea, "Voicing  /  rhythm", "PG-05");
+        module(g, voiceArea, pp.guitarMode() ? "Guitar  /  pattern" : "Voicing  /  rhythm", "PG-05");
         module(g, soundArea, "Preview  /  export", "PG-06");
         station::drawCaps(g, "Chords", countLabel.toFloat(), juce::Justification::centredRight, 10.0f, dim);
-        station::drawCaps(g, "Register", octaveLabel.toFloat(), juce::Justification::centredLeft, 10.0f, dim);
+        if (pp.guitarMode()) station::drawCaps(g, "Neck position", positionLabel.toFloat(), juce::Justification::centredLeft, 10.0f, dim);
+        else station::drawCaps(g, "Register", octaveLabel.toFloat(), juce::Justification::centredLeft, 10.0f, dim);
         // after which chord the suggestions are for
         const int s = pp.selected;
         const juce::String after = s == 0 ? "to open with" : "after " + pp.name(pp.chords[(size_t)s - 1]);
@@ -596,8 +711,9 @@ private:
     Choice keyC, scaleC; Segments mood; Dial complexity; Segments countS, lengthS;
     Choice voicing; Segments octave; Choice rhythm; Dial strum, humanize;
     Segments sound; Dial volume; Switch bass, follow;
+    Segments instrument; Choice gpattern; Segments gposition, gtone; Fretboard fretboard;
     juce::TextButton generateB{ "Generate" }, recolourB{ "Recolour" }, playB{ "Play" };
-    juce::Rectangle<int> topArea, stripArea, suggArea, chordArea, voiceArea, soundArea, countLabel, octaveLabel;
+    juce::Rectangle<int> topArea, stripArea, suggArea, chordArea, voiceArea, soundArea, countLabel, octaveLabel, positionLabel;
     int shownVersion = -1, shownLive = -2;
 };
 

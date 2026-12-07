@@ -57,4 +57,4 @@ inline std::vector<lgn::Processor::Preset> factoryPresets() {
     }
     return out;
 }
-inline juce::StringArray presetKeep() { return { "key", "scale", "follow", "volume" }; }
+inline juce::StringArray presetKeep() { return { "key", "scale", "follow", "volume", "instrument", "gpattern", "gposition", "gtone" }; }

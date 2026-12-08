@@ -266,11 +266,88 @@ int snapshotAfter(double seconds, const juce::String& dir) {
     return 0;
 }
 
+// LGN Chop driven like an Akai MPK mini (pads on notes 36-51, knobs on CC 70-77, Prog Change banks, pedal, joystick).
+// Needs LGN_CHOP_TEST_SAMPLE so all 64 pads hold different chops.
+int mpkTest() {
+    std::unique_ptr<juce::AudioProcessor> p(createPluginFilter());
+    p->prepareToPlay(48000, 512);
+    auto* tree = dynamic_cast<lgn::Processor*>(p.get());
+    if (!tree || !tree->apvts.getParameter("padbank")) { std::cout << "  no MPK parameters\n"; return 1; }
+    auto pump = [&](double ms) { const auto t0 = juce::Time::getMillisecondCounterHiRes(); while (juce::Time::getMillisecondCounterHiRes() - t0 < ms) juce::MessageManager::getInstance()->runDispatchLoopUntil(10); };
+    auto param = [&](const char* id) { return tree->apvts.getParameter(id); };
+    auto setP = [&](const char* id, float v) { auto* q = param(id); q->setValueNotifyingHost(q->convertTo0to1(v)); };
+    auto getP = [&](const char* id) { auto* q = param(id); return q->convertFrom0to1(q->getValue()); };
+    auto silence = [&] { juce::MidiBuffer m; m.addEvent(juce::MidiMessage::allSoundOff(1), 0); juce::AudioBuffer<float> b(2, 512); p->processBlock(b, m); };
+    // render `blocks` blocks with these messages at the start; returns the left channel
+    auto play = [&](std::vector<juce::MidiMessage> msgs, int blocks = 12) {
+        std::vector<float> out; juce::AudioBuffer<float> b(2, 512);
+        for (int k = 0; k < blocks; k++) { juce::MidiBuffer m; if (k == 0) for (auto& x : msgs) m.addEvent(x, 0); p->processBlock(b, m); out.insert(out.end(), b.getReadPointer(0), b.getReadPointer(0) + 512); }
+        return out;
+    };
+    auto rms = [](const std::vector<float>& v, size_t a = 0, size_t n = 0) { if (!n) n = v.size() - a; double e = 0; for (size_t i = a; i < a + n && i < v.size(); i++) e += v[i] * v[i]; return std::sqrt(e / std::max<size_t>(1, n)); };
+    auto diff = [](const std::vector<float>& a, const std::vector<float>& b) { double d = 0; for (size_t i = 0; i < std::min(a.size(), b.size()); i++) d += std::abs(a[i] - b[i]); return d / a.size(); };
+    auto on = [](int n, float v = 0.8f) { return juce::MidiMessage::noteOn(10, n, v); };
+    pump(2500);   // let the renderer build all 64 pads
+    const auto a1 = play({ on(36) }); silence();
+    check(rms(a1) > 1e-3, "MPK pad 1 plays A01");
+    // bank B from the plugin's bank parameter
+    setP("padbank", 1); const auto b1 = play({ on(36) }); silence();
+    const auto n52 = play({ juce::MidiMessage::noteOn(1, 52, 0.8f) }); silence();
+    check(diff(a1, b1) > 1e-4, "bank B: MPK pad 1 plays a different chop");
+    check(diff(b1, n52) < 1e-6, "bank B: MPK pad 1 is pad B01 (same as its own note 52)");
+    // Prog Change pad 3 -> bank C
+    play({ juce::MidiMessage::programChange(10, 2) }, 1); pump(150);
+    check(juce::roundToInt(getP("padbank")) == 2, "Prog Change 3 picks bank C");
+    setP("padbank", 0);
+    // knobs edit the pad last hit: hit MPK pad 2 (A02), turn K3 (Tune, CC 72) 8 clicks
+    play({ on(37) }, 1); silence(); pump(150);
+    play({ juce::MidiMessage::controllerEvent(1, 72, 60) }, 1);
+    play({ juce::MidiMessage::controllerEvent(1, 72, 68) }, 1); pump(150);
+    check(std::abs(getP("p2tune") - 2.0f) < 0.01f, "K3 turns A02's Tune up 2 semitones (got " + juce::String(getP("p2tune")) + ")");
+    check(std::abs(getP("p1tune")) < 0.01f, "K3 leaves A01 alone");
+    // K4 Level on the same pad, down 6 clicks = -3 dB
+    play({ juce::MidiMessage::controllerEvent(1, 73, 40) }, 1);
+    play({ juce::MidiMessage::controllerEvent(1, 73, 34) }, 1); pump(150);
+    check(std::abs(getP("p2level") + 3.0f) < 0.05f, "K4 turns A02's Level down 3 dB (got " + juce::String(getP("p2level")) + ")");
+    // a knob already at its end keeps going
+    play({ juce::MidiMessage::controllerEvent(1, 72, 127) }, 1); play({ juce::MidiMessage::controllerEvent(1, 72, 127) }, 1); pump(150);
+    check(getP("p2tune") > 2.01f, "K3 pinned at 127 still turns");
+    setP("p2tune", 0); setP("p2level", 0);
+    // 16 Levels: pads play one pad at 16 pitches
+    setP("keyspad", 1); setP("padbank", 4); pump(100);
+    const auto lv1 = play({ on(36) }); silence();
+    const auto lv13 = play({ on(48) }); silence();
+    check(diff(lv1, a1) < 1e-6, "16 Levels: pad 1 is A01 at its own pitch");
+    check(rms(lv13) > 1e-3 && diff(lv13, a1) > 1e-4, "16 Levels: pad 13 plays A01 an octave up");
+    setP("padbank", 0);
+    // sustain pedal holds a Note On pad after its note ends
+    setP("p1mode", 2); setP("p1sustain", 100); pump(100);   // Loop, so the short test chop keeps going while held
+    const auto held = play({ on(36), juce::MidiMessage::controllerEvent(10, 64, 127), juce::MidiMessage::noteOff(10, 36) }, 20);
+    check(rms(held, 512 * 16, 512 * 4) > 1e-3, "pedal down: the pad keeps sounding after note off");
+    const auto lifted = play({ juce::MidiMessage::controllerEvent(10, 64, 0) }, 30);
+    check(rms(lifted, 512 * 26, 512 * 4) < 1e-4, "pedal up: it releases");
+    silence(); setP("p1mode", 0);
+    // joystick bend changes the pitch
+    const auto bent = play({ juce::MidiMessage::pitchWheel(1, 16383), on(36) }); play({ juce::MidiMessage::pitchWheel(1, 8192) }, 1); silence();
+    check(diff(bent, a1) > 1e-4, "joystick bends the pad");
+    // MPK off: notes go by each pad's Note again
+    setP("mpk", 0); setP("padbank", 1); pump(50);
+    const auto off = play({ on(36) }); silence();
+    check(diff(off, a1) < 1e-6, "MPK off: note 36 plays A01 whatever the bank");
+    setP("mpk", 1); setP("padbank", 0);
+    // the MPK setup survives saving
+    juce::MemoryBlock st; p->getStateInformation(st);
+    { const std::string raw((const char*)st.getData(), st.getSize()); check(raw.find("mpkNotes") != std::string::npos && raw.find("mpkKnobs") != std::string::npos, "state saves the MPK setup"); }
+    std::cout << (failures ? "MPK: FAIL" : "MPK: PASS") << "\n";
+    return failures ? 1 : 0;
+}
+
 int main(int argc, char** argv) {
     juce::ScopedJuceInitialiser_GUI init;
     if (argc > 2 && juce::String(argv[1]) == "--bench") return bench(argv[2]);
     if (argc > 2 && juce::String(argv[1]) == "--demos") return demos(argv[2]);
     if (argc > 3 && juce::String(argv[1]) == "--after") return snapshotAfter(juce::String(argv[2]).getDoubleValue(), argv[3]);
+    if (argc > 1 && juce::String(argv[1]) == "--mpk") return mpkTest();
     if (argc > 2 && juce::String(argv[1]) == "--levels") return levels(argv[2], argc > 3 ? juce::String(argv[3]) : juce::String());
     std::unique_ptr<juce::AudioProcessor> p(createPluginFilter());
     const juce::String name = p->getName();

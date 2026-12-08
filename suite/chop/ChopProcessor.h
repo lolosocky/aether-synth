@@ -18,6 +18,11 @@ inline juce::String padName(int pad) { return juce::String(bankName(pad / kPadsP
 // per-pad parameter keys, in the order the raw pointers are cached
 enum Key { kStart, kEnd, kTune, kFine, kTime, kStretch, kAlgo, kReverse, kMode, kAttack, kDecay, kSustain, kRelease, kLevel, kPan, kVel, kMute,
            kPoly, kDrums, kBass, kOther, kVocals, kNote, kKeyCount };
+// Akai MPK mini: 8 pads x banks A/B (notes 36-51 by default) play one Chop bank; knobs K1-K8 (CC 70-77)
+// edit the pad you last hit.
+constexpr int kMpkPads = 16, kMpkKnobs = 8, kLevelsBank = 4;
+inline const int* mpkKnobKeys() { static const int k[kMpkKnobs] = { kStart, kEnd, kTune, kLevel, kAttack, kDecay, kRelease, kPan }; return k; }
+inline const char* mpkKnobName(int i) { static const char* n[kMpkKnobs] = { "Start", "End", "Tune", "Level", "Attack", "Decay", "Release", "Pan" }; return n[i]; }
 inline const char* keyId(int k) {
     static const char* ids[kKeyCount] = { "start", "end", "tune", "fine", "time", "stretch", "algo", "reverse", "mode", "attack", "decay", "sustain", "release",
                                           "level", "pan", "vel", "mute", "poly", "drums", "bass", "other", "vocals", "note" };
@@ -97,6 +102,10 @@ public:
         setPresets(factoryPresets(), presetKeep());
         for (int p = 0; p < kPads; p++) for (int k = 0; k < kKeyCount; k++) raw[(size_t)p][(size_t)k] = apvts.getRawParameterValue(pid(p, keyId(k)));
         rawVolume = apvts.getRawParameterValue("volume"); rawKeys = apvts.getRawParameterValue("keys"); rawKeysPad = apvts.getRawParameterValue("keyspad");
+        rawMpk = apvts.getRawParameterValue("mpk"); rawPadBank = apvts.getRawParameterValue("padbank");
+        for (int i = 0; i < kMpkPads; i++) mpkNote[(size_t)i] = 36 + i;
+        for (int i = 0; i < kMpkKnobs; i++) mpkCC[(size_t)i] = 70 + i;
+        mpkTimer.fn = [this] { mpkTick(); }; mpkTimer.startTimerHz(30);
         formats.registerBasicFormats();
         render.startThread(juce::Thread::Priority::low);
         // headless tests: LGN_CHOP_TEST_SAMPLE=<audio file> loads it now and chops it onto all 64 pads
@@ -110,6 +119,7 @@ public:
         }
     }
     ~ChopProcessor() override {
+        mpkTimer.stopTimer();
         alive->store(nullptr);
         cancelStems();
         if (stemThread.joinable()) stemThread.join();
@@ -160,6 +170,8 @@ public:
         addDb(l, "volume", "Volume", -48, 12, 0);
         addChoice(l, "keys", "Keys Mode", { "Pads", "Keys" }, 0);
         add(l, "keyspad", "Keys Pad", { 1, (float)kPads, 1 }, 1, "", 0);
+        addBool(l, "mpk", "MPK mini", true);
+        addChoice(l, "padbank", "MPK Pad Bank", { "A", "B", "C", "D", "16 Levels" }, 0);
         return l;
     }
     float pv(int pad, int key) const { return raw[(size_t)pad][(size_t)key]->load(std::memory_order_relaxed); }
@@ -194,10 +206,7 @@ public:
         for (const auto m : midi) {
             const int pos = juce::jlimit(0, n, m.samplePosition);
             if (pos > at) { engine.process(L + at, R + at, pos - at); at = pos; }
-            const auto msg = m.getMessage();
-            if (msg.isNoteOn()) engine.noteOn(msg.getNoteNumber(), msg.getFloatVelocity());
-            else if (msg.isNoteOff()) engine.noteOff(msg.getNoteNumber());
-            else if (msg.isAllNotesOff() || msg.isAllSoundOff()) engine.allOff();
+            handleMidi(m.getMessage());
         }
         if (at < n) engine.process(L + at, R + at, n - at);
         if (buf.getNumChannels() == 1) for (int i = 0; i < n; i++) L[i] = 0.5f * (L[i] + R[i]);
@@ -205,6 +214,21 @@ public:
         audioGen.fetch_add(1, std::memory_order_acq_rel);
     }
     juce::AudioProcessorEditor* createEditor() override;
+
+    // ------------------------------------------------------------ MPK mini
+    std::array<std::atomic<int>, kMpkPads> mpkNote{};     // the note each MPK pad sends (bank A 1-8, bank B 1-8)
+    std::array<std::atomic<int>, kMpkKnobs> mpkCC{};      // the CC each knob sends
+    std::atomic<int> learnPad{ -1 };                       // learning pads: the MPK pad to hit next
+    std::atomic<int> learnKnob{ -1 };                      // learning a knob: which one
+    std::atomic<double> mpkSeen{ 0 };                      // last time MIDI came in (ms), for the activity light
+    std::atomic<int> lastKnob{ -1 };                       // last knob turned, for the editor
+    int mpkIndex(int note) const { for (int i = 0; i < kMpkPads; i++) if (mpkNote[(size_t)i].load(std::memory_order_relaxed) == note) return i; return -1; }
+    int padBank() const { return juce::jlimit(0, kLevelsBank, juce::roundToInt(rawPadBank->load())); }
+    void setPadBank(int b) { if (auto* q = apvts.getParameter("padbank")) { q->beginChangeGesture(); q->setValueNotifyingHost(q->convertTo0to1((float)juce::jlimit(0, kLevelsBank, b))); q->endChangeGesture(); } }
+    void startPadLearn() { learnKnob = -1; lastNoteIn = -1; learnPad = 0; }
+    void stopPadLearn() { learnPad = -1; }
+    void startKnobLearn(int k) { learnPad = -1; lastCCIn = -1; learnKnob = k; }
+    void resetMpk() { for (int i = 0; i < kMpkPads; i++) mpkNote[(size_t)i] = 36 + i; for (int i = 0; i < kMpkKnobs; i++) mpkCC[(size_t)i] = 70 + i; learnPad = -1; learnKnob = -1; }
 
     // ------------------------------------------------------------ sample
     std::shared_ptr<const SampleSet> sample() const { std::lock_guard<std::mutex> g(sampleLock); return current; }
@@ -371,6 +395,8 @@ public:
         juce::StringArray cs; for (int v : chops) cs.add(juce::String(v)); c.setProperty("chops", cs.joinIntoString(" "), nullptr);
         c.setProperty("chopMode", chopMode, nullptr); c.setProperty("gridDiv", gridDiv, nullptr); c.setProperty("equal", equalCount, nullptr); c.setProperty("sens", sensitivity, nullptr);
         c.setProperty("selected", selected, nullptr); c.setProperty("best", bestQuality, nullptr);
+        juce::StringArray mn, mc; for (auto& n : mpkNote) mn.add(juce::String(n.load())); for (auto& k : mpkCC) mc.add(juce::String(k.load()));
+        c.setProperty("mpkNotes", mn.joinIntoString(" "), nullptr); c.setProperty("mpkKnobs", mc.joinIntoString(" "), nullptr);
         st.appendChild(c, nullptr);
         if (auto xml = st.createXml()) copyXmlToBinary(*xml, dest);
     }
@@ -380,6 +406,9 @@ public:
         if (!c.isValid()) return;
         chopMode = c.getProperty("chopMode", 0); gridDiv = c.getProperty("gridDiv", 2); equalCount = c.getProperty("equal", 16); sensitivity = c.getProperty("sens", 0.5);
         selected = juce::jlimit(0, kPads - 1, (int)c.getProperty("selected", 0)); bestQuality = c.getProperty("best", false);
+        {   const auto mn = juce::StringArray::fromTokens(c.getProperty("mpkNotes").toString(), " ", ""), mc = juce::StringArray::fromTokens(c.getProperty("mpkKnobs").toString(), " ", "");
+            if (mn.size() == kMpkPads) for (int i = 0; i < kMpkPads; i++) mpkNote[(size_t)i] = juce::jlimit(0, 127, mn[i].getIntValue());
+            if (mc.size() == kMpkKnobs) for (int i = 0; i < kMpkKnobs; i++) mpkCC[(size_t)i] = juce::jlimit(0, 127, mc[i].getIntValue()); }
         SampleInfo in; in.path = c.getProperty("path").toString(); in.name = c.getProperty("name").toString(); in.key = c.getProperty("key").toString(); in.bpm = c.getProperty("bpm", 0.0);
         std::vector<int> cs; for (auto& t : juce::StringArray::fromTokens(c.getProperty("chops").toString(), " ", "")) if (t.isNotEmpty()) cs.push_back(t.getIntValue());
         if (in.key.isEmpty() && in.path.isEmpty()) return;
@@ -392,6 +421,100 @@ private:
     std::shared_ptr<std::atomic<double>> secs;
     std::array<std::array<std::atomic<float>*, kKeyCount>, kPads> raw{};
     std::atomic<float>* rawVolume = nullptr; std::atomic<float>* rawKeys = nullptr; std::atomic<float>* rawKeysPad = nullptr;
+    std::atomic<float>* rawMpk = nullptr; std::atomic<float>* rawPadBank = nullptr;
+    // MIDI from the audio thread to the message thread
+    std::atomic<int> lastNoteIn{ -1 }, lastCCIn{ -1 }, hitPad{ -1 }, pendingBank{ -1 };
+    std::array<std::atomic<int>, kMpkKnobs> knobDelta{};
+    std::array<int, kMpkKnobs> knobLast{ -1, -1, -1, -1, -1, -1, -1, -1 };   // audio thread
+    struct Tick : juce::Timer { std::function<void()> fn; void timerCallback() override { if (fn) fn(); } } mpkTimer;
+    // knob shadows: fine positions (normalised) so small turns add up on stepped parameters
+    int shadowPad = -1; std::array<float, kMpkKnobs> shadow{}, shadowSet{};
+
+    void handleMidi(const juce::MidiMessage& msg) {
+        const bool mpk = rawMpk->load(std::memory_order_relaxed) > 0.5f;
+        if (msg.isNoteOn()) {
+            const int note = msg.getNoteNumber();
+            mpkSeen.store(juce::Time::getMillisecondCounterHiRes(), std::memory_order_relaxed);
+            lastNoteIn.store(note, std::memory_order_relaxed);
+            if (learnPad.load(std::memory_order_relaxed) >= 0) return;   // learning: just listen
+            const int idx = mpk ? mpkIndex(note) : -1;
+            if (idx >= 0) {
+                const int bank = padBank();
+                if (bank == kLevelsBank) engine.play(engine.keysPad, msg.getFloatVelocity(), idx, note);   // 16 Levels: one pad, 16 pitches
+                else { const int pad = bank * kPadsPerBank + idx; engine.play(pad, msg.getFloatVelocity(), 0, note); hitPad.store(pad, std::memory_order_relaxed); }
+            } else {
+                const int pad = engine.noteOn(note, msg.getFloatVelocity());
+                if (pad >= 0) hitPad.store(pad, std::memory_order_relaxed);
+            }
+        } else if (msg.isNoteOff()) engine.noteOff(msg.getNoteNumber());
+        else if (msg.isAllNotesOff() || msg.isAllSoundOff()) engine.allOff();
+        else if (msg.isPitchWheel()) engine.bendSemis = (msg.getPitchWheelValue() - 8192) / 8192.0 * 2.0;
+        else if (msg.isSustainPedalOn()) engine.setPedal(true);
+        else if (msg.isSustainPedalOff()) engine.setPedal(false);
+        else if (msg.isProgramChange() && mpk) { const int pc = msg.getProgramChangeNumber() % 8; if (pc <= kLevelsBank) pendingBank.store(pc, std::memory_order_relaxed); }
+        else if (msg.isController() && mpk) {
+            const int cc = msg.getControllerNumber(), v = msg.getControllerValue();
+            mpkSeen.store(juce::Time::getMillisecondCounterHiRes(), std::memory_order_relaxed);
+            if (cc != 1 && cc != 64 && cc < 120) lastCCIn.store(cc, std::memory_order_relaxed);
+            if (learnKnob.load(std::memory_order_relaxed) >= 0) return;
+            for (int k = 0; k < kMpkKnobs; k++) if (mpkCC[(size_t)k].load(std::memory_order_relaxed) == cc) {
+                // the knobs are endless: move the parameter by how far the knob turned, so switching pads never jumps a value
+                int d = knobLast[(size_t)k] < 0 ? 0 : v - knobLast[(size_t)k];
+                if (knobLast[(size_t)k] < 0 || (d == 0 && (v == 0 || v == 127))) d = v == 0 ? -1 : v == 127 ? 1 : 0;   // pinned at an end: keep going
+                knobLast[(size_t)k] = v;
+                if (d != 0) knobDelta[(size_t)k].fetch_add(d, std::memory_order_relaxed);
+            }
+        }
+    }
+    // message thread, 30 times a second: learning, bank changes, the selected pad following the MPK, knob moves
+    void mpkTick() {
+        if (const int step = learnPad.load(); step >= 0) {
+            const int n = lastNoteIn.exchange(-1);
+            if (n >= 0 && (step == 0 || n != mpkNote[(size_t)(step - 1)].load())) {
+                mpkNote[(size_t)step] = n;
+                learnPad = step + 1 >= kMpkPads ? -1 : step + 1;
+                version++;
+            }
+        }
+        if (const int k = learnKnob.load(); k >= 0) {
+            const int cc = lastCCIn.exchange(-1);
+            if (cc >= 0) { for (int j = 0; j < kMpkKnobs; j++) if (j != k && mpkCC[(size_t)j] == cc) mpkCC[(size_t)j] = mpkCC[(size_t)k].load();   // swap a clash
+                           mpkCC[(size_t)k] = cc; learnKnob = -1; knobLast[(size_t)k] = -1; version++; }
+        }
+        if (const int b = pendingBank.exchange(-1); b >= 0) {
+            if (b == kLevelsBank) setKeysPad(selected);
+            setPadBank(b);
+            if (b < kLevelsBank) selected = b * kPadsPerBank + selected % kPadsPerBank;
+        }
+        if (const int pad = hitPad.exchange(-1); pad >= 0 && pad != selected) { selected = pad; wakeRenderer(); }
+        for (int k = 0; k < kMpkKnobs; k++) if (const int d = knobDelta[(size_t)k].exchange(0); d != 0) turnKnob(k, d);
+    }
+    void setKeysPad(int pad) { if (auto* q = apvts.getParameter("keyspad")) q->setValueNotifyingHost(q->convertTo0to1((float)(pad + 1))); }
+    void turnKnob(int k, int ticks) {
+        const int pad = padBank() == kLevelsBank ? juce::jlimit(0, kPads - 1, juce::roundToInt(rawKeysPad->load()) - 1) : selected;
+        const int key = mpkKnobKeys()[k];
+        auto* q = apvts.getParameter(pid(pad, keyId(key)));
+        if (!q) return;
+        lastKnob = k;
+        const float now = q->getValue();
+        if (shadowPad != pad) { shadowPad = pad; for (int j = 0; j < kMpkKnobs; j++) shadowSet[(size_t)j] = -1; }
+        float& sh = shadow[(size_t)k];
+        if (std::abs(shadowSet[(size_t)k] - now) > 0.004f) sh = now;   // moved elsewhere since: start from where it is
+        float step = 1.0f / 150.0f;                                     // envelopes: a full turn sweeps the range
+        if (key == kTune) step = 0.25f / 72.0f;                         // a semitone per 4 clicks
+        else if (key == kLevel) step = 0.5f / 60.0f;                    // half a dB per click
+        else if (key == kPan) step = 2.0f / 200.0f;
+        else if (key == kStart || key == kEnd) {                        // 2 ms per click
+            const auto s = sample(); if (!s || s->len < 2) return;
+            step = (float)(0.002 * s->sr / s->len);
+        }
+        sh = juce::jlimit(0.0f, 1.0f, sh + step * (float)ticks);
+        if (key == kStart) sh = std::min(sh, pv(pad, kEnd) - 0.0005f);
+        if (key == kEnd) sh = std::max(sh, pv(pad, kStart) + 0.0005f);
+        q->beginChangeGesture(); q->setValueNotifyingHost(sh); q->endChangeGesture();
+        shadowSet[(size_t)k] = q->getValue();
+        if (key == kStart || key == kEnd) version++;
+    }
     ChopEngine engine;
     std::vector<float> scratch;
     std::atomic<double> hostBpm{ 120 };

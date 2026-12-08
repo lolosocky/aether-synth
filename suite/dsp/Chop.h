@@ -327,20 +327,32 @@ public:
 
     void prepare(double sampleRate) { sr = sampleRate; allOff(); }
     void allOff() {
+        pedal = false;
         for (auto& v : voices) stop(v);
         for (auto& p : playheads) p.store(-1.0);
     }
 
-    void noteOn(int note, float velocity) {
-        if (keys) { start(keysPad, velocity, note - 60, note); return; }
-        for (int p = 0; p < kPads; p++) if (pads[(size_t)p].note == note) start(p, velocity, 0, note);
+    // returns the last pad it started (-1 for none, or in keys mode)
+    int noteOn(int note, float velocity) {
+        if (keys) { start(keysPad, velocity, note - 60, note); return -1; }
+        int hit = -1;
+        for (int p = 0; p < kPads; p++) if (pads[(size_t)p].note == note) { start(p, velocity, 0, note); hit = p; }
+        return hit;
     }
+    // one pad, transposed, tagged with the note that ends it (controller pads, 16 Levels)
+    void play(int pad, float velocity, int semis, int note) { if (pad >= 0 && pad < kPads) start(pad, velocity, semis, note); }
     void noteOff(int note) {
-        for (auto& v : voices) if (v.active && v.note == note && !v.released) {
-            const auto mode = pads[(size_t)v.pad].mode;
-            if (mode != PlayMode::oneShot) release(v);
+        for (auto& v : voices) if (v.active && v.note == note && !v.released && v.pad < kPads) {
+            if (pads[(size_t)v.pad].mode == PlayMode::oneShot) continue;
+            if (pedal) v.held = true; else release(v);
         }
     }
+    // sustain pedal (CC64): held notes keep playing until it lifts
+    void setPedal(bool down) {
+        pedal = down;
+        if (!down) for (auto& v : voices) if (v.active && v.held && !v.released) { v.held = false; release(v); }
+    }
+    double bendSemis = 0;                                   // pitch bend / joystick, all voices
     void trigger(int pad, float velocity) { start(pad, velocity, 0, -1); }
     void releasePad(int pad) { for (auto& v : voices) if (v.active && v.pad == pad && v.note == -1 && pads[(size_t)pad].mode != PlayMode::oneShot) release(v); }
     // the editor's audition of a region (uses the preview buffer)
@@ -351,6 +363,7 @@ public:
     void stopPreview() { for (auto& v : voices) if (v.active && v.pad == kPreview) fadeOut(v); }
 
     void process(float* L, float* R, int n) {
+        bendMul = bendSemis == 0 ? 1.0 : std::pow(2.0, bendSemis / 12.0);
         for (int vi = 0; vi < kVoices; vi++) {
             auto& v = voices[(size_t)vi];
             if (!v.active) continue;
@@ -365,7 +378,7 @@ public:
 
 private:
     struct Voice {
-        bool active = false, released = false, choking = false;
+        bool active = false, released = false, choking = false, held = false;
         int pad = 0, note = 0; long age = 0;
         PadBuffer* buf = nullptr;
         double pos = 0, inc = 1;
@@ -375,7 +388,7 @@ private:
         double attackStep = 1, decayCoef = 0, sustain = 1, releaseCoef = 0;
     };
     std::array<Voice, kVoices> voices{};
-    double sr = 48000; long clock = 0;
+    double sr = 48000, bendMul = 1; long clock = 0; bool pedal = false;
 
     void stop(Voice& v) {
         if (v.active && v.buf) v.buf->users.fetch_sub(1, std::memory_order_acq_rel);
@@ -440,7 +453,7 @@ private:
             const double g = v.env * v.chokeGain * std::min(1.0, edge);
             L[i] += (float)(g * v.gL * detail::hermite(b.L, len, v.pos));
             R[i] += (float)(g * v.gR * detail::hermite(b.R, len, v.pos));
-            v.pos += v.inc;
+            v.pos += v.inc * bendMul;
         }
     }
 public:

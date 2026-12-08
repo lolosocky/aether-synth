@@ -19,4 +19,5 @@ New: LGN Snap (transient shaper), LGN Width (stereo imager), LGN Mod (chorus, fl
 New: LGN Progression (chord writer) and LGN Bassline (bass writer) appear under Generators / Instruments. Drag their MIDI into the piano roll.
 New: LGN Melody (melody writer, under Generators) and LGN Resonator (tunes any sound to your chords, under Effects).
 New: LGN Brass (real recorded trumpet, trombone, French horn, tuba, tenor sax and horn sections, under Generators / Instruments). LGN Progression has a Guitar mode with real chord shapes, strum patterns and a guitar sound.
+New: LGN Chop works with an Akai MPK mini out of the box: pads play the bank you are on (A-D, or 16 Levels), knobs K1-K8 edit the pad you last hit, the joystick bends, a sustain pedal holds. Turn on "Send master sync" for the MPK in FL's MIDI settings to use Note Repeat.
 Also: LGN Clipper (drum and master clipper) and LGN Freeze (spectral freeze and blur).

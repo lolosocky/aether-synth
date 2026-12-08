@@ -8,6 +8,7 @@ KEEP = []
 for i in range(1, PADS + 1):
     for k in ("start", "end", "note", "drums", "bass", "other", "vocals"):
         KEEP.append(f"p{i}{k}")
+KEEP += ["mpk", "padbank"]   # the MPK mini setup is not part of a sound
 
 # choice indexes: time 0 Repitch 1 Warp 2 Stretch; algo 0 Tonal 1 Beats; mode 0 One Shot 1 Note On 2 Loop;
 # mute 0 Off 1..8; poly 0 Poly 1 Mono

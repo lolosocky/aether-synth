@@ -336,17 +336,111 @@ private:
     ChopProcessor& proc; std::array<float, kPads> shown{}; int slow = 0, down = -1, dragPad = -1, lastRender = -1; bool dragged = false;
 };
 
+// ---------------------------------------------------------------- MPK mini: on / off, learn, and what the 8 knobs do
+class MpkStrip : public juce::Component {
+public:
+    explicit MpkStrip(ChopProcessor& p) : proc(p), enable(p.apvts, "mpk", "MPK mini") {
+        for (juce::Component* c : std::initializer_list<juce::Component*>{ &enable, &learn, &reset }) addAndMakeVisible(c);
+        learn.onClick = [this] { if (proc.learnPad.load() >= 0) proc.stopPadLearn(); else proc.startPadLearn(); refresh(); };
+        reset.onClick = [this] { proc.resetMpk(); refresh(); };
+        enable.button.setTooltip("Akai MPK mini: pads play the bank you are on, knobs K1-K8 edit the pad you last hit, the joystick bends, "
+                                 "Prog Change pads 1-5 pick bank A-D or 16 Levels");
+        learn.setTooltip("Only needed if your MPK mini sends other notes: hit pads 1-8 on bank A, then 1-8 on bank B");
+        reset.setTooltip("Back to the MPK mini's own notes (pads 36-51) and knobs (CC 70-77)");
+        learn.getProperties().set("led", true);
+    }
+    void tick() {
+        const bool on = proc.p("mpk") > 0.5f;
+        const bool live = juce::Time::getMillisecondCounterHiRes() - proc.mpkSeen.load() < 160;
+        const int lk = proc.lastKnob.exchange(-1);
+        if (lk >= 0) { knobFlash[(size_t)lk] = 1.0f; }
+        bool dirty = live != wasLive || on != wasOn || proc.learnPad.load() != wasLearn || proc.learnKnob.load() != wasKnob || lk >= 0 || ++blink % 15 == 0;
+        for (auto& f : knobFlash) if (f > 0) { f = f < 0.02f ? 0.0f : f * 0.85f; dirty = true; }
+        wasLive = live; wasOn = on;
+        if (dirty) refresh();
+    }
+    void refresh() {
+        wasLearn = proc.learnPad.load(); wasKnob = proc.learnKnob.load();
+        learn.setButtonText(wasLearn >= 0 ? "Stop learning" : "Learn pads");
+        learn.setToggleState(wasLearn >= 0, juce::dontSendNotification);
+        for (juce::Component* c : std::initializer_list<juce::Component*>{ &learn, &reset }) c->setEnabled(wasOn);
+        repaint();
+    }
+    void paint(juce::Graphics& g) override {
+        // activity light: MIDI arriving
+        auto led = ledArea.toFloat();
+        g.setColour(wasLive ? kAccent : faint.withAlpha(0.5f)); g.fillEllipse(led);
+        if (wasLive) station::drawGlow(g, led, led.getWidth() / 2, kAccent, 1.0f);
+        // what is happening
+        g.setFont(station::mono(10.0f)); g.setColour(dim);
+        juce::String msg;
+        const int bank = proc.padBank();
+        if (!wasOn) msg = "Off: pads go by Note";
+        else if (wasLearn >= 0) msg = "Hit pad " + juce::String(wasLearn % 8 + 1) + (wasLearn < 8 ? " (bank A)" : " (bank B)");
+        else if (wasKnob >= 0) msg = "Turn a knob for " + juce::String(mpkKnobName(wasKnob));
+        else if (bank == kLevelsBank) msg = "16 Levels on " + padName(juce::jlimit(0, kPads - 1, juce::roundToInt(proc.p("keyspad")) - 1));
+        else msg = "Bank " + juce::String(bankName(bank)) + "  K1-K8 > " + padName(proc.selected);
+        g.drawText(msg, statusArea, juce::Justification::centredLeft, true);
+        // the eight knobs, in the MPK's own layout (K1-K4 over K5-K8). Click one to learn it.
+        for (int k = 0; k < kMpkKnobs; k++) {
+            auto r = knobCell(k);
+            const bool learning = wasKnob == k, flash = knobFlash[(size_t)k] > 0.01f;
+            station::drawPlate(g, r, 6, 0.6f);
+            if (learning && blink % 30 < 15) { g.setColour(kAccent.withAlpha(0.25f)); g.fillRoundedRectangle(r, 6); }
+            if (flash) { g.setColour(kAccent.withAlpha(0.35f * knobFlash[(size_t)k])); g.fillRoundedRectangle(r, 6); }
+            g.setColour(learning ? kAccent : hairline); g.drawRoundedRectangle(r.reduced(0.5f), 6, learning ? 1.6f : 1.0f);
+            auto t = r.reduced(7, 2);
+            station::drawCaps(g, "K" + juce::String(k + 1), t.removeFromLeft(18), juce::Justification::centredLeft, 8.5f, kAccent.darker(0.2f));
+            g.setFont(station::sans(11.0f, station::medium)); g.setColour(wasOn ? ink : dim);
+            g.drawText(mpkKnobName(k), t, juce::Justification::centredLeft, true);
+            g.setFont(station::mono(8.5f)); g.setColour(faint);
+            g.drawText(juce::String(proc.mpkCC[(size_t)k].load()), t, juce::Justification::centredRight, false);
+        }
+    }
+    void mouseDown(const juce::MouseEvent& e) override {
+        if (proc.p("mpk") < 0.5f) return;
+        for (int k = 0; k < kMpkKnobs; k++) if (knobCell(k).contains(e.position)) {
+            if (proc.learnKnob.load() == k) proc.learnKnob = -1; else proc.startKnobLearn(k);
+            refresh(); return;
+        }
+    }
+    void resized() override {
+        auto r = getLocalBounds();
+        auto top = r.removeFromTop(26);
+        enable.setBounds(top.removeFromLeft(112));
+        top.removeFromLeft(6); ledArea = top.removeFromLeft(10).withSizeKeepingCentre(8, 8);
+        reset.setBounds(top.removeFromRight(56).reduced(1, 2)); top.removeFromRight(4);
+        learn.setBounds(top.removeFromRight(104).reduced(1, 2)); top.removeFromRight(6);
+        statusArea = top.withTrimmedLeft(8);
+        r.removeFromTop(6); knobs = r;
+    }
+private:
+    juce::Rectangle<float> knobCell(int k) const {
+        const float w = knobs.getWidth() / 4.0f, h = knobs.getHeight() / 2.0f;
+        return { knobs.getX() + (k % 4) * w + 2, knobs.getY() + (k / 4) * h + 2, w - 4, h - 4 };
+    }
+    ChopProcessor& proc;
+    Switch enable;
+    juce::TextButton learn{ "Learn pads" }, reset{ "Reset" };
+    juce::Rectangle<int> ledArea, statusArea, knobs;
+    std::array<float, kMpkKnobs> knobFlash{};
+    bool wasLive = false, wasOn = true; int wasLearn = -1, wasKnob = -1, blink = 0;
+};
+
 // ---------------------------------------------------------------- the editor
 class ChopEditor : public Editor, public juce::FileDragAndDropTarget {
 public:
-    explicit ChopEditor(ChopProcessor& p) : Editor(p, "Chop", "Sampler", kAccent, 1280, 860), cp(p), wave(p), pads(p), keys(p.apvts, "keys") {
+    explicit ChopEditor(ChopProcessor& p) : Editor(p, "Chop", "Sampler", kAccent, 1280, 860), cp(p), wave(p), pads(p), mpk(p), keys(p.apvts, "keys") {
         volume.setSliderStyle(juce::Slider::LinearHorizontal); volume.setTextBoxStyle(juce::Slider::NoTextBox, false, 0, 0);
         volumeAtt = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(p.apvts, "volume", volume);
         volume.setDoubleClickReturnValue(true, 0.0); volume.setTooltip("Volume");
         for (juce::Component* c : std::initializer_list<juce::Component*>{ &load, &sampleName, &bpmLabel, &bpmEdit, &detect, &halfBpm, &doubleBpm, &stemsButton, &cancelStems, &quality,
-                                                                         &wave, &lanes, &zoomPad, &zoomAll, &chop, &clear, &toPads, &chopInfo, &sens, &grid, &equal, &pads, &volume, &keys, &status, &allPads })
+                                                                         &wave, &lanes, &zoomPad, &zoomAll, &chop, &clear, &toPads, &chopInfo, &sens, &grid, &equal, &pads, &mpk, &volume, &keys, &status, &allPads })
             body.addAndMakeVisible(c);
-        for (int b = 0; b < kBanks; b++) { auto* bt = bankButtons.add(new juce::TextButton(bankName(b))); bt->getProperties().set("led", true); bt->onClick = [this, b] { setBank(b); }; body.addAndMakeVisible(bt); }
+        for (int b = 0; b < kBanks; b++) { auto* bt = bankButtons.add(new juce::TextButton(bankName(b))); bt->getProperties().set("led", true); bt->onClick = [this, b] { setBank(b); cp.setPadBank(b); }; body.addAndMakeVisible(bt); }
+        levels.getProperties().set("led", true); body.addAndMakeVisible(levels);
+        levels.setTooltip("16 Levels: the MPK's 16 pads play the selected pad at 16 pitches, pad 1 at its own pitch");
+        levels.onClick = [this] { if (cp.padBank() == kLevelsBank) cp.setPadBank(pads.bank); else { if (auto* q = cp.apvts.getParameter("keyspad")) q->setValueNotifyingHost(q->convertTo0to1((float)(cp.selected + 1))); cp.setPadBank(kLevelsBank); } };
         const char* modes[4] = { "Transient", "Beat grid", "Equal", "Manual" };
         for (int m = 0; m < 4; m++) { auto* bt = modeButtons.add(new juce::TextButton(modes[m])); bt->getProperties().set("led", true); bt->onClick = [this, m] { cp.chopMode = m; refreshChopBar(); }; body.addAndMakeVisible(bt); }
         const char* quick[6] = { "Full", "Drums", "Bass", "Other", "Vocals", "Instr" };
@@ -484,11 +578,14 @@ protected:
         padsArea = r.removeFromLeft(470);
         {   auto a = padsArea.reduced(14, 10).withTrimmedTop(station::kModuleTitle - 10);
             auto bar = a.removeFromTop(32);
-            for (auto* bt : bankButtons) bt->setBounds(bar.removeFromLeft(46).reduced(2, 2));
-            volume.setBounds(bar.removeFromRight(96).reduced(0, 6)); volumeLabel = bar.removeFromRight(50);
-            bar.removeFromRight(8);
-            keys.setBounds(bar.removeFromRight(118).reduced(0, 1));
+            for (auto* bt : bankButtons) bt->setBounds(bar.removeFromLeft(40).reduced(2, 2));
+            levels.setBounds(bar.removeFromLeft(48).reduced(2, 2));
+            volume.setBounds(bar.removeFromRight(80).reduced(0, 6)); volumeLabel = bar.removeFromRight(48);
+            bar.removeFromRight(6);
+            keys.setBounds(bar.removeFromRight(108).reduced(0, 1));
             a.removeFromTop(6);
+            mpk.setBounds(a.removeFromBottom(92));
+            a.removeFromBottom(6);
             pads.setBounds(a);
         }
         r.removeFromLeft(10);
@@ -539,7 +636,13 @@ protected:
         (void)st;
     }
     void tick() override {
-        wave.tick(); pads.tick();
+        wave.tick(); pads.tick(); mpk.tick();
+        // the MPK's bank (a parameter: Prog Change pads and automation move it) shows on the bank buttons
+        if (const int pb = cp.padBank(); pb != shownPadBank) {
+            shownPadBank = pb;
+            levels.setToggleState(pb == kLevelsBank, juce::dontSendNotification);
+            if (pb < kLevelsBank && pb != pads.bank) setBank(pb, true);
+        }
         const auto s = cp.sample();
         sampleName.setText(s ? cp.info().name + "   " + timeText(s->len / s->sr) + "   " + juce::String(s->sr / 1000.0, 1) + " kHz" : (cp.loading ? juce::String("Loading ...") : juce::String("No sample")), juce::dontSendNotification);
         if (!bpmEdit.isBeingEdited()) bpmEdit.setText(cp.bpm() > 0 ? juce::String(cp.bpm(), 2) : juce::String("-"), juce::dontSendNotification);
@@ -566,12 +669,13 @@ protected:
         if (segs.size() > 2) segs[2]->setAlpha(tm == 0 ? 0.4f : 1.0f);
         if (cp.selected != shownPad) { shownPad = cp.selected; if (cp.selected / kPadsPerBank != pads.bank) setBank(cp.selected / kPadsPerBank, false); buildPad(); resized(); body.repaint(); }
         // keys mode follows the selected pad
-        if (cp.p("keys") > 0.5f && juce::roundToInt(cp.p("keyspad")) != cp.selected + 1)
+        if ((cp.p("keys") > 0.5f || cp.padBank() == kLevelsBank) && juce::roundToInt(cp.p("keyspad")) != cp.selected + 1)
             if (auto* q = cp.apvts.getParameter("keyspad")) q->setValueNotifyingHost(q->convertTo0to1((float)(cp.selected + 1)));
     }
 private:
     ChopProcessor& cp;
-    WaveView wave; PadGrid pads;
+    WaveView wave; PadGrid pads; MpkStrip mpk;
+    juce::TextButton levels{ "16 LV" }; int shownPadBank = -1;
     juce::Slider volume; std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> volumeAtt; Segments keys;
     juce::Rectangle<int> volumeLabel;
     juce::TextButton load{ "Load" }, detect{ "Detect" }, halfBpm{ "/2" }, doubleBpm{ "x2" }, stemsButton{ "Separate stems" }, cancelStems{ "Cancel" };

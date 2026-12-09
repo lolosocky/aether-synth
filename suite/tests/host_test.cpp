@@ -163,9 +163,11 @@ int levels(const juce::String& outFile, const juce::String& wavDir = {}) {
     for (int i = 1; i < lp->getNumPrograms(); i++) {
         lp->setCurrentProgram(i);
         const auto cat = lp->presets()[(size_t)i].category;
-        const int pat = lp->apvts.getParameter("patmode") ? juce::roundToInt(lp->p("patmode")) : 0;
+        // LGN Pixel: its arp counts as a pattern, and everything but the basses plays in the lead register
+        const bool pixel = p->getName() == "LGN Pixel";
+        const int pat = pixel ? (juce::roundToInt(lp->p("arp")) > 0 ? 2 : 0) : lp->apvts.getParameter("patmode") ? juce::roundToInt(lp->p("patmode")) : 0;
         struct Ev { double t; int note; bool on; }; std::vector<Ev> ev;
-        const bool high = cat.startsWith("Lead") || cat == "Pluck" || cat == "Arp";
+        const bool high = pixel ? cat != "Bass" : (cat.startsWith("Lead") || cat == "Pluck" || cat == "Arp");
         if (pat == 2) for (int n : { 48, 52, 55 }) { ev.push_back({ 0, n, true }); ev.push_back({ 15.5 * beat, n, false }); }
         else if (pat > 0 || cat == "FX" || (lp->apvts.getParameter("aa") && lp->p("aa") > 300)) { ev.push_back({ 0, high ? 60 : 36, true }); ev.push_back({ 15.5 * beat, high ? 60 : 36, false }); }
         else { const int mel[] = { 0, 0, 3, 7, 5, 3, 0, -2 }; for (int r = 0; r < 2; r++) for (int k = 0; k < 8; k++) { const double t = (r * 8 + k) * beat; ev.push_back({ t, (high ? 60 : 36) + mel[k], true }); ev.push_back({ t + 0.75 * beat, (high ? 60 : 36) + mel[k], false }); } }

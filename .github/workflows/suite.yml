@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 env:
-  PLUGINS: LGN_EQ LGN_Compressor LGN_DeEsser LGN_Saturator LGN_Reverb LGN_Delay LGN_Limiter LGN_Gravity LGN_Duck LGN_Distance LGN_Era LGN_Swing LGN_Mood LGN_Flipside LGN_Fret LGN_Haze LGN_Strike LGN_Chop LGN_Clipper LGN_Freeze LGN_Snap LGN_Width LGN_Mod LGN_Meter LGN_Multiband LGN_Progression LGN_Bassline LGN_Melody LGN_Resonator LGN_Brass
+  PLUGINS: LGN_EQ LGN_Compressor LGN_DeEsser LGN_Saturator LGN_Reverb LGN_Delay LGN_Limiter LGN_Gravity LGN_Duck LGN_Distance LGN_Era LGN_Swing LGN_Mood LGN_Flipside LGN_Fret LGN_Haze LGN_Strike LGN_Chop LGN_Clipper LGN_Freeze LGN_Snap LGN_Width LGN_Mod LGN_Meter LGN_Multiband LGN_Progression LGN_Bassline LGN_Melody LGN_Resonator LGN_Brass LGN_Pixel
 
 jobs:
   test:

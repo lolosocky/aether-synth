@@ -104,6 +104,7 @@ lgn_plugin(LGN_Melody     LgMl "LGN Melody"     melody    "Instrument|Synth" mel
 lgn_plugin(LGN_Brass      LgBr "LGN Brass"      brass     "Instrument|Sampler" brass/BrassPlugin.cpp INSTRUMENT)
 lgn_plugin(LGN_Resonator  LgRs "LGN Resonator"  resonator "Fx|Filter"      resonator/ResonatorPlugin.cpp MIDI)
 lgn_plugin(LGN_Chop       LgCh "LGN Chop"       chop      "Instrument|Sampler" chop/ChopPlugin.cpp INSTRUMENT)
+lgn_plugin(LGN_Pixel      LgPx "LGN Pixel"      pixel     "Instrument|Synth" pixel/PixelPlugin.cpp INSTRUMENT)
 
 # Stem separation for LGN Chop: Demucs v4 inference (demucs.cpp, MIT) on Eigen (MPL2), built optimised on its own.
 file(GLOB LGN_DEMUCS_SRC CONFIGURE_DEPENDS third_party/demucs/*.cpp)

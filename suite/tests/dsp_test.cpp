@@ -28,6 +28,7 @@
 #include "Resonator.h"
 #include "Brass.h"
 #include "GuitarChords.h"
+#include "Pixel.h"
 #include <set>
 #include <cstdio>
 #include <functional>
@@ -1333,8 +1334,96 @@ static void testGuitarChords() {
     expect(fromShape && notes > 100, "every pattern plays the shape's strings (" + std::to_string(notes) + " notes)");
 }
 
+static void testPixel() {
+    std::printf("Pixel\n");
+    const double sr = 48000;
+    auto render = [&](PixelDsp& d, int n, std::vector<float>& L, std::vector<float>& R) {
+        const size_t o = L.size(); L.resize(o + (size_t)n); R.resize(o + (size_t)n);
+        for (int k = 0; k < n; k += 256) d.process(L.data() + o + k, R.data() + o + k, std::min(256, n - k));
+    };
+    auto plain = [] { PixelParams p; p.console = 0; p.limiter = false; p.steps = false; p.att = 0.001; p.sus = 1; return p; };
+    {   // pitch
+        PixelDsp d; auto p = plain(); p.a.wave = px::triangle; d.set(p); d.prepare(sr); d.setTransport(0, 120, false);
+        std::vector<float> L, R; d.noteOn(69, 1); render(d, 48000, L, R);
+        const double hz = dominantHz(L, 8000, 32768, sr);
+        expect(std::abs(hz - 440) < 1.0, "A4 plays 440 Hz (got " + std::to_string(hz) + ")");
+    }
+    {   // band-limited: a thin pulse high up keeps its energy on the harmonics
+        PixelDsp d; auto p = plain(); p.a.wave = px::pulse12; d.set(p); d.prepare(sr); d.setTransport(0, 120, false);
+        std::vector<float> L, R; d.noteOn(100, 1); render(d, 40000, L, R);
+        const int n = 1 << 15; Fft f(15); std::vector<std::complex<double>> b((size_t)n);
+        for (int i = 0; i < n; i++) b[(size_t)i] = { L[(size_t)(6000 + i)] * (0.5 - 0.5 * std::cos(2 * kPi * i / n)), 0.0 };
+        f.transform(b.data(), false);
+        const double f0 = px::mtof(100); double harm = 0, other = 0;
+        for (int k = 1; k < n / 2; k++) {
+            const double hz = k * sr / n, e = std::norm(b[(size_t)k]);
+            const double h = hz / f0; const bool onHarm = std::abs(h - std::round(h)) * f0 < 25;
+            (onHarm ? harm : other) += e;
+        }
+        const double db = 10 * std::log10(other / harm);
+        expect(db < -30, "Pulse 12 at 2.6 kHz: aliasing " + std::to_string(db) + " dB below the harmonics");
+    }
+    {   // chord lock
+        PixelDsp d; auto p = plain();
+        p.chord = 2; d.set(p); auto v = d.expand(60);
+        expect(v == std::vector<int>({ 60, 63, 67 }), "Chord Lock Minor on C: C Eb G");
+        p.chord = 12; p.key = 0; p.scale = 0; d.set(p);
+        expect(d.expand(62) == std::vector<int>({ 62, 65, 69 }) && d.expand(61) == std::vector<int>({ 60, 64, 67 }), "Key Triads in C major: D gives D F A, C# snaps to C E G");
+        p.chord = 13; p.key = 9; p.scale = 1; d.set(p);
+        expect(d.expand(57) == std::vector<int>({ 57, 60, 64, 67 }) && d.expand(62) == std::vector<int>({ 62, 65, 69, 72 }), "Key 7ths in A minor: Am7 on A, Dm7 on D");
+        p.chord = 1; p.voicing = 2; d.set(p);
+        expect(d.expand(60) == std::vector<int>({ 48, 60, 64, 67 }), "Wide voicing adds the root an octave down");
+    }
+    {   // chip arp: the Octave arpeggio flips the pitch every frame
+        PixelDsp d; auto p = plain(); p.a.wave = px::triangle; p.chipArp = 1; p.chipArpSpeed = 1; p.tick = 0; d.set(p); d.prepare(sr); d.setTransport(0, 120, false);
+        std::vector<float> L, R; d.noteOn(57, 1); render(d, 48000, L, R);
+        auto crossings = [&](int a, int len) { int c = 0; for (int i = a + 1; i < a + len; i++) c += (L[(size_t)i - 1] < 0) != (L[(size_t)i] < 0); return c; };
+        int lo = 99, hi = 0;
+        for (int t = 10; t < 30; t++) { const int c = crossings(t * 960 + 120, 720); lo = std::min(lo, c); hi = std::max(hi, c); }
+        expect(lo >= 5 && lo <= 8 && hi >= 12 && hi <= 15, "Octave chip arp alternates 220/440 Hz per 50 Hz frame (crossings " + std::to_string(lo) + "/" + std::to_string(hi) + " per 15 ms)");
+    }
+    {   // Cascade arp: a gate past the step lets notes overlap
+        for (double gate : { 0.5, 4.0 }) {
+            PixelDsp d; auto p = plain(); p.arp = 1; p.arpDiv = 3; p.arpGate = gate; p.rel = 0.3; d.set(p); d.prepare(sr); d.setTransport(0, 120, false);
+            d.noteOn(60, 1); d.noteOn(64, 1); d.noteOn(67, 1);
+            std::vector<float> L, R; int most = 0; std::set<int> heard;
+            for (int b = 0; b < 200; b++) { render(d, 480, L, R); const auto w = d.view(); most = std::max(most, w.count); for (int k = 0; k < w.count; k++) heard.insert(w.notes[k]); }
+            if (gate < 1) expect(most == 1 && heard == std::set<int>({ 60, 64, 67 }), "arp up plays C E G one at a time");
+            else expect(most >= 4, "Cascade gate 400%: " + std::to_string(most) + " arp notes ring together");
+        }
+    }
+    {   // mono legato glides from key to key on one voice
+        PixelDsp d; auto p = plain(); p.a.wave = px::triangle; p.mode = 2; p.glide = 0.08; d.set(p); d.prepare(sr); d.setTransport(0, 120, false);
+        std::vector<float> L, R; d.noteOn(57, 1); render(d, 12000, L, R); d.noteOn(69, 1); render(d, 40000, L, R);
+        const auto w = d.view(); const double hz = dominantHz(L, 20000, 32000, sr);
+        expect(w.count == 1 && std::abs(hz - 440) < 2, "legato: one voice, glided to the new key (" + std::to_string(hz) + " Hz)");
+        d.noteOff(69); render(d, 30000, L, R); const double back = dominantHz(L, (int)L.size() - 24000, 24000, sr);
+        expect(std::abs(back - 220) < 2, "letting go returns to the held key (" + std::to_string(back) + " Hz)");
+    }
+    {   // anything goes: every wave, console and crush stays finite and bounded
+        std::mt19937 g(7); std::uniform_real_distribution<double> u(0, 1); bool ok = true; float worst = 0;
+        for (int run = 0; run < 40; run++) {
+            PixelDsp d; PixelParams p;
+            p.a.wave = (int)(u(g) * px::waveCount) % px::waveCount; p.b.wave = (int)(u(g) * px::waveCount) % px::waveCount; p.b.level = u(g); p.a.duty = (int)(u(g) * 5) % 5;
+            p.a.octave = (int)(u(g) * 5) - 2; p.chipArp = (int)(u(g) * px::kChipArps) % px::kChipArps; p.sweep = u(g) * 96 - 48; p.vibDepth = u(g);
+            p.mode = (int)(u(g) * 3) % 3; p.glide = u(g) * 0.5; p.chord = (int)(u(g) * px::kChords) % px::kChords; p.arp = (int)(u(g) * 6) % 6; p.arpGate = u(g) * 8;
+            p.console = (int)(u(g) * 5) % 5; p.bits = 1 + u(g) * 15; p.rateHz = 1000 + u(g) * 47000; p.fType = (int)(u(g) * 4) % 4; p.res = u(g); p.cutoff = 20 + u(g) * 19000; p.drive = u(g);
+            p.twin = u(g); p.echoMix = u(g); p.echoFb = u(g); p.verbMix = u(g); p.echoCrush = u(g) > 0.5; p.pingPong = u(g) > 0.5;
+            d.set(p); d.prepare(run % 2 ? 44100 : 96000); d.setTransport(run * 1.0, 80 + run * 3, run % 3 == 0);
+            std::vector<float> L, R;
+            for (int k = 0; k < 30; k++) {
+                if (k % 4 == 0) d.noteOn(30 + (int)(u(g) * 80), u(g)); if (k % 5 == 2) d.noteOff(30 + (int)(u(g) * 80));
+                if (k == 12) d.pitchBend(u(g) * 2 - 1); if (k == 20) d.allNotesOff();
+                render(d, 1 + (int)(u(g) * 2000), L, R);
+            }
+            for (float x : L) { if (!std::isfinite(x)) ok = false; worst = std::max(worst, std::abs(x)); }
+        }
+        expect(ok && worst < 1.01f, "fuzzed settings stay finite and under the ceiling (peak " + std::to_string(worst) + ")");
+    }
+}
+
 int main() {
-    testEq(); testComp(); testDeEss(); testSat(); testVerb(); testDelay(); testLimit(); testGravity(); testDuck(); testGuitar(); testDistance(); testEra(); testSwing(); testMood(); testFlipside(); testHaze(); testStrike(); testChop(); testClip(); testFreeze(); testSnap(); testWidth(); testMod(); testLoudness(); testMultiband(); testTheory(); testMelodyAndResonator(); testBrass(); testGuitarChords();
+    testEq(); testComp(); testDeEss(); testSat(); testVerb(); testDelay(); testLimit(); testGravity(); testDuck(); testGuitar(); testDistance(); testEra(); testSwing(); testMood(); testFlipside(); testHaze(); testStrike(); testChop(); testClip(); testFreeze(); testSnap(); testWidth(); testMod(); testLoudness(); testMultiband(); testTheory(); testMelodyAndResonator(); testBrass(); testGuitarChords(); testPixel();
     std::printf(fails ? "FAILED (%d)\n" : "ALL PASS\n", fails);
     return fails ? 1 : 0;
 }

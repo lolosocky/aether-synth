@@ -521,6 +521,7 @@ from haze_presets import HAZE
 import strike_presets
 from strike_presets import STRIKE
 from chop_presets import CHOP, KEEP as CHOP_KEEP
+from pixel_presets import PIXEL
 
 # LGN Progression. Moods: 0 Soulful 1 Dark 2 Dreamy 3 Tense 4 Uplifting 5 Jazzy 6 Trap 7 Drill.
 # chords is the count minus 2; voicing 0 Close 1 Spread 2 Open 3 Drop 2; rhythm 0 Hold 1 Quarters 2 Eighths 3 Stabs 4 Pushed 5 Arp.
@@ -681,6 +682,7 @@ PLUGINS = {
     "melody": (MELODY, ["follow", "volume"]),
     "resonator": (RESONATOR, ["source", "key", "chord", "output"]),
     "brass": (BRASS, ["keyswitch", "modwheel"]),
+    "pixel": (PIXEL, []),
 }
 
 def num(x):

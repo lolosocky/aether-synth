@@ -36,7 +36,7 @@ inline const DrumModelInfo& drumModel(int m) {
 // One pad's sound. Units: tune / pitch in semitones, times in ms, levels in dB, the rest 0..1 (pan -1..1).
 struct PadParams {
     int model = 0;
-    double tune = 0, decay = 400, pitch = 12, pdecay = 30, tone = 0.5, snap = 0.3, ndecay = 120, color = 0.3, drive = 0.1, click = 0.3;
+    double tune = 0, decay = 400, pitch = 12, pdecay = 30, tone = 0.5, snap = 0.3, ndecay = 120, color = 0.3, drive = 0.1, click = 0.3, dust = 0;
     double level = 0, pan = 0, vel = 0.7, send = 0; int choke = 0, note = -1;   // note -1: not mapped
 };
 
@@ -47,7 +47,7 @@ inline const std::vector<PadKey>& padKeys() {
         { "tune", "Tune", -24, 24, 0, 0, "st" },           { "decay", "Decay", 5, 5000, 400, 400, "ms" },     { "pitch", "Pitch Sweep", 0, 48, 12, 0, "st" },
         { "pdecay", "Sweep Time", 1, 1000, 30, 60, "ms" }, { "tone", "Tone", 0, 100, 50, 0, "%" },            { "snap", "Snap", 0, 100, 30, 0, "%" },
         { "ndecay", "Snap Decay", 5, 2000, 120, 200, "ms" }, { "color", "Colour", 0, 100, 30, 0, "%" },       { "drive", "Drive", 0, 100, 10, 0, "%" },
-        { "click", "Click", 0, 100, 30, 0, "%" },          { "level", "Level", -36, 6, 0, 0, "dB" },          { "pan", "Pan", -100, 100, 0, 0, "%" },
+        { "click", "Click", 0, 100, 30, 0, "%" },          { "dust", "Dust", 0, 100, 0, 0, "%" },             { "level", "Level", -36, 6, 0, 0, "dB" },          { "pan", "Pan", -100, 100, 0, 0, "%" },
         { "vel", "Velocity", 0, 100, 70, 0, "%" },         { "send", "Reverb Send", 0, 100, 0, 0, "%" } };
     return k;
 }
@@ -56,7 +56,7 @@ inline void padSet(PadParams& p, const std::string& key, double v) {
     if (key == "model") p.model = (int)std::lround(v);
     else if (key == "tune") p.tune = v; else if (key == "decay") p.decay = v; else if (key == "pitch") p.pitch = v; else if (key == "pdecay") p.pdecay = v;
     else if (key == "tone") p.tone = v / 100; else if (key == "snap") p.snap = v / 100; else if (key == "ndecay") p.ndecay = v; else if (key == "color") p.color = v / 100;
-    else if (key == "drive") p.drive = v / 100; else if (key == "click") p.click = v / 100; else if (key == "level") p.level = v; else if (key == "pan") p.pan = v / 100;
+    else if (key == "drive") p.drive = v / 100; else if (key == "click") p.click = v / 100; else if (key == "dust") p.dust = v / 100; else if (key == "level") p.level = v; else if (key == "pan") p.pan = v / 100;
     else if (key == "vel") p.vel = v / 100; else if (key == "send") p.send = v / 100; else if (key == "choke") p.choke = (int)std::lround(v); else if (key == "note") p.note = (int)std::lround(v);
 }
 
@@ -96,6 +96,7 @@ public:
         for (auto& s : flt) s.reset();
         flt[2].set(Svf::highpass, sr, std::min(sr * 0.45, 4000.0), 0.7);   // transients and extra noise
         setupModel();
+        setupDust();
     }
     void release(double ms) { if (on) fadeStep = 1.0 / std::max(1.0, ms * 0.001 * sr); }   // a choke or a retrigger: fade out fast
     double next() {
@@ -103,6 +104,7 @@ public:
         double x = render();
         // drive (every model)
         if (p.drive > 0.001) x = std::tanh(x * driveG) * driveN;
+        if (dustOn) x = dusty(x);
         // 0.15 ms declick at the start
         const double atk = n < atkN ? (double)n / atkN : 1.0;
         x *= gain * atk * fade;
@@ -317,6 +319,42 @@ private:
     double gain = 1, bright = 1, f = 100, ph1 = 0, ph2 = 0, ampE = 0, noiseE = 0, pitchE = 0, clickE = 0, tail = 0, burst = 0;
     double aC = 0, nC = 0, pC = 0, cC = 0, pitchMul = 0, driveG = 1, driveN = 1, fade = 1, fadeStep = 0, dc = 0;
     std::array<Svf, 3> flt; std::array<drum::Sq, 6> metal, metal2; drum::Rng rng;
+    // Dust: this hit as if it had been sampled off a record into an old sampler, built into the hit itself rather than laid over the mix.
+    // The record's band (no deep lows, no air), the mid honk of a miked drum, a room baked into the hit, a slow sampler with no
+    // anti-alias filter, and the quantisation grain of a sample normalised up from a quiet recording (so the decays go grainy).
+    void setupDust() {
+        const double d = clampv(p.dust, 0.0, 1.0);
+        dustOn = d > 0.001; if (!dustOn) return;
+        dHp.set(Svf::highpass, sr, 35 + 110 * d, 0.7);
+        dLp.set(Svf::lowpass, sr, std::min(sr * 0.45, 17000 * std::pow(4000.0 / 17000.0, d)), 0.75);
+        dLp2.set(Svf::lowpass, sr, std::min(sr * 0.45, 19000 * std::pow(6000.0 / 19000.0, d)), 0.6);
+        dMid.set(Svf::bell, sr, 1250, 0.8, 7.0 * d); dLow.set(Svf::bell, sr, 210, 0.9, 3.0 * d);
+        dRoomLp.set(Svf::lowpass, sr, 3200, 0.7);
+        dRate = std::min(1.0, 32000 * std::pow(12500.0 / 32000.0, d) / sr);
+        dQ = std::exp2(12.0 - 5.0 * d - 1.0);
+        dCrunch = 1 + 2.5 * d; dCrunchN = 1.0 / std::tanh(dCrunch);
+        dRoomG = 0.55 * d; dPh = 1; dHold = 0; roomPos = 0; room.fill(0.0f);
+        const double ms[4] = { 6.1, 10.7, 16.3, 23.9 };
+        for (int k = 0; k < 4; k++) roomTap[k] = std::min((int)room.size() - 1, (int)(ms[k] * 0.001 * sr));
+        minLen = std::max(minLen, (int)(0.03 * sr));
+    }
+    double dusty(double x) {
+        x = dLow.process(dMid.process(dHp.process(x)));
+        x = std::tanh(x * dCrunch) * dCrunchN * 0.8;
+        // a slow sampler with no anti-alias filter: the hit folds into gritty images
+        dPh += dRate; if (dPh >= 1) { dPh -= 1; dHold = std::round(x * dQ) / dQ; }
+        x = dHold;
+        // the room it was recorded in, a few short reflections that come with every hit
+        room[(size_t)roomPos] = (float)x;
+        const int N = (int)room.size();
+        const double r = 0.5 * room[(size_t)((roomPos - roomTap[0] + N) % N)] - 0.38 * room[(size_t)((roomPos - roomTap[1] + N) % N)]
+                       + 0.3 * room[(size_t)((roomPos - roomTap[2] + N) % N)] - 0.22 * room[(size_t)((roomPos - roomTap[3] + N) % N)];
+        roomPos = (roomPos + 1) % N;
+        x += dRoomLp.process(r) * dRoomG;
+        return dLp2.process(dLp.process(x));
+    }
+    bool dustOn = false; Svf dHp, dLp, dLp2, dMid, dLow, dRoomLp; double dRate = 1, dQ = 2048, dPh = 1, dHold = 0, dCrunch = 1, dCrunchN = 1, dRoomG = 0;
+    std::array<float, 2048> room{}; int roomPos = 0; int roomTap[4] = { 1, 1, 1, 1 };
 };
 
 // ---------------------------------------------------------------- the machine
@@ -445,7 +483,8 @@ private:
         const int c = glob.character; const double a = clampv(glob.amount, 0.0, 1.0);
         if (c == 0 || a < 0.001) return;
         double rate = 0, bits = 0;
-        if (c == 2) { rate = 40000; bits = 12; } else if (c == 3) { rate = 26040; bits = 12; } else if (c == 4) { rate = 28000; bits = 8; }
+        // the samplers' 12 bits, less at higher Amount: drums were sampled in quiet and turned up, so the grain shows in the decays
+        if (c == 2) { rate = 40000; bits = 12 - 2.0 * a; } else if (c == 3) { rate = 26040; bits = 12 - 3.0 * a; } else if (c == 4) { rate = 28000; bits = 8; }
         const bool dusty = c == 2 || c == 3 || c == 5 || c == 6;
         // followers: fast (transient tone), slow (how long dust lingers after a hit), and a slow peak for normalising
         const double atkC = std::exp(-1.0 / (0.0005 * sr)), fastRel = std::exp(-1.0 / (0.030 * sr)), dustRel = std::exp(-1.0 / (0.160 * sr)), pkRel = std::exp(-1.0 / (1.5 * sr));
@@ -458,7 +497,9 @@ private:
             const double norm = 1.0 / std::max(envPk, 0.02);
             const double hit = clampv(envFast * norm, 0.0, 1.0), dust = clampv(envDust * norm, 0.0, 1.0);
             if (dusty && (++toneTick & 15) == 0) {   // the output filter follows the hits
-                const double hz = std::min(sr * 0.45, postHzBase * (0.8 + 1.6 * std::sqrt(hit)));   // tails sit below the base, hits open well above it
+                // tails sit below the base and hits open above it; the samplers' fixed output filters open far less than tape or vinyl
+                const double open = (c == 2 || c == 3) ? 0.5 : 0.9;
+                const double hz = std::min(sr * 0.45, postHzBase * (0.85 + open * std::sqrt(hit)));
                 for (int k = 0; k < 2; k++) post[k].set(Svf::lowpass, sr, hz, 0.7);
             }
             if (c == 1 || c == 5) for (auto& v : x) v = std::tanh(v * (1 + 1.5 * a)) / (1 + 0.5 * a);   // tape warmth

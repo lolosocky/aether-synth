@@ -36,7 +36,7 @@ public:
         juce::StringArray models; for (int m = 0; m < (int)DrumModel::count; m++) models.add(drumModel(m).name);
         for (int i = 0; i < kPads; i++) {
             const auto* snd = findSound(kDefaultSounds[i]);
-            auto def = [&](const char* key, float fallback) { if (!snd) return fallback; for (int k = 0; k < 15; k++) if (juce::String(strikeSoundKeys()[k]) == key) return snd->v[k]; return fallback; };
+            auto def = [&](const char* key, float fallback) { if (!snd) return fallback; for (int k = 0; k < kStrikeSoundKeys; k++) if (juce::String(strikeSoundKeys()[k]) == key) return snd->v[k]; return fallback; };
             addChoice(l, K(i, "model"), N(i, "Model"), models, (int)def("model", 0));
             for (auto& pk : padKeys()) {
                 const auto range = pk.skewMid > 0 ? skewRange(pk.lo, pk.hi, pk.skewMid) : juce::NormalisableRange<float>(pk.lo, pk.hi, 0.01f);
@@ -104,7 +104,7 @@ public:
 
     // set a pad to a library sound (as one undoable gesture per control)
     void loadSound(int pad, const StrikeSound& s) {
-        for (int k = 0; k < 15; k++) {
+        for (int k = 0; k < kStrikeSoundKeys; k++) {
             if (auto* q = apvts.getParameter(pid(pad, strikeSoundKeys()[k]))) { q->beginChangeGesture(); q->setValueNotifyingHost(q->convertTo0to1(s.v[k])); q->endChangeGesture(); }
         }
     }
@@ -112,7 +112,7 @@ public:
     const StrikeSound* matchSound(int pad) const {
         for (auto& s : strikeSounds()) {
             bool ok = true;
-            for (int k = 0; k < 15 && ok; k++) {
+            for (int k = 0; k < kStrikeSoundKeys && ok; k++) {
                 const juce::String key = strikeSoundKeys()[k];
                 if (key == "level" || key == "pan" || key == "send" || key == "vel") continue;
                 ok = std::abs(pv(pad, key.toRawUTF8()) - s.v[k]) < 0.02f * (1 + std::abs(s.v[k]));
@@ -301,12 +301,14 @@ protected:
             const int h = juce::jmin(130, a.getHeight() / 2);
             a.removeFromTop((a.getHeight() - 2 * h) / 3);
             auto row1 = a.removeFromTop(h); a.removeFromTop((a.getHeight() - h) / 2); auto row2 = a.removeFromTop(h);
-            const int w = row1.getWidth() / 8;
+            // row 1: seven sound controls, the note and the choke group; row 2: the other eight (Colour to Send)
+            const int w = row1.getWidth() / 9;
             for (int k = 0; k < 7 && k < (int)padDials.size(); k++) padDials[(size_t)k]->setBounds(row1.removeFromLeft(w));
             if (note) note->setBounds(row1.removeFromLeft(w));
+            chokeLabel = row1.removeFromTop(row1.getHeight() / 2).withTrimmedTop(14).removeFromTop(14);
+            if (choke) choke->setBounds(row1.withSizeKeepingCentre(row1.getWidth() - 8, 30).translated(0, -18));
+            row2.removeFromLeft((row2.getWidth() - w * ((int)padDials.size() - 7)) / 2);
             for (int k = 7; k < (int)padDials.size(); k++) padDials[(size_t)k]->setBounds(row2.removeFromLeft(w));
-            chokeLabel = row2.removeFromTop(row2.getHeight() / 2).withTrimmedTop(14).removeFromTop(14);
-            if (choke) choke->setBounds(row2.withSizeKeepingCentre(row2.getWidth() - 8, 30).translated(0, -18));
         }
         view.setBounds(viewArea.reduced(14, 10).withTrimmedTop(station::kModuleTitle - 10));
         {   auto a = machineArea.reduced(14, 10).withTrimmedTop(station::kModuleTitle - 10);

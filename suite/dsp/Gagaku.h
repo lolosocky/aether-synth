@@ -136,29 +136,75 @@ private:
 };
 
 // ------------------------------------------------------------------ modeled reed
-// A free reed in a bamboo pipe: band-limited one-cycle tables (see ReedTables), read twice slightly apart in
-// pitch for the shimmer of a real reed, plus breath noise shaped by the pipe.
+// The shō's tone, measured from real playing: the solo shō opening of a recorded Etenraku (the pipes enter one
+// by one there, so each can be heard alone) fitted pipe by pipe. A shō pipe's fundamental is quiet; harmonics
+// 2 to 4 carry the tone about 10 dB above it, the 5th is still strong, and from the 7th up it falls away fast.
+// dB per harmonic, harmonic 1 first.
+// GENERATED-SHO-TABLES-BEGIN
+inline const std::array<float, 14>& shoHarmonics() {
+    static const std::array<float, 14> g{ 0.0f, 10.0f, 9.2f, 8.8f, 4.4f, -0.6f, -12.1f, -21.5f, -31.7f, -33.9f, -29.8f, -37.0f, -46.0f, -55.0f };
+    return g;
+}
+// How each measured pipe differs from that average (each bamboo pipe and reed is a little different).
+// Pipes that weren't heard alone get a small fixed fingerprint of their own instead.
+inline float shoPipeDeviation(int midi, int h) {
+    static const std::array<float, 14> d71{ -4.0f, -2.8f, -5.7f, -7.0f, -6.4f, 0.8f, 6.9f, 2.2f, 1.4f, 2.8f, 14.4f, 2.4f, 0.2f, 0.1f };
+    static const std::array<float, 14> d74{ -5.9f, -7.2f, -5.3f, 0.3f, 3.1f, -0.8f, 11.5f, 8.9f, 2.2f, 0.4f, -1.4f, -1.4f, -0.1f, 0.0f };
+    static const std::array<float, 14> d76{ -2.3f, 4.7f, -12.6f, 5.7f, 5.6f, 2.9f, -5.0f, -2.3f, -1.9f, -3.4f, -2.4f, -0.9f, -0.4f, -0.2f };
+    static const std::array<float, 14> d78{ -3.9f, 2.6f, -0.7f, 1.5f, -6.3f, -7.9f, -4.2f, -2.1f, -2.1f, -0.8f, -0.3f, -0.1f, 0.0f, 0.0f };
+    static const std::array<float, 14> d81{ -0.1f, 0.4f, 0.7f, -0.3f, 4.2f, 5.1f, -4.4f, -2.9f, -1.1f, -0.4f, -0.2f, -0.1f, 0.0f, 0.0f };
+    static const std::array<float, 14> d83{ -0.0f, -2.6f, 6.1f, -0.1f, 1.2f, 4.6f, 2.7f, -0.4f, -0.1f, -0.1f, 0.0f, 0.0f, 0.0f, 0.0f };
+    if (h < 1 || h > 14) return 0;
+    switch (midi) {
+        case 71: return d71[(size_t)h - 1]; case 74: return d74[(size_t)h - 1]; case 76: return d76[(size_t)h - 1];
+        case 78: return d78[(size_t)h - 1]; case 81: return d81[(size_t)h - 1]; case 83: return d83[(size_t)h - 1];
+        default: {
+            uint32_t x = (uint32_t)midi * 2654435761u ^ (uint32_t)h * 40503u; x ^= x >> 13; x *= 1274126177u; x ^= x >> 16;
+            return ((float)(x % 1000) / 999.0f - 0.5f) * 5.0f;   // +-2.5 dB
+        }
+    }
+}
+// GENERATED-SHO-TABLES-END
+// Pipes aren't equally loud. Measured on the Etenraku shō relative to the average pipe; the rest get a small
+// fixed offset of their own.
+inline float shoPipeLevelDb(int midi) {
+    switch (midi) {
+        case 71: return 3.4f; case 74: return 5.9f; case 76: return -0.6f;
+        case 81: return -6.5f; case 83: return -2.1f; case 78: return -10.0f * 0.5f;
+        default: { uint32_t x = (uint32_t)midi * 2246822519u; x ^= x >> 15; return ((float)(x % 1000) / 999.0f - 0.5f) * 3.0f; }
+    }
+}
+// A shō is tuned by pure fifths from A (Pythagorean), not equal temperament: cents away from equal temperament
+// for each pitch class. The real recordings measure this way (B4 to D5 is the narrow 32:27 third).
+inline float pythagoreanCents(int midi) {
+    static const float c[12] = { -5.87f /*C*/, 7.82f /*C#*/, -1.96f /*D*/, -7.82f /*Eb*/, 1.96f /*E*/, -3.91f /*F*/,
+                                 5.87f /*F#*/, -3.91f /*G*/, 9.78f /*G#*/, 0.0f /*A*/, -5.87f /*Bb*/, 3.91f /*B*/ };
+    return c[((midi % 12) + 12) % 12];
+}
 class ReedTable {
 public:
     static constexpr int kSize = 2048;
     std::array<float, kSize + 1> t{};
-    void build(float freq, double sr, float bright, int breath) {
+    // midi picks the measured harmonic table; bright 0.55 is the measured tone, lower is a softer reed, higher a harder one.
+    void build(float freq, double sr, float bright, int breath, int midi) {
         std::fill(t.begin(), t.end(), 0.0f);
-        const float tilt = 1.75f - 1.05f * bright + (breath == 2 ? 0.18f : 0.0f);
-        const int maxH = std::max(1, (int)std::min(40.0, (sr * 0.45) / freq));
+        const float tilt = (bright - 0.55f) * 9.0f - (breath == 2 ? 1.2f : 0.0f);   // dB per octave of harmonic number
+        const int maxH = std::max(1, (int)std::min(48.0, (sr * 0.45) / freq));
         for (int h = 1; h <= maxH; h++) {
-            // free reeds are rich in every harmonic; the pipe favours the odd ones a little
-            float a = std::pow((float)h, -tilt) * (h % 2 ? 1.0f : 0.72f);
-            if (h > 1 && h * freq > 6000) a *= std::exp(-(h * freq - 6000) / 3000.0f);
+            float db = h <= 14 ? shoHarmonics()[(size_t)h - 1] + shoPipeDeviation(midi, h) : -55.7f - 7.0f * (h - 14);
+            db += tilt * std::log2((float)h);
+            const float hz = h * freq;
+            if (hz > 9000) db -= 12.0f * std::log2(hz / 9000.0f);
+            float a = std::pow(10.0f, (db - tilt * 1.5f) / 20.0f);   // keep loudness steady as the reed gets brighter or softer
             // rotate a phasor instead of calling sin per sample
             const double w = 2 * 3.141592653589793 * h / kSize, ph = h * 0.37;
             double c = std::cos(ph), s = std::sin(ph);
             const double cw = std::cos(w), sw = std::sin(w);
             for (int i = 0; i < kSize; i++) { t[(size_t)i] += a * (float)s; const double c2 = c * cw - s * sw; s = s * cw + c * sw; c = c2; }
         }
-        float peak = 1e-6f;
-        for (int i = 0; i < kSize; i++) peak = std::max(peak, std::abs(t[(size_t)i]));
-        for (int i = 0; i < kSize; i++) t[(size_t)i] /= peak;
+        // one fixed scale for every pipe (the measured average tone peaks near 1), so the measured
+        // differences between pipes survive
+        for (int i = 0; i < kSize; i++) t[(size_t)i] *= 0.085f;
         t[kSize] = t[0];
     }
     float read(double ph) const {
@@ -177,7 +223,7 @@ public:
             const int m = pipes()[(size_t)p].midi;
             if (m < 0) continue;
             const float f = 430.0f * std::pow(2.0f, (m - 69) / 12.0f);
-            for (int b = 0; b < 2; b++) for (int k = 0; k < kSteps; k++) tab[(size_t)p][(size_t)b][(size_t)k].build(f, sr, k / float(kSteps - 1), b + 1);
+            for (int b = 0; b < 2; b++) for (int k = 0; k < kSteps; k++) tab[(size_t)p][(size_t)b][(size_t)k].build(f, sr, k / float(kSteps - 1), b + 1, m);
         }
     }
     float read(int pipe, int breath, float bright, double ph) const {
@@ -196,6 +242,14 @@ struct Biquad {
         const float w = 2 * kPi * f / (float)sr, al = std::sin(w) / (2 * q), c = std::cos(w), a0 = 1 + al;
         b0 = al / a0; b1 = 0; b2 = -al / a0; a1 = -2 * c / a0; a2 = (1 - al) / a0;
     }
+    void highpass(float f, float q, double sr) {
+        const float w = 2 * kPi * f / (float)sr, al = std::sin(w) / (2 * q), c = std::cos(w), a0 = 1 + al;
+        b0 = (1 + c) / 2 / a0; b1 = -(1 + c) / a0; b2 = b0; a1 = -2 * c / a0; a2 = (1 - al) / a0;
+    }
+    void lowpass(float f, float q, double sr) {
+        const float w = 2 * kPi * f / (float)sr, al = std::sin(w) / (2 * q), c = std::cos(w), a0 = 1 + al;
+        b0 = (1 - c) / 2 / a0; b1 = (1 - c) / a0; b2 = b0; a1 = -2 * c / a0; a2 = (1 - al) / a0;
+    }
     float tick(float x) { const float y = b0 * x + z1; z1 = b1 * x - a1 * y + z2; z2 = b2 * x - a2 * y; return y; }
 };
 
@@ -205,21 +259,51 @@ struct Settings {
     float buzz = 0.55f;       // reed brightness 0..1
     float tune = 430;         // A in Hz
     float pressure = 1;       // mod wheel: 0..1, 1 = full breath
-    float attack = 0.16f;     // seconds for a reed to speak
+    float attack = 0.045f;    // seconds for a reed to speak (real pipes: 20-60 ms, then a slow swell)
     float release = 0.28f;
+    float roll = 0.6f;        // how spread out a chord's pipes are as they enter (0 = all at once)
+    bool pythagorean = true;  // tune like a real shō (pure fifths)
+};
+
+// Smoothed random wobble for one pipe, measured from held shō pipes: about 1 dB of level and 4 cents of pitch,
+// mostly around 8-10 Hz with a slower drift under it. Runs at a control rate of one step per 32 samples.
+struct Wobble {
+    float am = 0, fm = 0;            // dB, cents
+    void reset(uint32_t seed) { rng.seed(seed); a1 = a2 = f1 = f2 = s1 = s2 = 0; }
+    void step(double sr) {
+        std::normal_distribution<float> n(0, 1);
+        const double k = 32.0 / sr;
+        // two-pole resonant noise near 8.5 Hz, scaled to unit spread
+        const double w = 2 * 3.141592653589793 * 8.5 * k, r = std::exp(-2 * 3.141592653589793 * 4.0 * k);
+        const double b1 = 2 * r * std::cos(w), b2 = -r * r;
+        const double var = (1 + r * r) / ((1 - r * r) * ((1 + r * r) * (1 + r * r) - 4 * r * r * std::cos(w) * std::cos(w)));
+        const float g = (float)(1.0 / std::sqrt(var));
+        const float na = (float)(b1 * a1 + b2 * a2) + n(rng); a2 = a1; a1 = na;
+        const float nf = (float)(b1 * f1 + b2 * f2) + n(rng); f2 = f1; f1 = nf;
+        // slow drift (~1 Hz), also unit spread
+        const float c = (float)(1 - std::exp(-2 * 3.141592653589793 * 0.9 * k)), gs = std::sqrt((2 - c) / c);
+        s1 += c * (n(rng) - s1); s2 += c * (n(rng) - s2);
+        // measured on held pipes: ~1 dB and ~4 cents in all
+        am = na * g * 0.8f + s1 * gs * 0.55f;
+        fm = nf * g * 3.3f + s2 * gs * 1.5f;
+    }
+private:
+    std::minstd_rand rng{ 1 };
+    float a1 = 0, a2 = 0, f1 = 0, f2 = 0, s1 = 0, s2 = 0;
 };
 
 class Voice {
 public:
     int pipe = -1, note = -1; bool held = false, active = false; int breath = 1;
     uint32_t age = 0;
-    void start(int pipeIndex, int midi, float velocity, const Zone* z, int breathDir, double sr, uint32_t stamp) {
+    void start(int pipeIndex, int midi, float velocity, const Zone* z, int breathDir, double sr, uint32_t stamp, int delaySamples = 0) {
         pipe = pipeIndex; note = midi; vel = velocity; zone = z; breath = breathDir; held = true; active = true;
-        age = stamp; pos = 0; env = 0; this->sr = sr;
+        age = stamp; pos = 0; env = 0; swell = 0; relFrom = -1; this->sr = sr; delay = std::max(0, delaySamples);
         std::uniform_real_distribution<float> u(-1, 1);
-        detune = std::pow(2.0f, u(rng) * 3.0f / 1200.0f);
-        drift = u(rng) * kPi; ph1 = (u(rng) + 1) * 0.5; ph2 = ph1;
-        noiseBp.bandpass(2400, 0.8f, sr);
+        detune = std::pow(2.0f, u(rng) * 1.5f / 1200.0f);
+        ph1 = (u(rng) + 1) * 0.5;
+        wob.reset(stamp * 7919u + (uint32_t)midi); ctl = 0;
+        noiseHp.highpass(450, 0.6f, sr); noiseLp.lowpass(4800, 0.6f, sr);
     }
     void stop() { held = false; }
     void kill() { active = false; held = false; pipe = -1; }
@@ -248,21 +332,34 @@ public:
             return;
         }
         // modeled reed
-        const float bright = std::clamp(s.buzz * (0.75f + 0.25f * s.pressure), 0.0f, 1.0f);
-        const double f0 = freq * detune * (breath == 2 ? 0.9985 : 1.0);
-        const float level = 0.06f * (0.35f + 0.65f * vel) * (0.35f + 0.65f * s.pressure);
+        const float bright = std::clamp(s.buzz * (0.8f + 0.2f * s.pressure), 0.0f, 1.0f);
+        const double cents = (s.pythagorean ? pythagoreanCents(note) : 0.0) + (breath == 2 ? -2.5 : 0.0);
+        const double f0 = freq * detune * std::pow(2.0, cents / 1200.0);
+        const float level = 0.08f * std::pow(10.0f, shoPipeLevelDb(note) / 20.0f) * (0.35f + 0.65f * vel) * (0.35f + 0.65f * s.pressure);
+        // measured: a pipe reaches -3 dB within 20-60 ms of speaking, then swells the last 3 dB over ~1.3 s
+        const float swellRate = 1.0f / (float)(2.0 * sr);
         std::uniform_real_distribution<float> u(-1, 1);
         for (int i = 0; i < n; i++) {
-            if (held) env += (1 - env) * atk * 2.2f; else env -= env * rel * 3.0f + rel * 0.02f;
+            if (delay > 0) { delay--; if (!held) { kill(); return; } continue; }
+            if (held) { env += (1 - env) * atk * 2.2f; swell = std::min(1.0f, swell + swellRate); }
+            else {
+                if (relFrom < 0) relFrom = env;
+                env -= env * rel * 3.0f + rel * 0.02f;
+            }
             if (!held && env <= 0.0005f) { kill(); return; }
-            drift += 2 * kPi * 0.21f / (float)sr;
-            const double fm = f0 * (1.0 + 0.0006 * std::sin(drift));
-            ph1 += fm / sr; if (ph1 >= 1) ph1 -= 1;
-            ph2 += fm * 1.00045 / sr; if (ph2 >= 1) ph2 -= 1;
-            // reeds speak from the bottom up: the tone blooms brighter as the envelope opens
-            const float tone = tables.read(pipe, breath, bright, ph1) * 0.78f + tables.read(pipe, breath, bright, ph2) * 0.22f;
-            const float noise = noiseBp.tick(u(rng)) * (0.6f + 0.4f * (float)std::sin(2 * kPi * ph1));
-            const float x = (tone * env + noise * s.air * 0.45f * std::sqrt(env)) * level;
+            if ((ctl++ & 31) == 0) {
+                wob.step(sr);
+                // swell: 0.71 (-3 dB) up to full, eased
+                const float sw = 0.71f + 0.29f * swell;
+                gainNow = sw * std::pow(10.0f, wob.am / 20.0f);
+                // a released pipe rises in pitch as it dies (measured +70 to +200 cents)
+                const float chirp = relFrom > 0 ? 140.0f * (1 - std::clamp(env / relFrom, 0.0f, 1.0f)) : 0.0f;
+                stepNow = f0 * std::pow(2.0, (wob.fm + chirp) / 1200.0) / sr;
+            }
+            ph1 += stepNow; if (ph1 >= 1) ph1 -= 1;
+            const float tone = tables.read(pipe, breath, bright, ph1);
+            const float noise = noiseLp.tick(noiseHp.tick(u(rng))) * (0.75f + 0.25f * (float)std::sin(2 * kPi * ph1));
+            const float x = (tone * env * gainNow + noise * s.air * 0.3f * std::sqrt(env)) * level;
             L[i] += x * gl * 1.41f; R[i] += x * gr * 1.41f;
         }
     }
@@ -273,9 +370,11 @@ private:
         return ((c3 * f + c2) * f + c1) * f + y1;
     }
     const Zone* zone = nullptr;
-    float vel = 1, env = 0, drift = 0, detune = 1;
-    double pos = 0, sr = 48000, ph1 = 0, ph2 = 0;
-    Biquad noiseBp;
+    float vel = 1, env = 0, swell = 0, relFrom = -1, detune = 1, gainNow = 0.71f;
+    double pos = 0, sr = 48000, ph1 = 0, stepNow = 0;
+    int delay = 0; uint32_t ctl = 0;
+    Wobble wob;
+    Biquad noiseHp, noiseLp;
     std::minstd_rand rng{ 12345 };
 };
 
@@ -292,7 +391,7 @@ public:
         sr = rate; for (auto& v : voices) v.kill(); heldCount = 0; breath = 1; pipeHeld = {}; heldByChord = {};
     }
 
-    void pipeOn(int pipeIndex, float velocity) {
+    void pipeOn(int pipeIndex, float velocity, int delaySamples = 0) {
         if (pipeIndex < 0 || pipeIndex >= kPipes || pipes()[(size_t)pipeIndex].midi < 0) return;
         if (pipeHeld[(size_t)pipeIndex]) return;
         if (heldCount == 0 && flipBreath && everPlayed) breath = breath == 1 ? 2 : 1;   // a new breath each time the shō is lifted
@@ -300,7 +399,7 @@ public:
         pipeHeld[(size_t)pipeIndex] = true; heldCount++;
         const int m = pipes()[(size_t)pipeIndex].midi;
         const Zone* z = bank ? bank->find(m, (int)std::lround(velocity * 127), breath) : nullptr;
-        voiceFor().start(pipeIndex, m, velocity, z, breath, sr, ++stamp);
+        voiceFor().start(pipeIndex, m, velocity, z, breath, sr, ++stamp, delaySamples);
         publish();
     }
     void pipeOff(int pipeIndex) {
@@ -315,7 +414,17 @@ public:
         std::array<bool, kPipes> want{};
         for (int m : chords()[(size_t)c].midi) if (int p = pipeForMidi(m); p >= 0) want[(size_t)p] = true;
         for (int p = 0; p < kPipes; p++) if (pipeHeld[(size_t)p] && !want[(size_t)p] && heldByChord[(size_t)p]) { pipeOff(p); heldByChord[(size_t)p] = false; }
-        for (int p = 0; p < kPipes; p++) if (want[(size_t)p] && !pipeHeld[(size_t)p]) { pipeOn(p, velocity); heldByChord[(size_t)p] = true; }
+        // A player's fingers don't land at once: in real recordings a chord's pipes speak lowest first,
+        // 60-170 ms apart (about half a second for a full aitake). New pipes only; held ones keep sounding.
+        std::vector<int> fresh;
+        for (int p = 0; p < kPipes; p++) if (want[(size_t)p] && !pipeHeld[(size_t)p]) fresh.push_back(p);
+        std::sort(fresh.begin(), fresh.end(), [](int a, int b) { return pipes()[(size_t)a].midi < pipes()[(size_t)b].midi; });
+        std::uniform_real_distribution<float> gap(0.06f, 0.17f);
+        double at = 0;
+        for (size_t i = 0; i < fresh.size(); i++) {
+            if (i > 0) at += gap(rollRng) * set.roll * (fresh.size() > 3 ? 1.0f : 0.7f);
+            pipeOn(fresh[i], velocity, (int)(at * sr)); heldByChord[(size_t)fresh[i]] = true;
+        }
         chordNow.store(c);
     }
     void chordOff(int c) {
@@ -354,6 +463,7 @@ private:
     std::array<bool, kPipes> pipeHeld{}, heldByChord{};
     int heldCount = 0, breath = 1; bool everPlayed = false;
     uint32_t stamp = 0;
+    std::minstd_rand rollRng{ 777 };
     double sr = 48000, builtRate = 0;
     std::unique_ptr<ReedTables> tables = std::make_unique<ReedTables>();
 };

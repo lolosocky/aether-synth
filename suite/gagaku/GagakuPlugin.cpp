@@ -212,12 +212,14 @@ private:
 std::vector<Processor::Preset> factoryPresets() {
     return {
         { "Hall", "Imperial Court Hall", { { "hall", 38 }, { "distance", 35 }, { "air", 30 }, { "buzz", 55 } } },
-        { "Hall", "Distant Shrine", { { "hall", 62 }, { "distance", 78 }, { "air", 22 }, { "buzz", 45 }, { "speak", 260 } } },
+        { "Hall", "Distant Shrine", { { "hall", 62 }, { "distance", 78 }, { "air", 22 }, { "buzz", 45 }, { "speak", 90 }, { "roll", 80 } } },
         { "Close", "Close and Dry", { { "hall", 8 }, { "distance", 5 }, { "air", 42 }, { "buzz", 60 } } },
-        { "Close", "Breath Forward", { { "hall", 20 }, { "distance", 15 }, { "air", 75 }, { "buzz", 50 }, { "speak", 220 } } },
-        { "Colour", "Bright Reeds", { { "hall", 30 }, { "distance", 25 }, { "air", 25 }, { "buzz", 85 }, { "speak", 110 } } },
-        { "Colour", "Soft Glow", { { "hall", 45 }, { "distance", 50 }, { "air", 18 }, { "buzz", 25 }, { "speak", 300 } } },
-        { "Tuning", "Concert Pitch 440", { { "tune", 440 } } },
+        { "Close", "Tight Chords (no roll)", { { "hall", 20 }, { "distance", 20 }, { "roll", 0 }, { "speak", 30 } } },
+        { "Close", "Breath Forward", { { "hall", 20 }, { "distance", 15 }, { "air", 75 }, { "buzz", 50 }, { "speak", 70 } } },
+        { "Colour", "Bright Reeds", { { "hall", 30 }, { "distance", 25 }, { "air", 25 }, { "buzz", 85 }, { "speak", 28 }, { "roll", 35 } } },
+        { "Colour", "Soft Glow", { { "hall", 45 }, { "distance", 50 }, { "air", 18 }, { "buzz", 25 }, { "speak", 120 }, { "roll", 90 } } },
+        { "Tuning", "Concert Pitch 440", { { "tune", 440 }, { "pure", 0 } } },
+        { "Tuning", "Equal Temperament 430", { { "tune", 430 }, { "pure", 0 } } },
     };
 }
 
@@ -232,12 +234,14 @@ public:
         Layout l;
         addPct(l, "air", "Air", 30);
         addPct(l, "buzz", "Reed Buzz", 55);
-        add(l, "speak", "Speak", skewRange(20, 800, 200), 160, "ms", 0);
+        add(l, "speak", "Speak", skewRange(10, 600, 80), 45, "ms", 0);
+        addPct(l, "roll", "Chord Roll", 60);
         addPct(l, "hall", "Temple Hall", 38);
         addPct(l, "distance", "Distance", 35);
         add(l, "tune", "Tuning", { 415, 445, 0.1f }, 430, "Hz", 1);
         addDb(l, "level", "Level", -24, 6, 0);
         addBool(l, "turn", "Turn Breath", true);
+        addBool(l, "pure", "Pure Sho Tuning", true);
         return l;
     }
     bool acceptsMidi() const override { return true; }
@@ -268,6 +272,8 @@ public:
         sho.set.air = p("air") / 100.0f;
         sho.set.buzz = p("buzz") / 100.0f;
         sho.set.attack = p("speak") / 1000.0f;
+        sho.set.roll = p("roll") / 100.0f;
+        sho.set.pythagorean = p("pure") > 0.5f;
         sho.set.tune = p("tune");
         sho.flipBreath = p("turn") > 0.5f;
         // on-screen presses
@@ -627,7 +633,7 @@ public:
         keys.onPress = [this](int pipe, bool on) { proc.press(0, pipe, on); };
         keys.sampled = [this](int m) { auto b = proc.shownBank(); return b && b->covers(m); };
         content.addAndMakeVisible(keys);
-        const std::pair<const char*, const char*> knobs[] = { { "air", "Air" }, { "buzz", "Buzz" }, { "speak", "Speak" }, { "hall", "Hall" }, { "distance", "Distance" }, { "tune", "Tuning" } };
+        const std::pair<const char*, const char*> knobs[] = { { "air", "Air" }, { "buzz", "Buzz" }, { "speak", "Speak" }, { "roll", "Roll" }, { "hall", "Hall" }, { "distance", "Distance" }, { "tune", "Tuning" } };
         for (auto& [id, name] : knobs) content.addAndMakeVisible(dials.add(new Knob(proc.apvts, id, name)));
         turn.setButtonText("Turn breath between chords");
         turn.setColour(juce::ToggleButton::textColourId, kDim);
@@ -666,7 +672,7 @@ public:
         breathCard = { (float)cx, 316, (float)cw, 96 };
         turn.setBounds(cx + 14, 316 + 66, cw - 28, 24);
         toneCard = { (float)cx, 420, (float)cw, 164 };
-        for (int i = 0; i < dials.size(); i++) dials[i]->setBounds(cx + 10 + (i % 6) * 53, 420 + 46, 53, 100);
+        for (int i = 0; i < dials.size(); i++) dials[i]->setBounds(cx + 9 + i * 46, 420 + 46, 46, 100);
         soundCard = { 24, 476, 380, 106 };
         openBtn.setBounds(40, 476 + 70, 96, 24);
         reloadBtn.setBounds(144, 476 + 70, 70, 24);

@@ -1498,6 +1498,19 @@ static void testGagaku() {
         expect(a != b && b == c, "breath turns between lifts, not between joined chords");
         expect(__builtin_popcount(s.heldMask.load()) == (int)chords()[2].midi.size(), "chord change leaves exactly the new chord's pipes");
     }
+    {   // a chord rolls in lowest pipe first, like a player's fingers
+        Sho s; s.prepare(48000); s.set.roll = 1; s.chordOn(1, 1.0f);   // ichi: B4 D5 E5 A5 B5 E6
+        std::vector<float> L(2400), R(2400); s.render(L.data(), R.data(), 2400);   // first 50 ms
+        auto band = [&](double hz) { double c = 0, q = 0; for (int i = 600; i < 2400; i++) { c += L[(size_t)i] * std::cos(2 * 3.14159265 * hz * i / 48000); q += L[(size_t)i] * std::sin(2 * 3.14159265 * hz * i / 48000); } return std::sqrt(c * c + q * q); };
+        const double b4 = 430.0 * std::pow(2.0, (200 + 3.91) / 1200.0), e6 = 430.0 * std::pow(2.0, (1900 + 1.96) / 1200.0);
+        // B4's second harmonic is there; E6 (the top pipe, 4th harmonic of nothing below it in this window) isn't yet
+        expect(band(2 * b4) > 5 * band(2 * e6), "a chord rolls in from its lowest pipe");
+    }
+    {   // pure (Pythagorean) tuning: B4 to D5 is the narrow 32:27 third, not equal temperament's
+        const double ratio = std::pow(2.0, (3 * 100 + pythagoreanCents(74) - pythagoreanCents(71)) / 1200.0);
+        expect(std::abs(ratio - 32.0 / 27.0) < 1e-4, "pure tuning: B to D is 32:27");
+        expect(std::abs(pythagoreanCents(76) - 1.955f) < 0.01f && pythagoreanCents(69) == 0, "pure tuning: E is a pure fifth above A");
+    }
 }
 
 int main() {

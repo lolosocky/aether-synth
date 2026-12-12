@@ -676,6 +676,21 @@ static void testStrike() {
       double gap = 0; const size_t a = (size_t)(2.0 * sr), b = (size_t)(3.0 * sr); for (size_t i = a; i < b; i++) gap += (double)o[i] * o[i];
       gap = 10 * std::log10(gap / (double)(b - a) + 1e-14);
       expect(gap < -62, "vinyl noise falls away between hits (" + std::to_string(gap) + " dB)"); }
+    // loop capture: a 2-bar pattern looped twice keeps the last full pass, timed from the loop start
+    { lgn::HitCapture cap; const double blk = 0.25;
+      auto play = [&](double from, double to, const std::vector<std::tuple<double, int, int>>& hits) {
+          for (double b = from; b < to - 1e-9; b += blk) { cap.block(true, b, 90, 4, blk); for (auto& [t, pad, vel] : hits) if (t >= b && t < b + blk) cap.hit(t, pad, 60, vel); } };
+      play(2.0, 8.0, { { 4.0, 0, 100 } });                       // started mid-loop: not a full pass, ignored
+      play(0.0, 8.0, { { 0.0, 0, 110 }, { 2.0, 1, 90 }, { 6.0, 1, 95 }, { 6.5, 0, 80 } });
+      play(0.0, 3.0, { { 0.0, 0, 30 } });                         // the third pass is stopped early
+      cap.block(false, 3.0, 90, 4, blk);
+      const auto t = cap.latest();
+      bool ok = t.beats == 8 && t.hits.size() == 4 && t.hits[0].beat == 0 && t.hits[0].vel == 110 && t.hits[2].pad == 1 && t.hits[3].beat == 6.5 && t.bpm == 90;
+      expect(ok, "loop capture keeps the last full 2-bar pass (" + std::to_string(t.hits.size()) + " hits, " + std::to_string(t.beats) + " beats)");
+      // played once through a song section and stopped: the bars that hold notes, from the first bar line
+      lgn::HitCapture once; for (double b = 16; b < 22; b += blk) { once.block(true, b, 120, 4, blk); if (b == 17.0) once.hit(17.0, 2, 60, 100); if (b == 21.5) once.hit(21.5, 2, 60, 100); }
+      once.block(false, 22, 120, 4, blk); const auto u = once.latest();
+      expect(u.beats == 8 && u.hits.size() == 2 && u.hits[0].beat == 1.0 && u.hits[1].beat == 5.5, "a single play-through keeps its bars, starting at the bar line"); }
 }
 
 static void testChop() {

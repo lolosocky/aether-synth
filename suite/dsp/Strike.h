@@ -12,6 +12,7 @@
 #include "Common.h"
 #include "Comp.h"
 #include "Reverb.h"
+#include <atomic>
 
 namespace lgn {
 
@@ -547,5 +548,55 @@ private:
     std::vector<Ev> queue; drum::Rng rng, hiss;
     CompDsp comp; VerbDsp verb; std::vector<float> sendL, sendR;
     Svf aa[2], post[2], hp[2], body[2]; double hold[2] = {}, crushPh = 0, wowPh = 0, crackle = 0, hissLp = 0, postHzBase = 20000, envFast = 0, envDust = 0, envPk = 0; unsigned toneTick = 0; std::array<DelayLine, 2> wowLine; int lastChar = -1;
+};
+// ---------------------------------------------------------------- loop capture
+// Strike listens while the host plays and keeps the last full pass of the loop, so the pads can be split out into
+// their own channels (one sound + its notes per drum). No JUCE here: the plugin feeds it the transport once per block.
+struct CapturedHit { double beat; int pad, pitch, vel; };   // beat from the start of the take; pitch 60 = the pad's own pitch
+struct CapturedTake { std::vector<CapturedHit> hits; double beats = 0, bpm = 0; int serial = 0; };
+
+class HitCapture {
+public:
+    static constexpr size_t kMax = 8192;
+    HitCapture() { pass.reserve(kMax); take.hits.reserve(kMax); }
+    // once per audio block, before its hits: is the host playing, where (in beats), tempo, bar length, and the block's length in beats
+    void block(bool playing, double ppq, double bpm, double barBeats, double blockBeats) {
+        if (barBeats > 0.5) bar = barBeats;
+        if (bpm > 1) tempo = bpm;
+        if (!playing) {   // stopped: keep what was played, unless a full loop pass already came in
+            if (wasPlaying && !looped) commit(false);
+            wasPlaying = false; return;
+        }
+        if (!wasPlaying) { begin(ppq); looped = false; }
+        else if (ppq < last - 1e-6) {   // the host looped back: a full pass is finished if it started where the loop starts
+            if (passStart <= ppq + 1e-3) { commit(true); looped = true; }
+            begin(ppq);
+        } else if (ppq > end + 0.5) begin(ppq);   // jumped ahead: start over from here
+        wasPlaying = true; last = ppq; end = ppq + blockBeats;
+    }
+    void hit(double ppq, int pad, int pitch, int vel) { if (wasPlaying && pass.size() < kMax) pass.push_back({ ppq, pad, pitch, vel }); }
+    CapturedTake latest() const { lock(); CapturedTake t = take; unlock(); return t; }
+    int serial() const { return serialNo.load(std::memory_order_relaxed); }
+private:
+    void begin(double ppq) { pass.clear(); passStart = ppq; }
+    void commit(bool fullPass) {
+        if (pass.empty()) return;
+        double first = 1e18, last = -1e18; for (auto& h : pass) { first = std::min(first, h.beat); last = std::max(last, h.beat); }
+        // a full loop pass runs from the loop start to where it wrapped; a stop keeps the bars that hold notes
+        const double start = std::floor((fullPass ? passStart : first) / bar + 1e-6) * bar;
+        const double stop = fullPass ? end : last + 1e-3;
+        const double beats = std::max(bar, std::ceil((stop - start) / bar - (fullPass ? 0.05 : 0.0)) * bar);
+        lock();
+        take.hits.clear();
+        for (auto& h : pass) { const double b = h.beat - start; if (b >= -1e-6 && b < beats) take.hits.push_back({ std::max(0.0, b), h.pad, h.pitch, h.vel }); }
+        take.beats = beats; take.bpm = tempo; take.serial = ++serialCount;
+        unlock();
+        serialNo.store(serialCount, std::memory_order_relaxed);
+    }
+    void lock() const { while (busy.test_and_set(std::memory_order_acquire)) {} }
+    void unlock() const { busy.clear(std::memory_order_release); }
+    std::vector<CapturedHit> pass; CapturedTake take;
+    double passStart = 0, last = 0, end = 0, bar = 4, tempo = 120; bool wasPlaying = false, looped = false; int serialCount = 0;
+    std::atomic<int> serialNo{ 0 }; mutable std::atomic_flag busy = ATOMIC_FLAG_INIT;
 };
 } // namespace lgn

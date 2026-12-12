@@ -7,6 +7,7 @@
 #include <iostream>
 #include <chrono>
 #include <map>
+#include <set>
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter();
 
@@ -344,12 +345,96 @@ int mpkTest() {
     return failures ? 1 : 0;
 }
 
+// LGN Strike's Split: play a 2-bar loop twice under a moving transport, open the Split tab, click "Drag all sounds"
+// (a click saves the files), then check one WAV + one MIDI file per drum with the right notes.
+struct SplitHead : juce::AudioPlayHead {
+    double ppq = 0, bpm = 90; bool playing = false;
+    juce::Optional<PositionInfo> getPosition() const override {
+        PositionInfo p; p.setIsPlaying(playing); p.setPpqPosition(ppq); p.setBpm(bpm); p.setTimeSignature(TimeSignature{ 4, 4 }); return p; }
+};
+int splitTest(const juce::String& dir) {
+    std::unique_ptr<juce::AudioProcessor> p(createPluginFilter());
+    if (!p->getName().contains("Strike")) { std::cout << "  not Strike\n"; return 1; }
+    const double sr = 48000; const int bs = 512; p->setRateAndBufferSizeDetails(sr, bs); p->prepareToPlay(sr, bs);
+    SplitHead head; p->setPlayHead(&head);
+    auto pump = [&](double ms) { const auto t0 = juce::Time::getMillisecondCounterHiRes(); while (juce::Time::getMillisecondCounterHiRes() - t0 < ms) juce::MessageManager::getInstance()->runDispatchLoopUntil(10); };
+    // kick 36, snare 38, closed hat 42 (eighths), a boom bap 2-bar loop
+    std::vector<std::pair<double, int>> loop = { { 0, 36 }, { 2.5, 36 }, { 4, 36 }, { 6.75, 36 }, { 1, 38 }, { 3, 38 }, { 5, 38 }, { 7, 38 } };
+    for (int k = 0; k < 16; k++) loop.push_back({ k * 0.5, 42 });
+    const double blk = bs / sr * head.bpm / 60;
+    juce::AudioBuffer<float> buf(2, bs);
+    head.playing = true;
+    for (int pass = 0; pass < 3; pass++)
+        for (double b = 0; b < 8 - 1e-9; b += blk) {
+            head.ppq = b; juce::MidiBuffer m;
+            for (auto& [t, n] : loop) if (t >= b && t < b + blk) m.addEvent(juce::MidiMessage::noteOn(10, n, pass == 1 && n == 38 ? 0.6f : 0.9f), juce::jlimit(0, bs - 1, (int)((t - b) / blk * bs)));
+            p->processBlock(buf, m);
+            if (pass == 2 && b > 2) break;   // the third pass is cut short by Stop
+        }
+    head.playing = false; { juce::MidiBuffer m; p->processBlock(buf, m); }
+    std::unique_ptr<juce::AudioProcessorEditor> ed(p->createEditor());
+    pump(200);
+    std::function<juce::Component*(juce::Component*)> findSplit = [&](juce::Component* c) -> juce::Component* {
+        if (auto* b = dynamic_cast<juce::TextButton*>(c)) if (b->getButtonText() == "Split") return b;
+        for (auto* ch : c->getChildren()) if (auto* r = findSplit(ch)) return r; return nullptr; };
+    auto* tab = dynamic_cast<juce::TextButton*>(findSplit(ed.get()));
+    check(tab != nullptr, "Split tab is there");
+    if (!tab) return 1;
+    tab->triggerClick(); pump(300);
+    juce::File d(juce::File::getCurrentWorkingDirectory().getChildFile(dir)); d.createDirectory();
+    { const auto img = ed->createComponentSnapshot(ed->getLocalBounds(), true, 2.0f); const auto f = d.getChildFile("lgn-strike-split.png"); f.deleteFile();
+      juce::FileOutputStream os(f); juce::PNGImageFormat().writeImageToStream(img, os); std::cout << "snapshot -> " << f.getFullPathName() << "\n"; }
+    // click "Drag all sounds"
+    std::function<juce::Component*(juce::Component*)> findAll = [&](juce::Component* c) -> juce::Component* {
+        if (auto* t = dynamic_cast<juce::SettableTooltipClient*>(c)) if (t->getTooltip().contains("one channel per drum")) return c;
+        for (auto* ch : c->getChildren()) if (auto* r = findAll(ch)) return r; return nullptr; };
+    auto* all = findAll(ed.get()); check(all != nullptr, "Drag all sounds chip is there");
+    if (!all) return 1;
+    const auto saveRoot = juce::File::getSpecialLocation(juce::File::userMusicDirectory).getChildFile("LGN Strike Split");
+    saveRoot.deleteRecursively();
+    auto src = juce::Desktop::getInstance().getMainMouseSource();
+    const auto now = juce::Time::getCurrentTime(); const juce::Point<float> at(10, 10);
+    juce::MouseEvent e(src, at, {}, 0, 0, 0, 0, 0, all, all, now, at, now, 1, false);
+    all->mouseUp(e); pump(100);
+    auto saved = saveRoot.findChildFiles(juce::File::findDirectories, false);
+    check(saved.size() == 1, "a click saved a folder");
+    if (saved.isEmpty()) return 1;
+    const auto wavs = saved[0].findChildFiles(juce::File::findFiles, false, "*.wav"), mids = saved[0].findChildFiles(juce::File::findFiles, false, "*.mid");
+    check(wavs.size() == 3 && mids.size() == 3, "one WAV and one MIDI file per drum (" + juce::String(wavs.size()) + " + " + juce::String(mids.size()) + ")");
+    juce::AudioFormatManager fm; fm.registerBasicFormats();
+    for (auto& w : wavs) {
+        std::unique_ptr<juce::AudioFormatReader> r(fm.createReaderFor(w));
+        float lo = 0, hi = 0, l2 = 0, h2 = 0; if (r) r->readMaxLevels(0, r->lengthInSamples, lo, hi, l2, h2);
+        const double secs = r ? r->lengthInSamples / r->sampleRate : 0, pk = std::max(std::abs(lo), hi);
+        std::cout << "    " << w.getFileName() << "  " << juce::String(secs, 3) << " s  peak " << juce::String(juce::Decibels::gainToDecibels(pk), 1) << " dB\n";
+        check(r && r->bitsPerSample == 24 && secs > 0.03 && secs < 9 && pk > 0.05 && pk < 1.0, w.getFileName() + " is a real one-shot");
+    }
+    for (auto& f : mids) {
+        juce::FileInputStream in2(f); juce::MidiFile raw; raw.readFrom(in2);
+        std::vector<double> beats; std::vector<int> vels; std::set<int> pitches;
+        for (int t = 0; t < raw.getNumTracks(); t++) for (auto* ev : *raw.getTrack(t)) if (ev->message.isNoteOn()) { beats.push_back(ev->message.getTimeStamp() / raw.getTimeFormat()); vels.push_back(ev->message.getVelocity()); pitches.insert(ev->message.getNoteNumber()); }
+        juce::String line; for (auto b : beats) line << juce::String(b, 2) << " ";
+        std::cout << "    " << f.getFileName() << "  " << line << "\n";
+        const int note = f.getFileName().startsWith("1 ") ? 36 : f.getFileName().startsWith("2 ") ? 38 : 42;
+        std::vector<double> want; std::vector<int> wantVel; for (auto& [t, n] : loop) if (n == note) { want.push_back(t); wantVel.push_back(n == 38 ? 76 : 114); }
+        std::sort(want.begin(), want.end());
+        bool ok = beats.size() == want.size() && pitches == std::set<int>{ 60 };
+        for (size_t i = 0; ok && i < want.size(); i++) ok = std::abs(beats[i] - want[i]) < 0.02 && std::abs(vels[i] - wantVel[i]) <= 1;
+        check(ok, f.getFileName() + " holds that drum's hits from the last full pass, on C5");
+    }
+    saveRoot.deleteRecursively();
+    ed.reset(); p->setPlayHead(nullptr); p->releaseResources();
+    std::cout << (failures ? "Split: FAIL" : "Split: PASS") << "\n";
+    return failures ? 1 : 0;
+}
+
 int main(int argc, char** argv) {
     juce::ScopedJuceInitialiser_GUI init;
     if (argc > 2 && juce::String(argv[1]) == "--bench") return bench(argv[2]);
     if (argc > 2 && juce::String(argv[1]) == "--demos") return demos(argv[2]);
     if (argc > 3 && juce::String(argv[1]) == "--after") return snapshotAfter(juce::String(argv[2]).getDoubleValue(), argv[3]);
     if (argc > 1 && juce::String(argv[1]) == "--mpk") return mpkTest();
+    if (argc > 2 && juce::String(argv[1]) == "--split") return splitTest(argv[2]);
     if (argc > 2 && juce::String(argv[1]) == "--levels") return levels(argv[2], argc > 3 ? juce::String(argv[3]) : juce::String());
     std::unique_ptr<juce::AudioProcessor> p(createPluginFilter());
     const juce::String name = p->getName();

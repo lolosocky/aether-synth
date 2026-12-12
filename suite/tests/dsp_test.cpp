@@ -1,5 +1,6 @@
 // DSP tests for the LGN mixing suite (no JUCE). Each test prints one line; the program fails if any check fails.
 #include "Eq.h"
+#include "Gagaku.h"
 #include "Comp.h"
 #include "DeEss.h"
 #include "Saturate.h"
@@ -1437,8 +1438,70 @@ static void testPixel() {
     }
 }
 
+
+static void testGagaku() {
+    std::printf("Gagaku\n");
+    using namespace gk;
+    expect(noteFromName("A4") == 69 && noteFromName("C#6") == 85 && noteFromName("sho_E5_rr2") == 76 && noteFromName("Db3") == 49, "note names in file names");
+    expect(noteFromName("069") == 69 && noteFromName("take") == -1 && noteFromName("Bamboo 12") == -1, "bare MIDI numbers, nothing in plain words");
+    expect(tagNumber("sho_A4_rr3", "rr") == 3 && tagNumber("A4_v2", "v") == 2 && tagNumber("A4", "rr") == 0, "take and layer tags");
+    expect(breathTag("A4_in") == 2 && breathTag("A4 out") == 1 && breathTag("Ainsley A4") == 0, "breath tags");
+    {   // every chord is made of sounding pipes; the shō has 15 pitches
+        bool ok = true; int sounding = 0;
+        for (auto& c : chords()) for (int m : c.midi) ok = ok && pipeForMidi(m) >= 0;
+        for (auto& p : pipes()) sounding += p.midi >= 0;
+        expect(ok && sounding == 15 && chords()[0].midi[0] == 69 && chords()[1].midi[0] == 71 && chords()[2].midi[0] == 73, "aitake use real pipes; kotsu on A, ichi on B, ku on C#");
+        expect(nearestPipe(70) >= 0 && pipes()[(size_t)nearestPipe(70)].midi == 69 && pipes()[(size_t)nearestPipe(60)].midi == 69, "keys between pipes play the nearer pipe");
+    }
+    auto sine = [](double f, double sr, int n) { Zone z; z.rate = sr; z.l.resize((size_t)n); for (int i = 0; i < n; i++) z.l[(size_t)i] = 0.5f * (float)std::sin(2 * 3.141592653589793 * f * i / sr); return z; };
+    {   // reach: a recording plays at most 2 semitones from its pitch
+        Bank b; auto a = sine(430, 48000, 4800); a.root = 69; b.zones.push_back(a); auto e = a; e.root = 76; b.zones.push_back(e);
+        auto wide = a; wide.root = 88; wide.lo = 40; wide.hi = 120; b.zones.push_back(wide);
+        b.finish();
+        expect(b.find(69, 100, 1) && b.find(71, 100, 1) && b.find(71, 100, 1)->root == 69, "a recording covers its neighbours");
+        expect(!b.find(72, 100, 1) && !b.find(73, 100, 1) && b.find(74, 100, 1)->root == 76, "no recording is pitched more than 2 semitones");
+        expect(b.zones[2].lo == 86 && b.zones[2].hi == 90, "an instrument file's wide key range is held to 2 semitones");
+    }
+    {   // takes rotate; velocity layers pick by velocity
+        Bank b; auto a = sine(430, 48000, 480); a.root = 69; a.rr = 1; b.zones.push_back(a); a.rr = 2; b.zones.push_back(a);
+        auto loud = a; loud.rr = 0; loud.loVel = 100; loud.hiVel = 127; b.zones.push_back(loud);
+        b.zones[0].hiVel = b.zones[1].hiVel = 99; b.finish();
+        const Zone* x = b.find(69, 60, 1); const Zone* y = b.find(69, 60, 1);
+        expect(x && y && x != y && b.find(69, 120, 1) == &b.zones[2], "round robin and velocity layers");
+    }
+    auto period = [](const std::vector<float>& s, int from) -> double {   // autocorrelation peak, in samples
+        std::vector<double> ac(400, 0.0); double top = 0;
+        for (int lag = 60; lag < 400; lag++) { for (int i = from; i < from + 4800; i++) ac[(size_t)lag] += (double)s[(size_t)i] * s[(size_t)i + (size_t)lag]; top = std::max(top, ac[(size_t)lag]); }
+        for (int lag = 61; lag < 399; lag++) if (ac[(size_t)lag] > 0.9 * top && ac[(size_t)lag] >= ac[(size_t)lag - 1] && ac[(size_t)lag] >= ac[(size_t)lag + 1]) return (double)lag;
+        return 1.0;
+    };
+    {   // the modeled reed: A4 at gagaku pitch, speaks, and stops after release
+        Sho s; s.prepare(48000); s.pipeOn(pipeForMidi(69), 1.0f);
+        std::vector<float> L(48000), R(48000); s.render(L.data(), R.data(), 24000);
+        const int per = period(L, 12000);
+        expect(std::abs(48000.0 / per - 430.0) < 6, "modeled kotsu pipe sounds at 430 Hz (" + std::to_string(48000.0 / per) + ")");
+        double rms = 0; for (int i = 12000; i < 24000; i++) rms += L[(size_t)i] * L[(size_t)i]; rms = std::sqrt(rms / 12000);
+        s.pipeOff(pipeForMidi(69)); std::fill(L.begin(), L.end(), 0.0f); std::fill(R.begin(), R.end(), 0.0f); s.render(L.data(), R.data(), 48000);
+        double tail = 0; for (int i = 36000; i < 48000; i++) tail = std::max(tail, (double)std::abs(L[(size_t)i]));
+        expect(rms > 0.01 && rms < 0.3 && tail < 1e-4, "reed level sensible and silent after release");
+    }
+    {   // a recording at A4 plays B4 two semitones up; with recordings the model stays quiet
+        auto bank = std::make_shared<Bank>(); auto a = sine(430, 48000, 96000); a.root = 69; bank->zones.push_back(a); bank->finish();
+        Sho s; s.prepare(48000); s.bank = bank; s.pipeOn(pipeForMidi(71), 1.0f);
+        std::vector<float> L(30000), R(30000); s.render(L.data(), R.data(), 24000);
+        const double f = 48000.0 / period(L, 6000);
+        expect(std::abs(f - 430.0 * std::pow(2.0, 2 / 12.0)) < 6, "recording pitched two semitones (" + std::to_string(f) + " Hz)");
+    }
+    {   // breath turns each time the shō is lifted
+        Sho s; s.prepare(48000); s.chordOn(0, 1); const int a = s.breathNow(); s.chordOff(0); s.chordOn(1, 1); const int b = s.breathNow();
+        s.chordOn(2, 1); const int c = s.breathNow();   // moving between chords without lifting keeps the breath
+        expect(a != b && b == c, "breath turns between lifts, not between joined chords");
+        expect(__builtin_popcount(s.heldMask.load()) == (int)chords()[2].midi.size(), "chord change leaves exactly the new chord's pipes");
+    }
+}
+
 int main() {
-    testEq(); testComp(); testDeEss(); testSat(); testVerb(); testDelay(); testLimit(); testGravity(); testDuck(); testGuitar(); testDistance(); testEra(); testSwing(); testMood(); testFlipside(); testHaze(); testStrike(); testChop(); testClip(); testFreeze(); testSnap(); testWidth(); testMod(); testLoudness(); testMultiband(); testTheory(); testMelodyAndResonator(); testBrass(); testGuitarChords(); testPixel();
+    testEq(); testComp(); testDeEss(); testSat(); testVerb(); testDelay(); testLimit(); testGravity(); testDuck(); testGuitar(); testDistance(); testEra(); testSwing(); testMood(); testFlipside(); testHaze(); testStrike(); testChop(); testClip(); testFreeze(); testSnap(); testWidth(); testMod(); testLoudness(); testMultiband(); testTheory(); testMelodyAndResonator(); testBrass(); testGuitarChords(); testPixel(); testGagaku();
     std::printf(fails ? "FAILED (%d)\n" : "ALL PASS\n", fails);
     return fails ? 1 : 0;
 }

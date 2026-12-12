@@ -556,6 +556,10 @@ int main(int argc, char** argv) {
                 p->processBlock(buf, midi); head.ppq += 512 * 2.0 / 48000;
                 if (k % 3 == 0) { juce::Thread::sleep(3); juce::Timer::callPendingTimersSynchronously(); }
             }
+            if (name == "LGN Gagaku") {   // hold the kotsu chord so the shot shows lit pipes
+                midi.clear(); midi.addEvent(juce::MidiMessage::allNotesOff(1), 0); midi.addEvent(juce::MidiMessage::noteOn(1, 36, (juce::uint8)100), 1);
+                for (int k = 0; k < 20; k++) { p->processBlock(buf, midi); midi.clear(); }
+            }
             juce::Thread::sleep(40); juce::Timer::callPendingTimersSynchronously();
             const auto img = ed->createComponentSnapshot(ed->getLocalBounds(), true, 2.0f);
             const auto f = dir.getChildFile(name.replace(" ", "-").toLowerCase() + suffix + ".png"); f.deleteFile();

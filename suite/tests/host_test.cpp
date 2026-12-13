@@ -564,17 +564,17 @@ int main(int argc, char** argv) {
                     for (auto* q : proc.getParameters()) if (q->getName(64) == nm) return q;
                     return nullptr;
                 };
-                for (int inst : { 1, 2, 3, 4, 5, 6, 7, 8 }) {
+                for (int inst : { 1, 2, 3, 4, 5, 6, 7, 8, 9 }) {
                     if (auto* prm = dynamic_cast<juce::RangedAudioParameter*>(findParam(*p, "Instrument"))) prm->setValueNotifyingHost(prm->convertTo0to1((float)inst));
                     midi.clear(); p->processBlock(buf, midi);
-                    midi.addEvent(juce::MidiMessage::noteOn(1, inst == 1 ? 86 : inst == 2 ? 90 : inst == 3 ? 71 : inst == 4 ? 69 : inst == 5 ? 62 : inst == 6 ? 71 : inst == 7 ? 52 : 60, (juce::uint8)100), 0);
+                    midi.addEvent(juce::MidiMessage::noteOn(1, inst == 1 ? 86 : inst == 2 ? 90 : inst == 3 ? 71 : inst == 4 ? 69 : inst == 5 ? 62 : inst == 6 ? 71 : inst == 7 ? 52 : inst == 8 ? 60 : 36, (juce::uint8)100), 0);
                     float pk = 0;
                     for (int k = 0; k < 60; k++) { p->processBlock(buf, midi); midi.clear(); if (k > 20) pk = juce::jmax(pk, buf.getMagnitude(0, buf.getNumSamples())); }
-                    juce::Thread::sleep(40); juce::Timer::callPendingTimersSynchronously();
+                    for (int w = 0; w < 3; w++) { juce::Thread::sleep(40); juce::Timer::callPendingTimersSynchronously(); }
                     if (!(pk > 0.02f && pk < 1.0f)) { std::cout << "  FAIL flute " << inst << " level " << pk << "\n"; failures++; }
                     else std::cout << "  flute " << inst << " sounds, peak " << juce::Decibels::gainToDecibels(pk) << " dBFS\n";
                     const auto shot = ed->createComponentSnapshot(ed->getLocalBounds(), true, 2.0f);
-                    const auto ff = dir.getChildFile(juce::String("lgn-gagaku-") + (inst == 1 ? "ryuteki" : inst == 2 ? "komabue" : inst == 3 ? "hichiriki" : inst == 4 ? "shakuhachi" : inst == 5 ? "koto" : inst == 6 ? "gakuso" : inst == 7 ? "biwa" : "shamisen") + ".png"); ff.deleteFile();
+                    const auto ff = dir.getChildFile(juce::String("lgn-gagaku-") + (inst == 1 ? "ryuteki" : inst == 2 ? "komabue" : inst == 3 ? "hichiriki" : inst == 4 ? "shakuhachi" : inst == 5 ? "koto" : inst == 6 ? "gakuso" : inst == 7 ? "biwa" : inst == 8 ? "shamisen" : "drums") + ".png"); ff.deleteFile();
                     { juce::FileOutputStream os(ff); juce::PNGImageFormat().writeImageToStream(shot, os); }
                     midi.addEvent(juce::MidiMessage::allNotesOff(1), 0); p->processBlock(buf, midi); midi.clear();
                 }

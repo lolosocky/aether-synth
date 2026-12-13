@@ -2,6 +2,7 @@
 #include "Eq.h"
 #include "GagakuFlute.h"
 #include "GagakuPluck.h"
+#include "GagakuDrum.h"
 #include "Comp.h"
 #include "DeEss.h"
 #include "Saturate.h"
@@ -1606,6 +1607,23 @@ static void testGagaku() {
         const auto b = rel(biwa(), 52, 4), s = rel(shamisen(), 60, 2);
         expect(std::abs(b.first) < 8 && b.second > 2, "biwa E3: 4th partial above the fundamental (" + std::to_string(b.second) + " dB)");
         expect(std::abs(s.first) < 8 && s.second > 6, "shamisen C4: 2nd partial well above the fundamental (" + std::to_string(s.second) + " dB)");
+    }
+    {   // court drums: the big drum's head modes slide down after a hard stroke and the 70 Hz body tone outlasts them;
+        // the kakko is over in ~30 ms; the shōko rings at its measured 2.5 kHz; a held katarai roll accelerates
+        Drums d; d.prepare(48000, courtKit()); d.noteOn(36, 1.0f);
+        std::vector<float> L(96000), R(96000); d.render(L.data(), R.data(), 96000);
+        const double early = pitchOf(L, 1200, 4800, 263 * 1.04), late = pitchOf(L, 14400, 9600, 263);
+        const double low = toneAt(L, 48000, 9600, 70) / toneAt(L, 2400, 4800, 70), mid = toneAt(L, 48000, 9600, 263) / toneAt(L, 2400, 4800, 263);
+        expect(1200 * std::log2(early / late) > 20 && 20 * std::log10(low) > 20 * std::log10(mid) + 20, "tsuridaiko: modes slide down (" + std::to_string(1200 * std::log2(early / late)) + " cents) and the body tone outlasts them");
+        Drums k; k.prepare(48000, courtKit()); k.noteOn(38, 1.0f); std::fill(L.begin(), L.end(), 0.0f); std::fill(R.begin(), R.end(), 0.0f); k.render(L.data(), R.data(), 9600);
+        double e1 = 0, e2 = 0; for (int i = 0; i < 1440; i++) e1 += L[(size_t)i] * L[(size_t)i]; for (int i = 2400; i < 9600; i++) e2 += L[(size_t)i] * L[(size_t)i];
+        expect(10 * std::log10(e2 / e1 + 1e-12) < -30, "kakko stroke is over within ~30 ms");
+        Drums s; s.prepare(48000, courtKit()); s.noteOn(41, 1.0f); std::fill(L.begin(), L.end(), 0.0f); s.render(L.data(), R.data(), 24000);
+        expect(toneAt(L, 2400, 4800, 2499) > 3 * toneAt(L, 2400, 4800, 2200), "shoko rings at 2.5 kHz");
+        Drums r; r.prepare(48000, courtKit()); r.noteOn(39, 0.8f); std::vector<float> RL(48000 * 3), RR(48000 * 3); r.render(RL.data(), RR.data(), 48000 * 3);
+        std::vector<int> on; double prev = 0; for (int i = 0; i < 48000 * 3; i += 96) { double e = 0; for (int j = i; j < i + 96; j++) e += RL[(size_t)j] * RL[(size_t)j]; if (e > 4 * prev + 1e-9 && (on.empty() || i - on.back() > 1500)) on.push_back(i); prev = e; }
+        const bool accel = on.size() >= 8 && (on[2] - on[1]) > 2 * (on[on.size() - 1] - on[on.size() - 2]);
+        expect(accel, "katarai roll accelerates while held (" + std::to_string(on.size()) + " strokes in 3 s)");
     }
     {   // keys beyond the flute's range fold in by octaves
         Flute f; f.prepare(48000, ryuteki());

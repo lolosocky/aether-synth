@@ -243,7 +243,7 @@ public:
         addDb(l, "level", "Level", -24, 6, 0);
         addBool(l, "turn", "Turn Breath", true);
         addBool(l, "pure", "Pure Sho Tuning", true);
-        addChoice(l, "inst", "Instrument", { "Sho", "Ryuteki", "Komabue", "Hichiriki", "Shakuhachi", "Koto" }, 0);
+        addChoice(l, "inst", "Instrument", { "Sho", "Ryuteki", "Komabue", "Hichiriki", "Shakuhachi", "Koto", "Gakuso", "Biwa", "Shamisen" }, 0);
         // the flutes
         add(l, "fswell", "Flute Swell", skewRange(10, 800, 160), 180, "ms", 0);
         add(l, "glide", "Flute Slide", skewRange(10, 600, 120), 120, "ms", 0);
@@ -267,7 +267,7 @@ public:
     void prepareToPlay(double sr, int block) override {
         rate = sr;
         sho.prepare(sr);
-        ryu.prepare(sr, gk::ryuteki()); kom.prepare(sr, gk::komabue()); hich.prepare(sr, gk::hichiriki()); shaku.prepare(sr, gk::shakuhachi()); koto.prepare(sr, gk::koto());
+        ryu.prepare(sr, gk::ryuteki()); kom.prepare(sr, gk::komabue()); hich.prepare(sr, gk::hichiriki()); shaku.prepare(sr, gk::shakuhachi()); koto.prepare(sr, gk::koto()); gaku.prepare(sr, gk::gakuso()); biwa.prepare(sr, gk::biwa()); sham.prepare(sr, gk::shamisen());
         juce::dsp::ProcessSpec spec{ sr, (juce::uint32)juce::jmax(1, block), 2 };
         verb.prepare(spec); verb.reset();
         lpL = lpR = 0;
@@ -289,9 +289,9 @@ public:
         sho.set.pythagorean = p("pure") > 0.5f;
         sho.set.tune = p("tune");
         sho.flipBreath = p("turn") > 0.5f;
-        const int inst = juce::jlimit(0, 5, (int)p("inst"));
-        koto.set.tune = p("tune"); koto.set.ring = p("ring") / 100.0f; koto.set.bright = p("ptone"); koto.set.click = p("click") / 100.0f;
-        if (inst != instNow) { sho.allOff(); ryu.allOff(); kom.allOff(); hich.allOff(); shaku.allOff(); koto.allOff(); koto.set.bend = 0; keyPipe.fill(-1); pipeKeys.fill(0); instNow = inst; instShown.store(inst); }
+        const int inst = juce::jlimit(0, 8, (int)p("inst"));
+        for (auto* k : { &koto, &gaku, &biwa, &sham }) { k->set.tune = p("tune"); k->set.ring = p("ring") / 100.0f; k->set.bright = p("ptone"); k->set.click = p("click") / 100.0f; }
+        if (inst != instNow) { sho.allOff(); ryu.allOff(); kom.allOff(); hich.allOff(); shaku.allOff(); koto.allOff(); gaku.allOff(); biwa.allOff(); sham.allOff(); koto.set.bend = gaku.set.bend = biwa.set.bend = sham.set.bend = 0; keyPipe.fill(-1); pipeKeys.fill(0); instNow = inst; instShown.store(inst); }
         hich.set.scoop = p("embai");
         for (auto* f : { &ryu, &kom, &hich, &shaku }) {
             f->set.tune = p("tune");
@@ -306,7 +306,7 @@ public:
         while (uiQueue.pop(e)) {
             if (e.kind == 0) e.on ? sho.pipeOn(e.index, 0.8f) : sho.pipeOff(e.index);
             else if (e.kind == 1) e.on ? sho.chordOn(e.index, 0.8f) : sho.chordOff(e.index);
-            else if (instNow == 5) e.on ? koto.noteOn(e.index, 0.75f) : koto.noteOff(e.index);
+            else if (auto* pk = plucker()) e.on ? pk->noteOn(e.index, 0.75f) : pk->noteOff(e.index);
             else if (auto* f = flute()) e.on ? f->noteOn(e.index, 0.8f) : f->noteOff(e.index);
         }
         auto* L = buf.getWritePointer(0); auto* R = buf.getNumChannels() > 1 ? buf.getWritePointer(1) : nullptr;
@@ -347,7 +347,8 @@ public:
 
     gk::Sho sho;
     gk::Flute ryu, kom, hich, shaku;
-    gk::Pluck koto;
+    gk::Pluck koto, gaku, biwa, sham;
+    gk::Pluck* plucker() { return instNow == 5 ? &koto : instNow == 6 ? &gaku : instNow == 7 ? &biwa : instNow == 8 ? &sham : nullptr; }
     std::atomic<int> instShown{ 0 };
     std::atomic<int> breathNow{ 1 };
     std::atomic<float> pressureNow{ 1 };
@@ -362,11 +363,11 @@ private:
     } uiQueue;
 
     void handle(const juce::MidiMessage& m) {
-        if (instNow == 5) {   // koto: every key is a string; the pitch wheel presses behind the bridge (oshide), up to 2 semitones
-            if (m.isNoteOn()) koto.noteOn(m.getNoteNumber(), m.getFloatVelocity());
-            else if (m.isNoteOff()) koto.noteOff(m.getNoteNumber());
-            else if (m.isPitchWheel()) koto.set.bend = (m.getPitchWheelValue() - 8192) / 8192.0f * 2.0f;
-            else if (m.isAllNotesOff() || m.isAllSoundOff()) koto.allOff();
+        if (auto* pk = plucker()) {   // zithers: every key is a string; the pitch wheel presses behind the bridge (oshide), up to 2 semitones
+            if (m.isNoteOn()) pk->noteOn(m.getNoteNumber(), m.getFloatVelocity());
+            else if (m.isNoteOff()) pk->noteOff(m.getNoteNumber());
+            else if (m.isPitchWheel()) pk->set.bend = (m.getPitchWheelValue() - 8192) / 8192.0f * 2.0f;
+            else if (m.isAllNotesOff() || m.isAllSoundOff()) pk->allOff();
             return;
         }
         if (auto* f = flute()) {
@@ -396,7 +397,7 @@ private:
             sho.allOff(); keyPipe.fill(-1); pipeKeys.fill(0);
         }
     }
-    void renderAll(float* L, float* R, int len) { sho.render(L, R, len); ryu.render(L, R, len); kom.render(L, R, len); hich.render(L, R, len); shaku.render(L, R, len); koto.render(L, R, len); }
+    void renderAll(float* L, float* R, int len) { sho.render(L, R, len); ryu.render(L, R, len); kom.render(L, R, len); hich.render(L, R, len); shaku.render(L, R, len); koto.render(L, R, len); gaku.render(L, R, len); biwa.render(L, R, len); sham.render(L, R, len); }
     void render(float* L, float* R, int at, int len) {
         if (R) { renderAll(L + at, R + at, len); return; }
         // mono: render the right side into scratch and fold it in
@@ -528,16 +529,25 @@ struct ShoArt : StageArt { ShoArt() : StageArt(GagakuData::sho_scene_jpg, Gagaku
 struct RyutekiArt : StageArt { RyutekiArt() : StageArt(GagakuData::ryuteki_scene_jpg, GagakuData::ryuteki_scene_jpgSize, GagakuData::ryuteki_ids_png, GagakuData::ryuteki_ids_pngSize, 8) {} };
 struct HichirikiArt : StageArt { HichirikiArt() : StageArt(GagakuData::hichiriki_scene_jpg, GagakuData::hichiriki_scene_jpgSize, GagakuData::hichiriki_ids_png, GagakuData::hichiriki_ids_pngSize, 8) {} };
 struct ShakuhachiArt : StageArt { ShakuhachiArt() : StageArt(GagakuData::shakuhachi_scene_jpg, GagakuData::shakuhachi_scene_jpgSize, GagakuData::shakuhachi_ids_png, GagakuData::shakuhachi_ids_pngSize, 5) {} };
+struct ShamisenArt : StageArt { ShamisenArt() : StageArt(GagakuData::shamisen_scene_jpg, GagakuData::shamisen_scene_jpgSize, GagakuData::shamisen_ids_png, GagakuData::shamisen_ids_pngSize, 3) {} };
+struct BiwaArt : StageArt { BiwaArt() : StageArt(GagakuData::biwa_scene_jpg, GagakuData::biwa_scene_jpgSize, GagakuData::biwa_ids_png, GagakuData::biwa_ids_pngSize, 4) {} };
+struct GakusoArt : StageArt { GakusoArt() : StageArt(GagakuData::gakuso_scene_jpg, GagakuData::gakuso_scene_jpgSize, GagakuData::gakuso_ids_png, GagakuData::gakuso_ids_pngSize, 13) {} };
 struct KotoArt : StageArt { KotoArt() : StageArt(GagakuData::koto_scene_jpg, GagakuData::koto_scene_jpgSize, GagakuData::koto_ids_png, GagakuData::koto_ids_pngSize, 13) {} };
 // The koto's 13 strings in hirajōshi on D (the tuning Rokudan is played in), string 1 farthest from the player.
 inline const std::array<int, 13>& kotoTuning() { static const std::array<int, 13> t{ 62, 55, 57, 58, 62, 63, 67, 69, 70, 74, 75, 79, 81 }; return t; }
+// The gakusō in hyōjō (the E mode Etenraku is in): E, F#, A, B, C# across the strings, string 2 the lowest.
+inline const std::array<int, 13>& gakusoTuning() { static const std::array<int, 13> t{ 64, 59, 64, 66, 69, 71, 73, 76, 78, 81, 83, 85, 88 }; return t; }
 // the string a note sounds on: the nearest string at or below it (a note above a string is pressed up from it, oshide)
-inline int kotoString(int midi) {
-    int best = -1, bestD = 99;
-    for (int i = 12; i >= 0; i--) { const int d = midi - kotoTuning()[(size_t)i]; if (d >= 0 && d < bestD) { bestD = d; best = i; } }
-    if (best < 0) best = 1;   // below the lowest string
-    return best;
+template <size_t N> int zitherString(const std::array<int, N>& tun, int midi) {
+    int best = -1, bestD = 99, low = 0;
+    for (int i = (int)N - 1; i >= 0; i--) { const int d = midi - tun[(size_t)i]; if (d >= 0 && d < bestD) { bestD = d; best = i; } if (tun[(size_t)i] < tun[(size_t)low]) low = i; }
+    return best < 0 ? low : best;   // below the lowest string: the lowest
 }
+// The biwa's four strings (lowest first as they lie, nearest the player last); notes above a string are stopped at its frets.
+inline const std::array<int, 4>& biwaTuning() { static const std::array<int, 4> t{ 45, 52, 57, 59 }; return t; }
+// The shamisen's three strings in honchōshi (a fourth, then a fifth); every other note is stopped on the fretless neck.
+inline const std::array<int, 3>& shamisenTuning() { static const std::array<int, 3> t{ 48, 53, 60 }; return t; }
+struct BiwaArt;
 struct KomabueArt : StageArt { KomabueArt() : StageArt(GagakuData::komabue_scene_jpg, GagakuData::komabue_scene_jpgSize, GagakuData::komabue_ids_png, GagakuData::komabue_ids_pngSize, 7) {} };
 
 // How many finger holes stand open for a note: they open from the foot end as the scale climbs (the simple
@@ -703,7 +713,7 @@ public:
         for (int i = 0; i < 14; i++) {
             auto* b = tabs.add(new juce::TextButton(utf(tabLabels[i])));
             const juce::String nm(tabNames[i]);
-            const int inst = nm == "Sho" ? 0 : nm == "Ryuteki" ? 1 : nm == "Komabue" ? 2 : nm == "Hichiriki" ? 3 : nm == "Shakuhachi" ? 4 : nm == "Koto" ? 5 : -1;
+            const int inst = nm == "Sho" ? 0 : nm == "Ryuteki" ? 1 : nm == "Komabue" ? 2 : nm == "Hichiriki" ? 3 : nm == "Shakuhachi" ? 4 : nm == "Koto" ? 5 : nm == "Gakuso" ? 6 : nm == "Biwa" ? 7 : nm == "Shamisen" ? 8 : -1;
             tabInst.push_back(inst);
             b->setEnabled(inst >= 0);
             b->setTooltip(inst >= 0 ? juce::String() : juce::String("Being built: modeled from real recordings, one instrument at a time"));
@@ -793,14 +803,14 @@ public:
     } content;
 
 private:
-    const StageArt& stage() const { return mode == 1 ? (const StageArt&)*ryuArt : mode == 2 ? (const StageArt&)*komaArt : mode == 3 ? (const StageArt&)*hichArt : mode == 4 ? (const StageArt&)*shakuArt : mode == 5 ? (const StageArt&)*kotoArt : (const StageArt&)*art; }
+    const StageArt& stage() const { return mode == 1 ? (const StageArt&)*ryuArt : mode == 2 ? (const StageArt&)*komaArt : mode == 3 ? (const StageArt&)*hichArt : mode == 4 ? (const StageArt&)*shakuArt : mode == 5 ? (const StageArt&)*kotoArt : mode == 6 ? (const StageArt&)*gakuArt : mode == 7 ? (const StageArt&)*biwaArt : mode == 8 ? (const StageArt&)*shamArt : (const StageArt&)*art; }
     static const gk::FluteSpec& specFor(int m) { return m == 1 ? gk::ryuteki() : m == 2 ? gk::komabue() : m == 3 ? gk::hichiriki() : gk::shakuhachi(); }
     void paintContent(juce::Graphics& g) {
         const auto& a = stage();
         if (a.scene.isValid()) g.drawImage(a.scene, juce::Rectangle<float>(0, 0, kW, kH), juce::RectanglePlacement::stretchToFit);
         else g.fillAll(juce::Colour(0xff1c110a));
         const float sx = (float)kW / juce::jmax(1, a.scene.getWidth());
-        if (mode == 5) { paintKoto(g, a, sx); return; }
+        if (mode >= 5 && mode <= 8) { paintKoto(g, a, sx); return; }
         if (mode != 0) { paintFlute(g, a, sx); return; }
         // lit pipes
         for (int p = 0; p < gk::kPipes; p++) {
@@ -920,11 +930,15 @@ private:
             juce::Rectangle<int>((int)playCard.getX() + 16, (int)playCard.getBottom() - 26, (int)playCard.getWidth() - 30, 18), juce::Justification::centredLeft, 1);
     }
     // ---- koto
+    int stringFor(int midi) const { return mode == 8 ? zitherString(shamisenTuning(), midi) : mode == 7 ? zitherString(biwaTuning(), midi) : zitherString(mode == 6 ? gakusoTuning() : kotoTuning(), midi); }
+    int stringPitch(int st) const { return mode == 8 ? shamisenTuning()[(size_t)st] : mode == 7 ? biwaTuning()[(size_t)st] : (mode == 6 ? gakusoTuning() : kotoTuning())[(size_t)st]; }
     void paintKoto(juce::Graphics& g, const StageArt& a, float sx) {
+        const bool gak = mode == 6, bw = mode == 7, sm = mode == 8;
+        const auto& spec = sm ? gk::shamisen() : bw ? gk::biwa() : gak ? gk::gakuso() : gk::koto();
         // every ringing string glows; the newest pluck brightest
         for (int b = 0; b < 64; b++) {
             if (!((b < 32 ? kotoLo >> b : kotoHi >> (b - 32)) & 1)) continue;
-            const int st = kotoString(b + 40);
+            const int st = stringFor(b + 40);
             const auto& pa = a.pipe[(size_t)st];
             if (!pa.overlay.isValid()) continue;
             g.setOpacity(b + 40 == fluteNote ? 1.0f : 0.5f);
@@ -938,24 +952,32 @@ private:
         };
         shadowText("Now sounding", sans(13), kDim, { 32, 116, 300, 18 });
         if (fluteNote >= 0) {
-            const int st = kotoString(fluteNote), up = fluteNote - kotoTuning()[(size_t)st];
+            const int st = stringFor(fluteNote), up = fluteNote - stringPitch(st);
             shadowText(noteName(fluteNote), sans(44, true), juce::Colour(0xffffd98a), { 30, 134, 560, 52 });
-            shadowText(utf(u8"Koto 箏 · string ") + juce::String(st + 1) + (up > 0 ? juce::String::fromUTF8(u8" pressed up ") + juce::String(up) + (up == 1 ? " semitone (oshide)" : " semitones (oshide)") : juce::String()),
+            shadowText(utf(sm ? u8"Shamisen 三味線 · string " : bw ? u8"Biwa 琵琶 · string " : gak ? u8"Gakusō 楽箏 · string " : u8"Koto 箏 · string ") + juce::String(st + 1)
+                       + (up > 0 ? ((bw || sm) ? juce::String(", stopped ") + juce::String(up) + (up == 1 ? " semitone up" : " semitones up")
+                                       : juce::String::fromUTF8(u8" pressed up ") + juce::String(up) + (up == 1 ? " semitone (oshide)" : " semitones (oshide)")) : juce::String()),
                        serif(21), kInk, { 32, 186, 640, 28 });
         } else {
-            shadowText(utf(u8"箏"), sans(44, true), juce::Colour(0xffffd98a), { 30, 134, 560, 52 });
-            shadowText(utf(u8"Koto 箏"), serif(21), kInk, { 32, 186, 560, 28 });
+            shadowText(utf(sm ? u8"三味線" : bw ? u8"琵琶" : gak ? u8"楽箏" : u8"箏"), sans(44, true), juce::Colour(0xffffd98a), { 30, 134, 560, 52 });
+            shadowText(utf(sm ? u8"Shamisen 三味線" : bw ? u8"Biwa 琵琶" : gak ? u8"Gakusō 楽箏" : u8"Koto 箏"), serif(21), kInk, { 32, 186, 560, 28 });
         }
-        shadowText(juce::String::fromUTF8(u8"13 strings in hirajōshi · pitch wheel presses a string up (oshide) · A = ") + juce::String(proc.apvts.getRawParameterValue("tune")->load(), 1) + " Hz",
+        shadowText(juce::String::fromUTF8(sm ? u8"3 strings on a fretless neck, struck with the bachi · the sawari buzz · pitch wheel slides the note · A = " : bw ? u8"4 strings struck with the bachi · the sawari buzz on its tall frets · pitch wheel presses between frets · A = " : gak ? u8"13 silk strings in hyōjō · pitch wheel presses a string up (oshide) · A = " : u8"13 strings in hirajōshi · pitch wheel presses a string up (oshide) · A = ") + juce::String(proc.apvts.getRawParameterValue("tune")->load(), 1) + " Hz",
                    sans(13), kDim, { 32, 216, 640, 18 });
         card(g, playCard, "Strings");
         card(g, roomCard, "Room and tone");
-        card(g, soundCard, "How this koto is made");
+        card(g, soundCard, sm ? juce::String("How this shamisen is made") : bw ? juce::String("How this biwa is made") : gak ? juce::String::fromUTF8(u8"How this gakusō is made") : juce::String("How this koto is made"));
         g.setColour(kDim); g.setFont(sans(12));
-        g.drawFittedText(juce::String::fromUTF8(u8"Rebuilt from 479 plucks of a recorded Rokudan: each partial starts at its measured level and dies at the rate measured for its pitch, a little sharp up high like a real string, with the pick's click."),
+        g.drawFittedText(juce::String::fromUTF8(sm
+            ? u8"Rebuilt from 516 strokes of Takahashi Chikuzan's solo Tsugaru Jongara: a weak fundamental under strong 2nd and 3rd partials, the sawari lifting the top, and a fast, dry snap."
+            : bw
+            ? u8"Rebuilt from 360 bachi strikes in a recorded biwa chant and Etenraku's prelude: a weak fundamental, bright partials, highs that ring on (the sawari buzz) and the bachi's loud strike."
+            : gak
+            ? u8"Rebuilt from its prelude in a recorded Etenraku (9 plucks, told apart from the biwa by their quieter pick): silk strings, faster-dying partials than the koto, a softer pick."
+            : u8"Rebuilt from 479 plucks of a recorded Rokudan: each partial starts at its measured level and dies at the rate measured for its pitch, a little sharp up high like a real string, with the pick's click."),
             juce::Rectangle<int>((int)soundCard.getX() + 16, (int)soundCard.getY() + 40, (int)soundCard.getWidth() - 30, 58), juce::Justification::topLeft, 4);
         g.setColour(kFaint); g.setFont(sans(11.5f));
-        g.drawFittedText(juce::String::fromUTF8(u8"Range ") + noteName(gk::koto().lo) + juce::String::fromUTF8(u8"–") + noteName(gk::koto().hi) + ". Ring: how long strings sound after you let go.",
+        g.drawFittedText(juce::String::fromUTF8(u8"Range ") + noteName(spec.lo) + juce::String::fromUTF8(u8"–") + noteName(spec.hi) + ". Ring: how long strings sound after you let go.",
             juce::Rectangle<int>((int)playCard.getX() + 16, (int)playCard.getBottom() - 26, (int)playCard.getWidth() - 30, 18), juce::Justification::centredLeft, 1);
     }
     void paintTopBar(juce::Graphics& g) {
@@ -981,14 +1003,14 @@ private:
         const bool sho = m == 0;
         for (auto* c : pads) c->setVisible(sho);
         for (auto* d : dials) d->setVisible(sho);
-        const bool strings = m == 5;
+        const bool strings = m >= 5 && m <= 8;
         for (auto* d : fluteDials) d->setVisible(!sho && !strings);
         fluteDials[4]->setVisible(!sho && !strings && m != 3); embaiDial->setVisible(m == 3);
         for (auto* d : stringDials) d->setVisible(strings);
         for (auto* d : roomDials) d->setVisible(!sho);
         turn.setVisible(sho); openBtn.setVisible(sho); reloadBtn.setVisible(sho);
         if (sho) keys.setFlute(false, 0, 127);
-        else if (strings) keys.setFlute(true, 48, gk::koto().hi);
+        else if (strings) keys.setFlute(true, m == 8 ? gk::shamisen().lo : m == 7 ? gk::biwa().lo : 48, m == 8 ? gk::shamisen().hi : m == 7 ? gk::biwa().hi : m == 6 ? gk::gakuso().hi : gk::koto().hi);
         else { const auto& sp = specFor(m); keys.setFlute(true, sp.lo, sp.hi); }
         hover = -1; content.repaint();
     }
@@ -1014,8 +1036,9 @@ private:
         const int m = proc.instShown.load();
         if (m != mode) applyMode(m);
         breathShown += (proc.pressureNow.load() - breathShown) * 0.3f;
-        if (mode == 5) {
-            const uint32_t lo = proc.koto.ringingLo.load(), hi = proc.koto.ringingHi.load(); const int n = proc.koto.lastNote.load();
+        if (mode >= 5 && mode <= 8) {
+            auto& pk = mode == 5 ? proc.koto : mode == 6 ? proc.gaku : mode == 7 ? proc.biwa : proc.sham;
+            const uint32_t lo = pk.ringingLo.load(), hi = pk.ringingHi.load(); const int n = pk.lastNote.load();
             if (lo != kotoLo || hi != kotoHi || n != fluteNote) { kotoLo = lo; kotoHi = hi; fluteNote = n; keys.fluteNote = (lo | hi) ? n : -1; keys.repaint(); content.repaint(); }
             return;
         }
@@ -1042,6 +1065,9 @@ private:
     juce::SharedResourcePointer<HichirikiArt> hichArt;
     juce::SharedResourcePointer<ShakuhachiArt> shakuArt;
     juce::SharedResourcePointer<KotoArt> kotoArt;
+    juce::SharedResourcePointer<GakusoArt> gakuArt;
+    juce::SharedResourcePointer<BiwaArt> biwaArt;
+    juce::SharedResourcePointer<ShamisenArt> shamArt;
     juce::OwnedArray<Knob> stringDials;
     uint32_t kotoLo = 0, kotoHi = 0;
     std::unique_ptr<Knob> embaiDial;

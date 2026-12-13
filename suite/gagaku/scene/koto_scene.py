@@ -1,6 +1,6 @@
 import bpy, math, sys, random
 from mathutils import Vector
-W=int(sys.argv[-4]); Hh=int(sys.argv[-3]); SAMP=int(sys.argv[-2]); MODE=sys.argv[-1]  # MODE: beauty|ids
+INST=sys.argv[-5] if len(sys.argv)>5 else 'koto'; W=int(sys.argv[-4]); Hh=int(sys.argv[-3]); SAMP=int(sys.argv[-2]); MODE=sys.argv[-1]  # INST: koto|gakuso  MODE: beauty|ids
 random.seed(3)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc=bpy.context.scene
@@ -71,9 +71,11 @@ KIRI,b,t=mat("kiri",(.42,.25,.12),.42,coat=.35)
 n=t.nodes;tc=n.new("ShaderNodeTexCoord");wv=n.new("ShaderNodeTexWave");wv.inputs["Scale"].default_value=9;wv.inputs["Distortion"].default_value=6;wv.wave_type='BANDS'
 mp=n.new("ShaderNodeMapping");mp.inputs["Scale"].default_value=(.35,6,1)
 cr=n.new("ShaderNodeValToRGB");e=cr.color_ramp.elements;e[0].color=(.3,.17,.08,1);e[1].color=(.55,.34,.17,1)
+if INST=='gakuso':   # the court zither: darker, lacquer-polished paulownia
+    e[0].color=(.06,.03,.013,1);e[1].color=(.15,.075,.03,1)
 link(t,tc.outputs["Object"],mp.inputs[0]);link(t,mp.outputs[0],wv.inputs[0]);link(t,wv.outputs["Fac"],cr.inputs[0]);link(t,cr.outputs[0],b.inputs["Base Color"])
 SIDE,_,_=mat("side",(.16,.08,.035),.4,coat=.4)
-STR,_,_=mat("string",(.86,.8,.58),.35,sheen=.3)
+STR,_,_=mat("string",(.86,.8,.58),.35,sheen=.3) if INST!='gakuso' else mat("string",(.9,.74,.42),.4,sheen=.5)
 JI,_,_=mat("ji",(.88,.84,.74),.3,coat=.6)
 # body: a box whose top is arched across its width
 bpy.ops.mesh.primitive_grid_add(x_subdivisions=8,y_subdivisions=24,size=1,location=(0,0,0))
@@ -91,15 +93,18 @@ cyl(.006,KW*.92,(KL/2-.1,0,TOP+.007),JI,24,rot=(math.pi/2,0,0))          # head 
 cyl(.006,KW*.92,(-KL/2+.17,0,TOP+.007),JI,24,rot=(math.pi/2,0,0))        # tail bridge
 brc=box(.15,KW*1.01,.012,(-KL/2+.075,0,TOP-.004),CLO); bevel(brc,.003)  # brocade tail cover (kashiwaba)
 box(.04,KW*1.02,.035,(KL/2-.02,0,TOP-.01),SIDE)
+if INST=='gakuso':   # gold bands across both ends
+    for gx in (KL/2-.065,-KL/2+.2):
+        box(.008,KW*1.01,.004,(gx,0,TOP+.0005),GOLDM)
 # strings: string 1 farthest from the player (+y), 13 nearest (-y)
-tuning=[62,55,57,58,62,63,67,69,70,74,75,79,81]
+tuning=[62,55,57,58,62,63,67,69,70,74,75,79,81] if INST!='gakuso' else [64,59,64,66,69,71,73,76,78,81,83,85,88]
 xH=KL/2-.1; xT=-KL/2+.17
 strings=[]
 for i in range(13):
     y=KW*0.42-(i*KW*0.84/12)
-    s_=cyl(.00085,xH-xT,((xH+xT)/2,y,TOP+.0135),STR,12,rot=(0,math.pi/2,0)); strings.append(s_)
+    s_=cyl(.00085 if INST!='gakuso' else .0011,xH-xT,((xH+xT)/2,y,TOP+.0135),STR,12,rot=(0,math.pi/2,0)); strings.append(s_)
     # the bridge (ji): sounding length from the head bridge in proportion to 1/frequency
-    fr_=2**((tuning[i]-55)/12); sl=(xH-xT)*0.78/fr_
+    fr_=2**((tuning[i]-(55 if INST!='gakuso' else 59))/12); sl=(xH-xT)*0.78/fr_
     jx=xH-sl
     jb=box(.032,.009,.012,(jx,y,TOP+.006),JI); bevel(jb,.002)
     jt=box(.008,.006,.01,(jx,y,TOP+.0125),JI); bevel(jt,.0015)
@@ -149,5 +154,5 @@ if MODE=='ids':
     sc.sequencer_colorspace_settings.name='Non-Color'
     w.node_tree.nodes["Background"].inputs[0].default_value=(0,0,0,1)
     for l in [o for o in sc.objects if o.type=='LIGHT']: l.hide_render=True
-r.filepath=f"//koto_{MODE}.png"
+r.filepath=f"//{INST}_{MODE}.png"
 bpy.ops.render.render(write_still=True)

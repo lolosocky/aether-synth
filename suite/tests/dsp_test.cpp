@@ -1585,6 +1585,28 @@ static void testGagaku() {
         const double want = 430.0 * std::pow(2.0, (69 - 69) / 12.0), got = pitchOf(L, 9600, 9600, want);
         expect(voices == 1 && std::abs(1200 * std::log2(got / want)) < 8, "re-pluck replaces the string; the wheel presses G4 up to A4 (" + std::to_string(got) + " Hz)");
     }
+    {   // gakusō: silk strings die faster than the koto's at the same pitch, and its pick is quieter
+        auto decayAt = [&](const PluckSpec& sp) {
+            Pluck k; k.prepare(48000, sp); k.set.ring = 1; k.noteOn(71, 0.75f);
+            std::vector<float> L(96000), R(96000); k.render(L.data(), R.data(), 96000);
+            const double hz = 430.0 * std::pow(2.0, 2 / 12.0);
+            return 20 * std::log10(toneAt(L, 62400, 4800, hz) / toneAt(L, 14400, 4800, hz));
+        };
+        const double g = decayAt(gakuso()), k = decayAt(koto());
+        expect(g < k - 8 && gakuso().clickDb < koto().clickDb, "gakuso B4 dies faster than the koto's (" + std::to_string(g) + " vs " + std::to_string(k) + " dB over 1 s)");
+    }
+    {   // biwa and shamisen: a weak fundamental under strong upper partials, as measured; both sound at pitch
+        auto rel = [&](const PluckSpec& sp, int midi, int k) {
+            Pluck p; p.prepare(48000, sp); p.set.ring = 1; p.noteOn(midi, 0.75f);
+            std::vector<float> L(48000), R(48000); p.render(L.data(), R.data(), 48000);
+            const double hz = 430.0 * std::pow(2.0, (midi - 69) / 12.0), got = pitchOf(L, 2400, 9600, hz);
+            const double s = sp.stretchCents[k - 1] - sp.stretchCents[0];
+            return std::make_pair(1200 * std::log2(got / hz), 20 * std::log10(toneAt(L, 2400, 4800, k * got * std::pow(2.0, s / 1200)) / toneAt(L, 2400, 4800, got)));
+        };
+        const auto b = rel(biwa(), 52, 4), s = rel(shamisen(), 60, 2);
+        expect(std::abs(b.first) < 8 && b.second > 2, "biwa E3: 4th partial above the fundamental (" + std::to_string(b.second) + " dB)");
+        expect(std::abs(s.first) < 8 && s.second > 6, "shamisen C4: 2nd partial well above the fundamental (" + std::to_string(s.second) + " dB)");
+    }
     {   // keys beyond the flute's range fold in by octaves
         Flute f; f.prepare(48000, ryuteki());
         expect(f.fold(60) == 84 && f.fold(110) == 98 && f.fold(80) == 80, "keys outside the range fold in by octaves");

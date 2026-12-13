@@ -19,6 +19,8 @@ struct PluckSpec {
     float clickDb;                                // pick click, 4-12 kHz, dB re the fundamental
     float clickMs;                                // click length
     float bright;                                 // dB per octave of partial number added per unit of (velocity - 0.7)
+    int partials = 16;                            // up to 32: beyond the 16 measured, levels fall off by extraDbPerPartial
+    float extraDbPerPartial = 1.0f;
 };
 
 inline const PluckSpec& koto() {
@@ -27,6 +29,44 @@ inline const PluckSpec& koto() {
         { -0.2f, -2.9f, 1.0f, -2.4f, 1.9f, 3.6f, 3.0f, 4.4f, 3.6f, 6.0f, 5.8f, 6.3f, 2.4f, 5.9f, 4.2f, 3.0f },
         { 180, 420, 850, 1700, 3400, 6600, 12000 }, { -9.1f, -26.3f, -29.0f, -49.7f, -70.2f, -133.7f, -220.0f },
         -53.5f, 15.0f, 9.0f };
+    return s;
+}
+
+// Gakusō: the gagaku zither, measured from its prelude (netori) in a recorded Etenraku: 9 plucks, told apart from the
+// biwa's by their much quieter pick. Silk strings: the low and middle partials die faster than the koto's
+// (-38 to -45 dB/s against -29), the top partials start weaker, and the pick is quieter (-61 dB).
+inline const PluckSpec& gakuso() {
+    static const PluckSpec s{ "gakuso", 55, 88,
+        { 0.0f, 0.1f, -5.8f, -1.6f, -10.2f, -15.4f, -15.4f, -23.6f, -17.0f, -22.0f, -17.8f, -27.4f, -32.5f, -33.8f, -37.4f, -41.2f },
+        { -1.5f, -5.9f, 4.9f, -5.9f, 5.6f, -0.4f, 1.7f, 5.6f, -2.0f, 1.3f, -4.0f, 3.2f, 5.6f, -2.7f, 5.6f, 2.0f },
+        { 180, 420, 850, 1700, 3400, 6600, 12000 }, { -13.0f, -38.0f, -45.2f, -58.3f, -68.8f, -130.0f, -210.0f },
+        -61.2f, 12.0f, 7.0f };
+    return s;
+}
+
+// Biwa (gaku-biwa and the chanting biwa): 360 plucks with the bachi's loud strike, measured across a recorded biwa
+// chant (its solo openings and interludes, and between sung phrases, where the comparison with the moment before
+// each pluck cancels the held voice) and the biwa's prelude in Etenraku. Its fundamental is weak; partials up to
+// the 16th stay within ~20 dB; the highs ring on far longer than the koto's (the sawari buzz of the string on its
+// raised frets): -45 dB/s at 2.4-4.8 kHz against the koto's -70. The bachi strike is loud (-32 dB).
+inline const PluckSpec& biwa() {
+    static const PluckSpec s{ "biwa", 40, 76,
+        { 0.0f, 0.3f, 4.4f, 6.9f, 6.4f, 3.9f, 8.4f, 5.5f, 2.4f, 2.5f, 2.9f, 0.8f, -2.8f, -1.8f, -2.3f, -0.9f },
+        { -6.0f, 2.6f, -1.2f, -2.4f, -2.6f, -1.2f, -1.2f, -0.4f, -1.2f, 0.2f, 1.5f, 2.0f, -1.6f, 2.7f, 0.8f, 2.1f },
+        { 180, 420, 850, 1700, 3400, 6600, 12000 }, { -10.8f, -20.4f, -30.9f, -38.1f, -45.4f, -65.8f, -110.0f },
+        -32.5f, 25.0f, 6.0f, 32, 0.8f };
+    return s;
+}
+
+// Shamisen (Tsugaru, the thick-necked futozao): 516 strokes measured from Takahashi Chikuzan's solo Jongara
+// (two pieces). A weak fundamental under strong 2nd and 3rd partials, the sawari bringing the 10th-16th partials
+// back up, and a fast, dry decay (-110 dB/s at 2.4-4.8 kHz against the koto's -70): the shamisen's snap.
+inline const PluckSpec& shamisen() {
+    static const PluckSpec s{ "shamisen", 48, 84,
+        { 0.0f, 11.4f, 10.8f, 0.3f, 0.9f, -1.0f, -6.1f, -5.6f, -7.9f, -2.0f, 0.1f, 0.4f, -2.1f, 1.1f, 1.7f, 3.7f },
+        { 2.7f, 1.5f, -1.2f, -0.9f, 1.0f, 1.6f, 1.8f, 1.1f, 1.5f, 3.8f, 4.2f, 1.5f, 5.4f, 3.9f, 5.9f, 1.6f },
+        { 180, 420, 850, 1700, 3400, 6600, 12000 }, { -27.3f, -30.5f, -48.7f, -67.8f, -109.6f, -214.1f, -300.0f },
+        -47.6f, 10.0f, 8.0f, 32, 0.6f };
     return s;
 }
 
@@ -48,11 +88,12 @@ public:
         baseHz = f0; nP = 0;
         const float tilt = sp.bright * (vel - 0.7f) + st.bright;
         const float lvl = 0.16f * (0.25f + 0.75f * vel);
-        for (int k = 0; k < 16; k++) {
-            const double fk = f0 * (k + 1) * std::pow(2.0, sp.stretchCents[(size_t)k] / 1200.0);
+        for (int k = 0; k < std::min(32, sp.partials); k++) {
+            const size_t km = (size_t)std::min(k, 15);
+            const double fk = f0 * (k + 1) * std::pow(2.0, sp.stretchCents[km] / 1200.0);
             if (fk > sr * 0.45) break;
-            const float db = sp.startDb[(size_t)k] + tilt * std::log2((float)(k + 1));
-            amp[(size_t)k] = lvl * std::pow(10.0f, db / 20.0f);
+            const float db = sp.startDb[km] - (k > 15 ? sp.extraDbPerPartial * (k - 15) : 0.0f) + tilt * std::log2((float)(k + 1));
+            amp[(size_t)k] = std::pow(10.0f, db / 20.0f);
             ratio[(size_t)k] = fk / f0;
             // per-sample decay from the measured rate at this frequency
             const float rate_ = decayAt(sp, (float)fk);
@@ -60,9 +101,18 @@ public:
             re[(size_t)k] = amp[(size_t)k] * std::cos(0.37 * k); im[(size_t)k] = amp[(size_t)k] * std::sin(0.37 * k);
             nP = k + 1;
         }
+        // every pluck starts with the same total energy (the koto's, as measured), whatever its spectrum or the Tone
+        // knob: a bright biwa is bright, not louder; the click keeps its measured level against the fundamental
+        double e = 0; for (int k = 0; k < nP; k++) e += (double)amp[(size_t)k] * amp[(size_t)k];
+        const float norm = e > 0 ? (float)(2.0 / std::sqrt(e)) : 1.0f;
+        for (int k = 0; k < nP; k++) {
+            amp[(size_t)k] *= lvl * norm;
+            re[(size_t)k] *= lvl * norm; im[(size_t)k] *= lvl * norm;
+        }
+        const float h1 = nP > 0 ? amp[0] : lvl;
         // pick click: a short burst of band-limited noise at the measured level
         clickLeft = (int)(sp.clickMs * 0.001 * sr); clickLen = clickLeft;
-        clickAmp = lvl * std::pow(10.0f, (sp.clickDb + 20.0f) / 20.0f) * st.click * (0.5f + 0.7f * vel);
+        clickAmp = h1 * std::pow(10.0f, (sp.clickDb + 20.0f) / 20.0f) * st.click * (0.5f + 0.7f * vel);
         chp.highpass(4000, 0.7f, sr); clp.lowpass(12000, 0.7f, sr);
         bendNow = st.bend;
     }
@@ -107,8 +157,8 @@ private:
     }
     double sr = 48000, baseHz = 440, bendNow = 0;
     int nP = 0, clickLeft = 0, clickLen = 1;
-    std::array<float, 16> amp{}, dec{};
-    std::array<double, 16> ratio{}, re{}, im{};
+    std::array<float, 32> amp{}, dec{};
+    std::array<double, 32> ratio{}, re{}, im{};
     float clickAmp = 0, damp = 0, dampRate = 1;
     Biquad chp, clp;
     std::minstd_rand rng{ 99 };

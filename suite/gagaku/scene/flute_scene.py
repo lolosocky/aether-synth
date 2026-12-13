@@ -66,13 +66,16 @@ SLAT,_,_=mat("slat",(.2,.12,.06),.45,coat=.2)
 GOLDM,_,_=mat("goldm",(.85,.62,.25),.28,metal=1)
 # ---------- the flute: lacquered bamboo bound with cherry bark, lying on a cradle stand
 # ryūteki about 40 cm, 7 finger holes; komabue shorter and slimmer, 6 holes
-L,R,NH={'ryuteki':(.40,.0068,7),'komabue':(.36,.0058,6),'hichiriki':(.18,.0088,7)}[INST]
+L,R,NH={'ryuteki':(.40,.0068,7),'komabue':(.36,.0058,6),'hichiriki':(.18,.0088,7),'shakuhachi':(.545,.0145,4)}[INST]
 FZ=.162   # height of the flute's axis
 BARK,_,_=mat("bark",(.035,.016,.008),.3,coat=.8)
 REDL,_,_=mat("redlac",(.32,.025,.015),.25,coat=.6)
 BROC,b2,t2=mat("brocade",(.6,.42,.12),.45,metal=.6)
-BODY,_,_=mat("body",(.05,.024,.012),.22,coat=1)
-FL=cyl(R,L,(0,0,FZ),BODY,48,rot=(0,math.pi/2,0)); FL.name="flute"
+BODY,_,_=mat("body",(.05,.024,.012),.22,coat=1) if INST!='shakuhachi' else (bamboo("shakubody",.8),0,0)
+FL=cyl(R,L,(0,0,FZ),BODY,64,rot=(0,math.pi/2,0)); FL.name="flute"
+if INST=='shakuhachi':   # madake bamboo: slightly wider toward the root end (right)
+    for v in FL.data.vertices:
+        t=(v.co.z+L/2)/L; sc_=0.92+0.14*t; v.co.x*=sc_; v.co.y*=sc_
 if INST=='hichiriki':   # the hichiriki widens toward the reed end
     for v in FL.data.vertices:
         t=(v.co.z+L/2)/L   # local z runs along the pipe; 0 = head (left after rotation)
@@ -81,11 +84,15 @@ hx0=-L/2  # head end (left)
 if INST=='hichiriki':
     emb=hx0-.045   # the reed's tip stands in for the mouth hole
     holes=[hx0+.03+k*.0195 for k in range(NH)]
+elif INST=='shakuhachi':
+    emb=hx0+.006   # the blowing edge (utaguchi) at the top end
+    holes=[hx0+L*.59+k*L*.068 for k in range(NH)]
 else:
     emb=hx0+(.085 if INST=='ryuteki' else .075)
     holes=[hx0+L*(.43 if INST=='ryuteki' else .45)+k*(L*(.06 if INST=='ryuteki' else .062)) for k in range(NH)]
 # cherry-bark bindings: fine bands everywhere except at the holes
 xs=[hx0+.006+k*.0062 for k in range(int((L-.012)/.0062))]
+if INST=='shakuhachi': xs=[]   # no bark: bare bamboo with its nodes
 for x in xs:
     if INST=='hichiriki':
         if x<hx0+.014 or any(abs(x-h)<.0058 for h in holes): continue
@@ -93,7 +100,21 @@ for x in xs:
         cyl(rr*1.04,.0036,(x,0,FZ),BARK,40,rot=(0,math.pi/2,0)); continue
     if abs(x-emb)<.012 or any(abs(x-h)<.0085 for h in holes): continue
     cyl(R*1.045,.0036,(x,0,FZ),BARK,40,rot=(0,math.pi/2,0))
-if INST!='hichiriki':
+if INST=='shakuhachi':
+    # nodes along the bamboo, the root end's bulge and root nubs, the horn utaguchi and a lacquered inside
+    for f in (.12,.3,.47,.69,.86):
+        x=hx0+L*f; rr=R*(0.92+0.14*f)
+        cyl(rr*1.06,.007,(x,0,FZ),NODE,64,rot=(0,math.pi/2,0))
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=R*1.35,location=(L/2-.012,0,FZ),segments=48,ring_count=24)
+    bulb=bpy.context.object; bulb.scale=(1.3,1,1); bulb.data.materials.append(BAM); bpy.ops.object.shade_smooth()
+    random.seed(7)
+    for k in range(26):
+        a_=random.uniform(0,2*math.pi); x=L/2+random.uniform(-.026,.004)
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=.0016,location=(x,math.cos(a_)*R*1.55,FZ+math.sin(a_)*R*1.55),segments=10,ring_count=6)
+        bpy.context.object.data.materials.append(NODE)
+    HORN,_,_=mat("horn",(.03,.025,.02),.25,coat=.8)
+    cyl(R*.62,.003,(hx0-.0012,0,FZ),REDL,40,rot=(0,math.pi/2,0))
+elif INST!='hichiriki':
     # head: brocade-wrapped cap and a red lacquered end
     cyl(R*1.12,.03,(hx0+.015,0,FZ),BROC,48,rot=(0,math.pi/2,0))
     cyl(R*1.13,.003,(hx0+.0315,0,FZ),GOLDM,48,rot=(0,math.pi/2,0))
@@ -111,20 +132,22 @@ cyl(R*.72,.002,(L/2+.0005,0,FZ),REDL,32,rot=(0,math.pi/2,0))
 cyl(R*1.05,.006,(L/2-.003,0,FZ),BARK,40,rot=(0,math.pi/2,0))
 # embouchure and finger holes (oval, on top, red lacquer inside)
 def hole(x,rx,ry):
-    rr=R*(1.0+0.16*(1-(x-hx0)/L)) if INST=='hichiriki' else R
+    rr=R*(1.0+0.16*(1-(x-hx0)/L)) if INST=='hichiriki' else R*(0.92+0.14*(x-hx0)/L) if INST=='shakuhachi' else R
     o=cyl(1,.004,(x,0,FZ+rr*.93),REDL,24); o.scale=(rx,ry,1); return o
 if INST=='hichiriki':
     EMB=cyl(1,.004,(emb,0,FZ),REED,24,rot=(0,math.pi/2,0)); EMB.scale=(.0055,.0022,1)   # the reed's lips
+elif INST=='shakuhachi':
+    EMB=box(.012,.014,.004,(hx0+.006,0,FZ+R*.9),HORN); bevel(EMB,.0015)   # the horn insert on the blowing edge
 else:
     EMB=hole(emb,.0052,.0042)
-HO=[hole(h,.0041,.0037) if INST!='hichiriki' else hole(h,.0036,.0034) for h in holes]
+HO=[hole(h,.0041,.0037) if INST not in ('hichiriki','shakuhachi') else hole(h,.0036,.0034) if INST=='hichiriki' else hole(h,.0052,.0052) for h in holes]
 # cradle stand
-for x in ((-L*.32,L*.32) if INST!='hichiriki' else (-L*.3,L*.36)):
+for x in ((-L*.32,L*.32) if INST not in ('hichiriki','shakuhachi') else (-L*.3,L*.36) if INST=='hichiriki' else (-L*.33,L*.25)):
     s_=box(.03,.05,.04,(x,0,.128),LAC);bevel(s_,.004)
     c_=cyl(.011,.05,(x,0,FZ-R-.006),CLO,32,rot=(math.pi/2,0,0))
 pipes=HO+[rd if INST=='hichiriki' else EMB]   # ids: holes 1..NH, then the mouth hole (the whole reed on the hichiriki)
 # ---------- stand, cloth, room
-SL=1.0 if INST!='hichiriki' else .62
+SL={'hichiriki':.62,'shakuhachi':1.3}.get(INST,1.0)
 d=box(.5*SL,.15*SL,.1,(-.03*(SL<1),0,.05),LAC);bevel(d,.006)
 for sx in (-1,1):
     for sy in (-1,1):
@@ -146,6 +169,8 @@ cam=bpy.data.cameras.new("c");co=bpy.data.objects.new("c",cam);sc.collection.obj
 co.location=(0.0,-.5,.37);tgt=Vector((0.0,0,.15));cam.shift_x=.14;cam.shift_y=-.05
 if INST=='hichiriki':
     tgt=Vector((-.03,0,.15)); co.location=tgt+(Vector((0.0,-.5,.37))-Vector((0,0,.15)))*.62
+if INST=='shakuhachi':
+    tgt=Vector((0.0,0,.15)); co.location=tgt+(Vector((0.0,-.5,.37))-Vector((0,0,.15)))*1.3
 co.rotation_euler=(tgt-co.location).to_track_quat('-Z','Y').to_euler();cam.lens=30
 cam.dof.use_dof=True;cam.dof.focus_distance=(tgt-co.location).length;cam.dof.aperture_fstop=4
 def area(loc,energy,size,col,tg=(0,0,.3)):

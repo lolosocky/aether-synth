@@ -108,7 +108,7 @@ lgn_plugin(LGN_Pixel      LgPx "LGN Pixel"      pixel     "Instrument|Synth" pix
 lgn_plugin(LGN_Gagaku     LgGk "LGN Gagaku"     gagaku    "Instrument|Sampler" gagaku/GagakuPlugin.cpp INSTRUMENT)
 
 # LGN Gagaku's 3D stage: the rendered scene and its pipe map (gagaku/scene/*.py rebuilds them in Blender)
-juce_add_binary_data(GagakuData HEADER_NAME GagakuData.h NAMESPACE GagakuData SOURCES gagaku/assets/sho_scene.jpg gagaku/assets/sho_ids.png gagaku/assets/ryuteki_scene.jpg gagaku/assets/ryuteki_ids.png gagaku/assets/komabue_scene.jpg gagaku/assets/komabue_ids.png gagaku/assets/hichiriki_scene.jpg gagaku/assets/hichiriki_ids.png)
+juce_add_binary_data(GagakuData HEADER_NAME GagakuData.h NAMESPACE GagakuData SOURCES gagaku/assets/sho_scene.jpg gagaku/assets/sho_ids.png gagaku/assets/ryuteki_scene.jpg gagaku/assets/ryuteki_ids.png gagaku/assets/komabue_scene.jpg gagaku/assets/komabue_ids.png gagaku/assets/hichiriki_scene.jpg gagaku/assets/hichiriki_ids.png gagaku/assets/shakuhachi_scene.jpg gagaku/assets/shakuhachi_ids.png)
 set_target_properties(GagakuData PROPERTIES POSITION_INDEPENDENT_CODE ON)
 target_link_libraries(LGN_Gagaku PRIVATE GagakuData)
 target_link_libraries(LGN_Gagaku_host PRIVATE GagakuData)

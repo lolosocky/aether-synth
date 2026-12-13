@@ -1553,6 +1553,16 @@ static void testGagaku() {
         expect(std::abs(1200 * std::log2(late / hz)) < 8 && 1200 * std::log2(early / hz) < -100, "hichiriki B4 swoops up from under pitch (embai) and settles (" + std::to_string(1200 * std::log2(early / hz)) + " cents at 25 ms)");
         expect(h6 > 2 * h1 && h6 > h3, "hichiriki: the 3 kHz resonance outweighs a weak fundamental");
     }
+    {   // the shakuhachi: yuri vibrato eases in after the attack; the lower mode sounds faintly under an upper-register note
+        Flute f; f.prepare(48000, shakuhachi()); f.set.wander = 0; f.noteOn(79, 0.8f);
+        std::vector<float> L(96000), R(96000); f.render(L.data(), R.data(), 96000);
+        const double hz = 430.0 * std::pow(2.0, 10 / 12.0);
+        auto spread = [&](int from) { double lo = 1e9, hi = 0; for (int w = 0; w < 10; w++) { const double p = pitchOf(L, from + w * 1920, 1920, hz); lo = std::min(lo, p); hi = std::max(hi, p); } return 1200 * std::log2(hi / lo); };
+        const double early = spread(4800), late = spread(60000);
+        const double sub = 20 * std::log10(toneAt(L, 60000, 19200, hz / 2) / toneAt(L, 60000, 19200, hz));
+        expect(late > early + 4 && late > 8, "shakuhachi yuri eases in (" + std::to_string(early) + " -> " + std::to_string(late) + " cents)");
+        expect(sub < -35 && sub > -55, "shakuhachi: the lower mode an octave under, faint (" + std::to_string(sub) + " dB)");
+    }
     {   // keys beyond the flute's range fold in by octaves
         Flute f; f.prepare(48000, ryuteki());
         expect(f.fold(60) == 84 && f.fold(110) == 98 && f.fold(80) == 80, "keys outside the range fold in by octaves");

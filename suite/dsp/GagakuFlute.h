@@ -61,12 +61,12 @@ inline const FluteSpec& hichiriki() {
 // faintly (about -43 dB) an octave under overblown notes.
 inline const FluteSpec& shakuhachi() {
     static const FluteSpec s{ "shakuhachi", 62, 88,
-        {}, {}, 4.0f, 3.0f, 0.68f, 0.05f, 0.08f, 7500.0f, 0.12f, 0.12f,
+        {}, {}, 4.0f, 3.0f, 0.68f, 0.045f, 0.14f, 6200.0f, 0.12f, 0.12f,
         6, {}, 22.0f, 0.25f,
         4, { 66.0f, 75.0f, 81.0f, 87.0f },
         { { { -24.1f, -21.0f, -34.0f, -35.6f, -44.0f }, { -18.5f, -20.5f, -34.0f, -38.1f, -46.0f },
             { -16.8f, -27.1f, -35.4f, -42.9f, -50.0f }, { -28.3f, -21.6f, -37.7f, -38.1f, -46.0f } } },
-        9.0f, 4.6f, -43.0f, 74 };
+        13.0f, 4.6f, -43.0f, 74 };
     return s;
 }
 inline const FluteSpec& komabue() {

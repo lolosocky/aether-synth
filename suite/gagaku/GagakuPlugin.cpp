@@ -242,7 +242,7 @@ public:
         addDb(l, "level", "Level", -24, 6, 0);
         addBool(l, "turn", "Turn Breath", true);
         addBool(l, "pure", "Pure Sho Tuning", true);
-        addChoice(l, "inst", "Instrument", { "Sho", "Ryuteki", "Komabue", "Hichiriki" }, 0);
+        addChoice(l, "inst", "Instrument", { "Sho", "Ryuteki", "Komabue", "Hichiriki", "Shakuhachi" }, 0);
         // the flutes
         add(l, "fswell", "Flute Swell", skewRange(10, 800, 160), 180, "ms", 0);
         add(l, "glide", "Flute Slide", skewRange(10, 600, 120), 120, "ms", 0);
@@ -262,7 +262,7 @@ public:
     void prepareToPlay(double sr, int block) override {
         rate = sr;
         sho.prepare(sr);
-        ryu.prepare(sr, gk::ryuteki()); kom.prepare(sr, gk::komabue()); hich.prepare(sr, gk::hichiriki());
+        ryu.prepare(sr, gk::ryuteki()); kom.prepare(sr, gk::komabue()); hich.prepare(sr, gk::hichiriki()); shaku.prepare(sr, gk::shakuhachi());
         juce::dsp::ProcessSpec spec{ sr, (juce::uint32)juce::jmax(1, block), 2 };
         verb.prepare(spec); verb.reset();
         lpL = lpR = 0;
@@ -284,10 +284,10 @@ public:
         sho.set.pythagorean = p("pure") > 0.5f;
         sho.set.tune = p("tune");
         sho.flipBreath = p("turn") > 0.5f;
-        const int inst = juce::jlimit(0, 3, (int)p("inst"));
-        if (inst != instNow) { sho.allOff(); ryu.allOff(); kom.allOff(); hich.allOff(); keyPipe.fill(-1); pipeKeys.fill(0); instNow = inst; instShown.store(inst); }
+        const int inst = juce::jlimit(0, 4, (int)p("inst"));
+        if (inst != instNow) { sho.allOff(); ryu.allOff(); kom.allOff(); hich.allOff(); shaku.allOff(); keyPipe.fill(-1); pipeKeys.fill(0); instNow = inst; instShown.store(inst); }
         hich.set.scoop = p("embai");
-        for (auto* f : { &ryu, &kom, &hich }) {
+        for (auto* f : { &ryu, &kom, &hich, &shaku }) {
             f->set.tune = p("tune");
             f->set.air = p("air") / 100.0f * (0.5f / 0.3f);     // the default 30% is the measured breath
             f->set.attack = p("fswell") / 1000.0f;
@@ -317,7 +317,7 @@ public:
         pressureNow.store(sho.set.pressure);
     }
     // the flute that's playing, or nullptr when the shō is
-    gk::Flute* flute() { return instNow == 1 ? &ryu : instNow == 2 ? &kom : instNow == 3 ? &hich : nullptr; }
+    gk::Flute* flute() { return instNow == 1 ? &ryu : instNow == 2 ? &kom : instNow == 3 ? &hich : instNow == 4 ? &shaku : nullptr; }
 
     juce::AudioProcessorEditor* createEditor() override;
 
@@ -339,7 +339,7 @@ public:
     int sampledPipes = 0, zoneCount = 0;
 
     gk::Sho sho;
-    gk::Flute ryu, kom, hich;
+    gk::Flute ryu, kom, hich, shaku;
     std::atomic<int> instShown{ 0 };
     std::atomic<int> breathNow{ 1 };
     std::atomic<float> pressureNow{ 1 };
@@ -357,7 +357,7 @@ private:
         if (auto* f = flute()) {
             if (m.isNoteOn()) f->noteOn(m.getNoteNumber(), m.getFloatVelocity());
             else if (m.isNoteOff()) f->noteOff(m.getNoteNumber());
-            else if (m.isController() && m.getControllerNumber() == 1) { const float v = juce::jmax(0.05f, m.getControllerValue() / 127.0f); ryu.set.pressure = kom.set.pressure = hich.set.pressure = v; sho.set.pressure = v; }
+            else if (m.isController() && m.getControllerNumber() == 1) { const float v = juce::jmax(0.05f, m.getControllerValue() / 127.0f); ryu.set.pressure = kom.set.pressure = hich.set.pressure = shaku.set.pressure = v; sho.set.pressure = v; }
             else if (m.isAllNotesOff() || m.isAllSoundOff()) f->allOff();
             return;
         }
@@ -381,7 +381,7 @@ private:
             sho.allOff(); keyPipe.fill(-1); pipeKeys.fill(0);
         }
     }
-    void renderAll(float* L, float* R, int len) { sho.render(L, R, len); ryu.render(L, R, len); kom.render(L, R, len); hich.render(L, R, len); }
+    void renderAll(float* L, float* R, int len) { sho.render(L, R, len); ryu.render(L, R, len); kom.render(L, R, len); hich.render(L, R, len); shaku.render(L, R, len); }
     void render(float* L, float* R, int at, int len) {
         if (R) { renderAll(L + at, R + at, len); return; }
         // mono: render the right side into scratch and fold it in
@@ -512,13 +512,15 @@ private:
 struct ShoArt : StageArt { ShoArt() : StageArt(GagakuData::sho_scene_jpg, GagakuData::sho_scene_jpgSize, GagakuData::sho_ids_png, GagakuData::sho_ids_pngSize, gk::kPipes) {} };
 struct RyutekiArt : StageArt { RyutekiArt() : StageArt(GagakuData::ryuteki_scene_jpg, GagakuData::ryuteki_scene_jpgSize, GagakuData::ryuteki_ids_png, GagakuData::ryuteki_ids_pngSize, 8) {} };
 struct HichirikiArt : StageArt { HichirikiArt() : StageArt(GagakuData::hichiriki_scene_jpg, GagakuData::hichiriki_scene_jpgSize, GagakuData::hichiriki_ids_png, GagakuData::hichiriki_ids_pngSize, 8) {} };
+struct ShakuhachiArt : StageArt { ShakuhachiArt() : StageArt(GagakuData::shakuhachi_scene_jpg, GagakuData::shakuhachi_scene_jpgSize, GagakuData::shakuhachi_ids_png, GagakuData::shakuhachi_ids_pngSize, 5) {} };
 struct KomabueArt : StageArt { KomabueArt() : StageArt(GagakuData::komabue_scene_jpg, GagakuData::komabue_scene_jpgSize, GagakuData::komabue_ids_png, GagakuData::komabue_ids_pngSize, 7) {} };
 
 // How many finger holes stand open for a note: they open from the foot end as the scale climbs (the simple
 // pattern; real gagaku fingerings add cross-fingerings and half-holes this picture doesn't show).
 int openHoles(int midi, int lowest, int holes) {
-    static const int ryu[] = { 0, 2, 4, 6, 7, 9, 11 }, koma[] = { 0, 2, 4, 5, 7, 9 };
-    const int* deg = holes == 7 ? ryu : koma; const int n = holes == 7 ? 7 : 6;
+    // shakuhachi (4 front holes): ro, tsu, re, chi, ri - the minor-pentatonic steps of its basic fingering
+    static const int ryu[] = { 0, 2, 4, 6, 7, 9, 11 }, koma[] = { 0, 2, 4, 5, 7, 9 }, shaku[] = { 0, 3, 5, 7, 10 };
+    const int* deg = holes == 7 ? ryu : holes == 6 ? koma : shaku; const int n = holes == 7 ? 7 : holes == 6 ? 6 : 5;
     const int off = ((midi - lowest) % 12 + 12) % 12;
     int open = 0; for (int i = 0; i < n; i++) if (deg[i] <= off) open = i;
     return open;
@@ -676,7 +678,7 @@ public:
         for (int i = 0; i < 14; i++) {
             auto* b = tabs.add(new juce::TextButton(utf(tabLabels[i])));
             const juce::String nm(tabNames[i]);
-            const int inst = nm == "Sho" ? 0 : nm == "Ryuteki" ? 1 : nm == "Komabue" ? 2 : nm == "Hichiriki" ? 3 : -1;
+            const int inst = nm == "Sho" ? 0 : nm == "Ryuteki" ? 1 : nm == "Komabue" ? 2 : nm == "Hichiriki" ? 3 : nm == "Shakuhachi" ? 4 : -1;
             tabInst.push_back(inst);
             b->setEnabled(inst >= 0);
             b->setTooltip(inst >= 0 ? juce::String() : juce::String("Being built: modeled from real recordings, one instrument at a time"));
@@ -763,8 +765,8 @@ public:
     } content;
 
 private:
-    const StageArt& stage() const { return mode == 1 ? (const StageArt&)*ryuArt : mode == 2 ? (const StageArt&)*komaArt : mode == 3 ? (const StageArt&)*hichArt : (const StageArt&)*art; }
-    static const gk::FluteSpec& specFor(int m) { return m == 1 ? gk::ryuteki() : m == 2 ? gk::komabue() : gk::hichiriki(); }
+    const StageArt& stage() const { return mode == 1 ? (const StageArt&)*ryuArt : mode == 2 ? (const StageArt&)*komaArt : mode == 3 ? (const StageArt&)*hichArt : mode == 4 ? (const StageArt&)*shakuArt : (const StageArt&)*art; }
+    static const gk::FluteSpec& specFor(int m) { return m == 1 ? gk::ryuteki() : m == 2 ? gk::komabue() : m == 3 ? gk::hichiriki() : gk::shakuhachi(); }
     void paintContent(juce::Graphics& g) {
         const auto& a = stage();
         if (a.scene.isValid()) g.drawImage(a.scene, juce::Rectangle<float>(0, 0, kW, kH), juce::RectanglePlacement::stretchToFit);
@@ -842,7 +844,7 @@ private:
     // ---- flute mode
     void paintFlute(juce::Graphics& g, const StageArt& a, float sx) {
         const auto& spec = specFor(mode);
-        const int holes = mode == 2 ? 6 : 7, note = fluteNote;
+        const int holes = mode == 2 ? 6 : mode == 4 ? 4 : 7, note = fluteNote;
         // open holes glow (they open from the foot end, the right as drawn); the mouth hole glows while it sounds
         if (note >= 0) {
             const int open = openHoles(note, spec.lo, holes);
@@ -858,15 +860,16 @@ private:
             g.setFont(f); g.setColour(juce::Colour(0x99000000)); g.drawText(t, r.translated(0, 2), juce::Justification::centredLeft);
             g.setColour(c); g.drawText(t, r, juce::Justification::centredLeft);
         };
-        const bool ryu = mode == 1, hichi = mode == 3;
-        const juce::String name = hichi ? utf(u8"Hichiriki 篳篥") : ryu ? utf(u8"Ryūteki 龍笛") : utf(u8"Komabue 高麗笛");
+        const bool ryu = mode == 1, hichi = mode == 3, shak = mode == 4;
+        const juce::String name = shak ? utf(u8"Shakuhachi 尺八") : hichi ? utf(u8"Hichiriki 篳篥") : ryu ? utf(u8"Ryūteki 龍笛") : utf(u8"Komabue 高麗笛");
         shadowText("Now sounding", sans(13), kDim, { 32, 116, 300, 18 });
         if (note >= 0) {
             shadowText(noteName(note), sans(44, true), juce::Colour(0xffffd98a), { 30, 134, 560, 52 });
             const bool high = note >= (ryu ? 86 : 88);
-            shadowText(name + juce::String::fromUTF8(u8" · ") + (hichi ? "double reed" : high ? "high register (seme)" : "low register (fukura)"), serif(21), kInk, { 32, 186, 560, 28 });
+            const juce::String reg = shak ? (note >= spec.overblowFrom ? "upper register (kan)" : "low register (otsu)") : hichi ? "double reed" : high ? "high register (seme)" : "low register (fukura)";
+            shadowText(name + juce::String::fromUTF8(u8" · ") + reg, serif(21), kInk, { 32, 186, 560, 28 });
         } else {
-            shadowText(utf(hichi ? u8"篳篥" : ryu ? u8"龍笛" : u8"高麗笛"), sans(44, true), juce::Colour(0xffffd98a), { 30, 134, 560, 52 });
+            shadowText(utf(shak ? u8"尺八" : hichi ? u8"篳篥" : ryu ? u8"龍笛" : u8"高麗笛"), sans(44, true), juce::Colour(0xffffd98a), { 30, 134, 560, 52 });
             shadowText(name, serif(21), kInk, { 32, 186, 560, 28 });
         }
         shadowText(juce::String::fromUTF8(u8"One voice · hold a key and play the next to slide · A = ") + juce::String(proc.apvts.getRawParameterValue("tune")->load(), 1) + " Hz",
@@ -875,7 +878,9 @@ private:
         card(g, roomCard, "Room and tone");
         card(g, soundCard, hichi ? "How this reed is made" : "How this flute is made");
         g.setColour(kDim); g.setFont(sans(12));
-        g.drawFittedText(juce::String::fromUTF8(hichi
+        g.drawFittedText(juce::String::fromUTF8(shak
+            ? u8"Modeled from Goro Yamaguchi's solo honkyoku Kokū Reibo, 480 notes measured: overtones by register, breath, yuri vibrato and the faint lower octave under high notes. Holes show the basic ro-tsu-re-chi-ri fingering."
+            : hichi
             ? u8"Modeled from the hichiriki's solo in the prelude of a recorded Etenraku, measured around the shō's held notes: the reed's resonances, its breath and the embai swoop into each note."
             : ryu
             ? u8"Modeled from the ryūteki's solo opening of a recorded Ryōō: overtones, breath and pitch wander measured note by note. Holes show the simple open-as-you-climb pattern."
@@ -939,7 +944,7 @@ private:
         if (m != mode) applyMode(m);
         breathShown += (proc.pressureNow.load() - breathShown) * 0.3f;
         if (mode != 0) {
-            const int n = (mode == 1 ? proc.ryu : mode == 2 ? proc.kom : proc.hich).soundingNote.load();
+            const int n = (mode == 1 ? proc.ryu : mode == 2 ? proc.kom : mode == 3 ? proc.hich : proc.shaku).soundingNote.load();
             if (n != fluteNote) { fluteNote = n; keys.fluteNote = n; keys.repaint(); content.repaint(); }
             return;
         }
@@ -959,6 +964,7 @@ private:
     juce::SharedResourcePointer<RyutekiArt> ryuArt;
     juce::SharedResourcePointer<KomabueArt> komaArt;
     juce::SharedResourcePointer<HichirikiArt> hichArt;
+    juce::SharedResourcePointer<ShakuhachiArt> shakuArt;
     std::unique_ptr<Knob> embaiDial;
     juce::OwnedArray<Knob> fluteDials, roomDials;
     juce::Rectangle<float> playCard, roomCard;

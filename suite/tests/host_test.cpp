@@ -564,17 +564,17 @@ int main(int argc, char** argv) {
                     for (auto* q : proc.getParameters()) if (q->getName(64) == nm) return q;
                     return nullptr;
                 };
-                for (int inst : { 1, 2, 3 }) {
+                for (int inst : { 1, 2, 3, 4 }) {
                     if (auto* prm = dynamic_cast<juce::RangedAudioParameter*>(findParam(*p, "Instrument"))) prm->setValueNotifyingHost(prm->convertTo0to1((float)inst));
                     midi.clear(); p->processBlock(buf, midi);
-                    midi.addEvent(juce::MidiMessage::noteOn(1, inst == 1 ? 86 : inst == 2 ? 90 : 71, (juce::uint8)100), 0);
+                    midi.addEvent(juce::MidiMessage::noteOn(1, inst == 1 ? 86 : inst == 2 ? 90 : inst == 3 ? 71 : 69, (juce::uint8)100), 0);
                     float pk = 0;
                     for (int k = 0; k < 60; k++) { p->processBlock(buf, midi); midi.clear(); if (k > 20) pk = juce::jmax(pk, buf.getMagnitude(0, buf.getNumSamples())); }
                     juce::Thread::sleep(40); juce::Timer::callPendingTimersSynchronously();
                     if (!(pk > 0.02f && pk < 1.0f)) { std::cout << "  FAIL flute " << inst << " level " << pk << "\n"; failures++; }
                     else std::cout << "  flute " << inst << " sounds, peak " << juce::Decibels::gainToDecibels(pk) << " dBFS\n";
                     const auto shot = ed->createComponentSnapshot(ed->getLocalBounds(), true, 2.0f);
-                    const auto ff = dir.getChildFile(juce::String("lgn-gagaku-") + (inst == 1 ? "ryuteki" : inst == 2 ? "komabue" : "hichiriki") + ".png"); ff.deleteFile();
+                    const auto ff = dir.getChildFile(juce::String("lgn-gagaku-") + (inst == 1 ? "ryuteki" : inst == 2 ? "komabue" : inst == 3 ? "hichiriki" : "shakuhachi") + ".png"); ff.deleteFile();
                     { juce::FileOutputStream os(ff); juce::PNGImageFormat().writeImageToStream(shot, os); }
                     midi.addEvent(juce::MidiMessage::allNotesOff(1), 0); p->processBlock(buf, midi); midi.clear();
                 }

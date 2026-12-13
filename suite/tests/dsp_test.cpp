@@ -1543,6 +1543,16 @@ static void testGagaku() {
         f.noteOff(91); std::fill(L.begin(), L.end(), 0.0f); f.render(L.data(), R.data(), 24000);
         expect(f.soundingNote.load() == 88 && std::abs(1200 * std::log2(pitchOf(L, 12000, 9600, 430.0 * std::pow(2.0, 19 / 12.0)) / (430.0 * std::pow(2.0, 19 / 12.0)))) < 8, "letting go slides back to the held key");
     }
+    {   // the hichiriki: a double reed's full harmonic series with its strongest resonance near 3 kHz, and the
+        // embai: a fresh note starts well under pitch and swoops up into it
+        Flute f; f.prepare(48000, hichiriki()); f.set.wander = 0; f.noteOn(71, 0.8f);
+        std::vector<float> L(96000), R(96000); f.render(L.data(), R.data(), 96000);
+        const double hz = 430.0 * std::pow(2.0, 2 / 12.0);
+        const double early = pitchOf(L, 1200, 2400, hz * std::pow(2.0, -150 / 1200.0)), late = pitchOf(L, 60000, 19200, hz);
+        const double h1 = toneAt(L, 60000, 19200, late), h6 = toneAt(L, 60000, 19200, 6 * late), h3 = toneAt(L, 60000, 19200, 3 * late);
+        expect(std::abs(1200 * std::log2(late / hz)) < 8 && 1200 * std::log2(early / hz) < -100, "hichiriki B4 swoops up from under pitch (embai) and settles (" + std::to_string(1200 * std::log2(early / hz)) + " cents at 25 ms)");
+        expect(h6 > 2 * h1 && h6 > h3, "hichiriki: the 3 kHz resonance outweighs a weak fundamental");
+    }
     {   // keys beyond the flute's range fold in by octaves
         Flute f; f.prepare(48000, ryuteki());
         expect(f.fold(60) == 84 && f.fold(110) == 98 && f.fold(80) == 80, "keys outside the range fold in by octaves");

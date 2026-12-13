@@ -28,6 +28,14 @@ struct FluteSpec {
     int harmonics = 6;
     std::array<float, 9> env{};
     float scoopCents = 25, scoopTime = 0.08f;   // fresh notes start this flat and rise into pitch
+    // overtones measured by register (MIDI centres, harmonics 2..6 in dB under the fundamental), used instead of
+    // at84/slope when the register changes the balance unevenly (the shakuhachi)
+    int regs = 0;
+    std::array<float, 4> regMidi{};
+    std::array<std::array<float, 5>, 4> regH{};
+    float vibCents = 0, vibHz = 5.2f;           // the player's own vibrato (shakuhachi yuri), eased in after the attack
+    float subOctaveDb = -200;                   // the pipe's lower mode heard faintly under overblown notes
+    int overblowFrom = 200;                     // MIDI note where the upper register starts
 };
 // centres of the measured bands 300-500, 500-700, 700-1000, 1000-1400, 1400-2000, 2000-2800, 2800-4000, 4000-5600, 5600-8000 Hz
 inline const std::array<float, 9>& kEnvHz() { static const std::array<float, 9> c{ 387, 592, 837, 1183, 1673, 2366, 3347, 4733, 6693 }; return c; }
@@ -43,8 +51,22 @@ inline const FluteSpec& ryuteki() {
 // 800 Hz, a dip at 1-2 kHz and a steep fall above 5.6 kHz. Notes swoop up into pitch (embai).
 inline const FluteSpec& hichiriki() {
     static const FluteSpec s{ "hichiriki", 64, 81,
-        {}, {}, 6.0f, 4.3f, 1.0f, 0.012f, 0.0f, 6000.0f, 0.06f, 0.15f,
-        24, { -26.3f, -20.4f, -14.0f, -23.6f, -22.1f, -20.7f, -10.6f, -22.1f, -30.9f }, 110.0f, 0.16f };
+        {}, {}, 6.0f, 4.3f, 1.0f, 0.03f, 0.0f, 7500.0f, 0.06f, 0.25f,
+        24, { -26.3f, -20.4f, -14.0f, -23.6f, -22.1f, -20.7f, -10.6f, -22.1f, -30.9f }, 220.0f, 0.3f };
+    return s;
+}
+// Shakuhachi: measured from Goro Yamaguchi's solo honkyoku Kokū Reibo, note by note (480 notes, D4 to D#6).
+// Breathier than the gagaku flutes, with uneven overtones across registers, yuri (vibrato ~4.6 Hz, about
+// +-9 cents) on held notes, notes that start ~20 cents flat and settle in ~0.4 s, and the lower mode sounding
+// faintly (about -43 dB) an octave under overblown notes.
+inline const FluteSpec& shakuhachi() {
+    static const FluteSpec s{ "shakuhachi", 62, 88,
+        {}, {}, 4.0f, 3.0f, 0.68f, 0.05f, 0.08f, 7500.0f, 0.12f, 0.12f,
+        6, {}, 22.0f, 0.25f,
+        4, { 66.0f, 75.0f, 81.0f, 87.0f },
+        { { { -24.1f, -21.0f, -34.0f, -35.6f, -44.0f }, { -18.5f, -20.5f, -34.0f, -38.1f, -46.0f },
+            { -16.8f, -27.1f, -35.4f, -42.9f, -50.0f }, { -28.3f, -21.6f, -37.7f, -38.1f, -46.0f } } },
+        9.0f, 4.6f, -43.0f, 74 };
     return s;
 }
 inline const FluteSpec& komabue() {
@@ -61,6 +83,7 @@ struct FluteSettings {
     float glide = -1;            // seconds; -1 = the instrument's own
     float wander = 1.0f;         // pitch wander, 1 = as measured
     float vibrato = 0.0f;        // mod wheel vibrato depth 0..1 (gagaku flutes don't use it; for other music)
+    float scoop = -1;            // cents a fresh note starts under pitch (the hichiriki's embai); -1 = the instrument's own
     float pressure = 0.8f;       // breath controller (CC1 / velocity)
 };
 
@@ -88,7 +111,7 @@ public:
         stack.push_back({ midi, m });
         vel = velocity;
         if (gate && env > 0.05f) startGlide(m);
-        else { cur = tgt = m; glideT = 1; pitchNow = (float)m; scoop = sp->scoopCents / 100.0f; gate = true; }
+        else { cur = tgt = m; glideT = 1; pitchNow = (float)m; scoop = (set.scoop >= 0 ? set.scoop : sp->scoopCents) / 100.0f; gate = true; noteAge = 0; }
         gate = true; soundingNote.store(m);
     }
     void noteOff(int midi) {
@@ -115,6 +138,10 @@ public:
             double s = 0;
             ph += step; if (ph >= 1) ph -= 1;
             for (int h = 0; h < nh; h++) s += amp[(size_t)h] * std::sin(2 * 3.14159265358979 * ph * (h + 1) + h * 0.9);
+            if (subAmp > 0) {   // the lower mode an octave down (and its 3rd harmonic), faint under an overblown note
+                ph2 += step * 0.5; if (ph2 >= 1) ph2 -= 1;
+                s += subAmp * (std::sin(2 * 3.14159265358979 * ph2) + std::sin(2 * 3.14159265358979 * ph2 * 3 + 1.1));
+            }
             const float w = u(rng);
             const float broad = blp.tick(bhp.tick(w));
             const float bore = boreBp.tick(w);
@@ -145,8 +172,10 @@ private:
             pitchNow = from + (tgt - from) * e;
         } else pitchNow = (float)tgt;
         scoop *= std::exp(-(float)(32.0 / sr) / sp->scoopTime);   // fresh notes start flat and settle into pitch
-        vibPh += 32.0 / sr * 5.2; if (vibPh > 1) vibPh -= 1;
-        const float cents = wobF.fm * (sp->wanderCents / 4.0f) * set.wander + set.vibrato * 18.0f * (float)std::sin(2 * 3.14159265358979 * vibPh);
+        vibPh += 32.0 / sr * (sp->vibCents > 0 ? sp->vibHz : 5.2); if (vibPh > 1) vibPh -= 1;
+        noteAge += (float)(32.0 / sr);
+        const float yuri = sp->vibCents * std::clamp((noteAge - 0.25f) / 0.5f, 0.0f, 1.0f);   // eases in after the attack
+        const float cents = wobF.fm * (sp->wanderCents / 4.0f) * set.wander + (set.vibrato * 18.0f + yuri) * (float)std::sin(2 * 3.14159265358979 * vibPh);
         const double hz = set.tune * std::pow(2.0, (pitchNow - scoop - 69 + cents / 100.0) / 12.0);
         step = hz / sr;
         // overtones from the measured tables, brighter with more breath
@@ -163,16 +192,23 @@ private:
                 else if (f >= c[8]) db = sp->env[8] - 18.0f * (lf - std::log2((float)c[8]));
                 else { size_t k = 0; while (k < 7 && f > c[k + 1]) k++; const float a = (lf - std::log2(c[k])) / (std::log2(c[k + 1]) - std::log2(c[k])); db = sp->env[k] + a * (sp->env[k + 1] - sp->env[k]); }
                 db += (set.pressure - 0.8f) * 6.0f * std::log2((float)(h + 1));
-                amp[(size_t)h] = f < sr * 0.45 ? std::pow(10.0f, (db + 13.5f) / 20.0f) * 0.45f : 0.0f;
+                amp[(size_t)h] = f < sr * 0.45 ? std::pow(10.0f, (db + 13.5f) / 20.0f) * 0.2f : 0.0f;
             }
         } else {
             amp[0] = 1;
             for (int h = 1; h < 6; h++) {
-                float db = sp->at84[(size_t)h - 1] + sp->slope[(size_t)h - 1] * std::clamp(m - 84.0f, -12.0f, 18.0f);
+                float db;
+                if (sp->regs > 0) {   // measured per register, interpolated between register centres
+                    const auto& c = sp->regMidi; int k = 0;
+                    while (k < sp->regs - 2 && m > c[(size_t)k + 1]) k++;
+                    const float a = std::clamp((m - c[(size_t)k]) / (c[(size_t)k + 1] - c[(size_t)k]), 0.0f, 1.0f);
+                    db = sp->regH[(size_t)k][(size_t)h - 1] + a * (sp->regH[(size_t)k + 1][(size_t)h - 1] - sp->regH[(size_t)k][(size_t)h - 1]);
+                } else db = sp->at84[(size_t)h - 1] + sp->slope[(size_t)h - 1] * std::clamp(m - 84.0f, -12.0f, 18.0f);
                 db += (set.pressure - 0.8f) * 8.0f * h / 2.0f;
                 amp[(size_t)h] = (h + 1) * hz < sr * 0.45 ? std::pow(10.0f, db / 20.0f) : 0.0f;
             }
         }
+        subAmp = m >= sp->overblowFrom ? std::pow(10.0f, sp->subOctaveDb / 20.0f) : 0.0f;
         gNow = std::pow(10.0f, wobA.am * (sp->amDb / 1.0f) / 20.0f);
         level = 0.22f * (0.35f + 0.65f * vel) * (0.4f + 0.6f * set.pressure);
         nb = nbBase * set.air * 2.0f; nbo = nboBase * set.air * 2.0f;
@@ -187,6 +223,8 @@ private:
     float nb = 0, nbo = 0, nbBase = 0.03f, nboBase = 0.05f;
     std::array<float, 32> amp{};
     int nh = 6;
+    float subAmp = 0, noteAge = 0;
+    double ph2 = 0;
     uint32_t ctl = 0;
     Wobble wobA, wobF;
     Biquad bhp, blp, boreBp;

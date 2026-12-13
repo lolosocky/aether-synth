@@ -242,12 +242,13 @@ public:
         addDb(l, "level", "Level", -24, 6, 0);
         addBool(l, "turn", "Turn Breath", true);
         addBool(l, "pure", "Pure Sho Tuning", true);
-        addChoice(l, "inst", "Instrument", { "Sho", "Ryuteki", "Komabue" }, 0);
+        addChoice(l, "inst", "Instrument", { "Sho", "Ryuteki", "Komabue", "Hichiriki" }, 0);
         // the flutes
         add(l, "fswell", "Flute Swell", skewRange(10, 800, 160), 180, "ms", 0);
         add(l, "glide", "Flute Slide", skewRange(10, 600, 120), 120, "ms", 0);
         add(l, "wander", "Pitch Wander", { 0, 200, 1 }, 100, "%", 0);
         addPct(l, "vib", "Vibrato", 0);
+        add(l, "embai", "Hichiriki Embai", { 0, 400, 1 }, 220, "cents", 0);
         return l;
     }
     bool acceptsMidi() const override { return true; }
@@ -261,7 +262,7 @@ public:
     void prepareToPlay(double sr, int block) override {
         rate = sr;
         sho.prepare(sr);
-        ryu.prepare(sr, gk::ryuteki()); kom.prepare(sr, gk::komabue());
+        ryu.prepare(sr, gk::ryuteki()); kom.prepare(sr, gk::komabue()); hich.prepare(sr, gk::hichiriki());
         juce::dsp::ProcessSpec spec{ sr, (juce::uint32)juce::jmax(1, block), 2 };
         verb.prepare(spec); verb.reset();
         lpL = lpR = 0;
@@ -283,9 +284,10 @@ public:
         sho.set.pythagorean = p("pure") > 0.5f;
         sho.set.tune = p("tune");
         sho.flipBreath = p("turn") > 0.5f;
-        const int inst = juce::jlimit(0, 2, (int)p("inst"));
-        if (inst != instNow) { sho.allOff(); ryu.allOff(); kom.allOff(); keyPipe.fill(-1); pipeKeys.fill(0); instNow = inst; instShown.store(inst); }
-        for (auto* f : { &ryu, &kom }) {
+        const int inst = juce::jlimit(0, 3, (int)p("inst"));
+        if (inst != instNow) { sho.allOff(); ryu.allOff(); kom.allOff(); hich.allOff(); keyPipe.fill(-1); pipeKeys.fill(0); instNow = inst; instShown.store(inst); }
+        hich.set.scoop = p("embai");
+        for (auto* f : { &ryu, &kom, &hich }) {
             f->set.tune = p("tune");
             f->set.air = p("air") / 100.0f * (0.5f / 0.3f);     // the default 30% is the measured breath
             f->set.attack = p("fswell") / 1000.0f;
@@ -315,7 +317,7 @@ public:
         pressureNow.store(sho.set.pressure);
     }
     // the flute that's playing, or nullptr when the shō is
-    gk::Flute* flute() { return instNow == 1 ? &ryu : instNow == 2 ? &kom : nullptr; }
+    gk::Flute* flute() { return instNow == 1 ? &ryu : instNow == 2 ? &kom : instNow == 3 ? &hich : nullptr; }
 
     juce::AudioProcessorEditor* createEditor() override;
 
@@ -337,7 +339,7 @@ public:
     int sampledPipes = 0, zoneCount = 0;
 
     gk::Sho sho;
-    gk::Flute ryu, kom;
+    gk::Flute ryu, kom, hich;
     std::atomic<int> instShown{ 0 };
     std::atomic<int> breathNow{ 1 };
     std::atomic<float> pressureNow{ 1 };
@@ -355,7 +357,7 @@ private:
         if (auto* f = flute()) {
             if (m.isNoteOn()) f->noteOn(m.getNoteNumber(), m.getFloatVelocity());
             else if (m.isNoteOff()) f->noteOff(m.getNoteNumber());
-            else if (m.isController() && m.getControllerNumber() == 1) { const float v = juce::jmax(0.05f, m.getControllerValue() / 127.0f); ryu.set.pressure = kom.set.pressure = v; sho.set.pressure = v; }
+            else if (m.isController() && m.getControllerNumber() == 1) { const float v = juce::jmax(0.05f, m.getControllerValue() / 127.0f); ryu.set.pressure = kom.set.pressure = hich.set.pressure = v; sho.set.pressure = v; }
             else if (m.isAllNotesOff() || m.isAllSoundOff()) f->allOff();
             return;
         }
@@ -379,7 +381,7 @@ private:
             sho.allOff(); keyPipe.fill(-1); pipeKeys.fill(0);
         }
     }
-    void renderAll(float* L, float* R, int len) { sho.render(L, R, len); ryu.render(L, R, len); kom.render(L, R, len); }
+    void renderAll(float* L, float* R, int len) { sho.render(L, R, len); ryu.render(L, R, len); kom.render(L, R, len); hich.render(L, R, len); }
     void render(float* L, float* R, int at, int len) {
         if (R) { renderAll(L + at, R + at, len); return; }
         // mono: render the right side into scratch and fold it in
@@ -509,6 +511,7 @@ private:
 // The shō, and the flutes lying on their stands (parts: finger holes from the head end, then the mouth hole)
 struct ShoArt : StageArt { ShoArt() : StageArt(GagakuData::sho_scene_jpg, GagakuData::sho_scene_jpgSize, GagakuData::sho_ids_png, GagakuData::sho_ids_pngSize, gk::kPipes) {} };
 struct RyutekiArt : StageArt { RyutekiArt() : StageArt(GagakuData::ryuteki_scene_jpg, GagakuData::ryuteki_scene_jpgSize, GagakuData::ryuteki_ids_png, GagakuData::ryuteki_ids_pngSize, 8) {} };
+struct HichirikiArt : StageArt { HichirikiArt() : StageArt(GagakuData::hichiriki_scene_jpg, GagakuData::hichiriki_scene_jpgSize, GagakuData::hichiriki_ids_png, GagakuData::hichiriki_ids_pngSize, 8) {} };
 struct KomabueArt : StageArt { KomabueArt() : StageArt(GagakuData::komabue_scene_jpg, GagakuData::komabue_scene_jpgSize, GagakuData::komabue_ids_png, GagakuData::komabue_ids_pngSize, 7) {} };
 
 // How many finger holes stand open for a note: they open from the foot end as the scale climbs (the simple
@@ -603,7 +606,7 @@ public:
     int kKeyLo = 65, kKeyHi = 95;
     void setFlute(bool on, int lo, int hi) {
         flute = on; rangeLo = lo; rangeHi = hi;
-        if (on) { kKeyLo = 72; kKeyHi = 103; } else { kKeyLo = 65; kKeyHi = 95; }
+        if (on) { kKeyLo = lo / 12 * 12; kKeyHi = kKeyLo + 31; } else { kKeyLo = 65; kKeyHi = 95; }
         repaint();
     }
     void paint(juce::Graphics& g) override {
@@ -673,7 +676,7 @@ public:
         for (int i = 0; i < 14; i++) {
             auto* b = tabs.add(new juce::TextButton(utf(tabLabels[i])));
             const juce::String nm(tabNames[i]);
-            const int inst = nm == "Sho" ? 0 : nm == "Ryuteki" ? 1 : nm == "Komabue" ? 2 : -1;
+            const int inst = nm == "Sho" ? 0 : nm == "Ryuteki" ? 1 : nm == "Komabue" ? 2 : nm == "Hichiriki" ? 3 : -1;
             tabInst.push_back(inst);
             b->setEnabled(inst >= 0);
             b->setTooltip(inst >= 0 ? juce::String() : juce::String("Being built: modeled from real recordings, one instrument at a time"));
@@ -696,6 +699,8 @@ public:
         for (auto& [id, name] : knobs) content.addAndMakeVisible(dials.add(new Knob(proc.apvts, id, name)));
         const std::pair<const char*, const char*> fk[] = { { "air", "Air" }, { "fswell", "Swell" }, { "glide", "Slide" }, { "wander", "Wander" }, { "vib", "Vibrato" } };
         for (auto& [id, name] : fk) content.addChildComponent(fluteDials.add(new Knob(proc.apvts, id, name)));
+        embaiDial = std::make_unique<Knob>(proc.apvts, "embai", "Embai");
+        content.addChildComponent(*embaiDial);
         const std::pair<const char*, const char*> rk[] = { { "hall", "Hall" }, { "distance", "Distance" }, { "tune", "Tuning" } };
         for (auto& [id, name] : rk) content.addChildComponent(roomDials.add(new Knob(proc.apvts, id, name)));
         turn.setButtonText("Turn breath between chords");
@@ -739,6 +744,7 @@ public:
         // flute mode: articulation card where the chords are, room card below
         playCard = { (float)cx, 108, (float)cw, 176 };
         for (int i = 0; i < fluteDials.size(); i++) fluteDials[i]->setBounds(cx + 12 + i * 63, 108 + 50, 63, 100);
+        embaiDial->setBounds(fluteDials[4]->getBounds());   // the hichiriki's swoop sits where the flutes' vibrato does
         roomCard = { (float)cx, 292, (float)cw, 164 };
         for (int i = 0; i < roomDials.size(); i++) roomDials[i]->setBounds(cx + 30 + i * 96, 292 + 46, 90, 100);
         soundCard = { 24, 476, 380, 106 };
@@ -757,7 +763,8 @@ public:
     } content;
 
 private:
-    const StageArt& stage() const { return mode == 1 ? (const StageArt&)*ryuArt : mode == 2 ? (const StageArt&)*komaArt : (const StageArt&)*art; }
+    const StageArt& stage() const { return mode == 1 ? (const StageArt&)*ryuArt : mode == 2 ? (const StageArt&)*komaArt : mode == 3 ? (const StageArt&)*hichArt : (const StageArt&)*art; }
+    static const gk::FluteSpec& specFor(int m) { return m == 1 ? gk::ryuteki() : m == 2 ? gk::komabue() : gk::hichiriki(); }
     void paintContent(juce::Graphics& g) {
         const auto& a = stage();
         if (a.scene.isValid()) g.drawImage(a.scene, juce::Rectangle<float>(0, 0, kW, kH), juce::RectanglePlacement::stretchToFit);
@@ -834,8 +841,8 @@ private:
     }
     // ---- flute mode
     void paintFlute(juce::Graphics& g, const StageArt& a, float sx) {
-        const auto& spec = mode == 1 ? gk::ryuteki() : gk::komabue();
-        const int holes = mode == 1 ? 7 : 6, note = fluteNote;
+        const auto& spec = specFor(mode);
+        const int holes = mode == 2 ? 6 : 7, note = fluteNote;
         // open holes glow (they open from the foot end, the right as drawn); the mouth hole glows while it sounds
         if (note >= 0) {
             const int open = openHoles(note, spec.lo, holes);
@@ -851,24 +858,26 @@ private:
             g.setFont(f); g.setColour(juce::Colour(0x99000000)); g.drawText(t, r.translated(0, 2), juce::Justification::centredLeft);
             g.setColour(c); g.drawText(t, r, juce::Justification::centredLeft);
         };
-        const bool ryu = mode == 1;
-        const juce::String name = ryu ? utf(u8"Ryūteki 龍笛") : utf(u8"Komabue 高麗笛");
+        const bool ryu = mode == 1, hichi = mode == 3;
+        const juce::String name = hichi ? utf(u8"Hichiriki 篳篥") : ryu ? utf(u8"Ryūteki 龍笛") : utf(u8"Komabue 高麗笛");
         shadowText("Now sounding", sans(13), kDim, { 32, 116, 300, 18 });
         if (note >= 0) {
             shadowText(noteName(note), sans(44, true), juce::Colour(0xffffd98a), { 30, 134, 560, 52 });
             const bool high = note >= (ryu ? 86 : 88);
-            shadowText(name + juce::String::fromUTF8(u8" · ") + (high ? "high register (seme)" : "low register (fukura)"), serif(21), kInk, { 32, 186, 560, 28 });
+            shadowText(name + juce::String::fromUTF8(u8" · ") + (hichi ? "double reed" : high ? "high register (seme)" : "low register (fukura)"), serif(21), kInk, { 32, 186, 560, 28 });
         } else {
-            shadowText(utf(ryu ? u8"龍笛" : u8"高麗笛"), sans(44, true), juce::Colour(0xffffd98a), { 30, 134, 560, 52 });
+            shadowText(utf(hichi ? u8"篳篥" : ryu ? u8"龍笛" : u8"高麗笛"), sans(44, true), juce::Colour(0xffffd98a), { 30, 134, 560, 52 });
             shadowText(name, serif(21), kInk, { 32, 186, 560, 28 });
         }
         shadowText(juce::String::fromUTF8(u8"One voice · hold a key and play the next to slide · A = ") + juce::String(proc.apvts.getRawParameterValue("tune")->load(), 1) + " Hz",
                    sans(13), kDim, { 32, 216, 560, 18 });
         card(g, playCard, "Breath and slides");
         card(g, roomCard, "Room and tone");
-        card(g, soundCard, "How this flute is made");
+        card(g, soundCard, hichi ? "How this reed is made" : "How this flute is made");
         g.setColour(kDim); g.setFont(sans(12));
-        g.drawFittedText(juce::String::fromUTF8(ryu
+        g.drawFittedText(juce::String::fromUTF8(hichi
+            ? u8"Modeled from the hichiriki's solo in the prelude of a recorded Etenraku, measured around the shō's held notes: the reed's resonances, its breath and the embai swoop into each note."
+            : ryu
             ? u8"Modeled from the ryūteki's solo opening of a recorded Ryōō: overtones, breath and pitch wander measured note by note. Holes show the simple open-as-you-climb pattern."
             : u8"Modeled from the komabue's solo opening of a recorded Nasori: overtones, breath and pitch wander measured note by note. Holes show the simple open-as-you-climb pattern."),
             juce::Rectangle<int>((int)soundCard.getX() + 16, (int)soundCard.getY() + 40, (int)soundCard.getWidth() - 30, 58), juce::Justification::topLeft, 4);
@@ -900,10 +909,11 @@ private:
         for (auto* c : pads) c->setVisible(sho);
         for (auto* d : dials) d->setVisible(sho);
         for (auto* d : fluteDials) d->setVisible(!sho);
+        fluteDials[4]->setVisible(!sho && m != 3); embaiDial->setVisible(m == 3);
         for (auto* d : roomDials) d->setVisible(!sho);
         turn.setVisible(sho); openBtn.setVisible(sho); reloadBtn.setVisible(sho);
         if (sho) keys.setFlute(false, 0, 127);
-        else { const auto& sp = m == 1 ? gk::ryuteki() : gk::komabue(); keys.setFlute(true, sp.lo, sp.hi); }
+        else { const auto& sp = specFor(m); keys.setFlute(true, sp.lo, sp.hi); }
         hover = -1; content.repaint();
     }
     void sceneDown(const juce::MouseEvent& e) {
@@ -929,7 +939,7 @@ private:
         if (m != mode) applyMode(m);
         breathShown += (proc.pressureNow.load() - breathShown) * 0.3f;
         if (mode != 0) {
-            const int n = (mode == 1 ? proc.ryu : proc.kom).soundingNote.load();
+            const int n = (mode == 1 ? proc.ryu : mode == 2 ? proc.kom : proc.hich).soundingNote.load();
             if (n != fluteNote) { fluteNote = n; keys.fluteNote = n; keys.repaint(); content.repaint(); }
             return;
         }
@@ -948,6 +958,8 @@ private:
     juce::SharedResourcePointer<ShoArt> art;
     juce::SharedResourcePointer<RyutekiArt> ryuArt;
     juce::SharedResourcePointer<KomabueArt> komaArt;
+    juce::SharedResourcePointer<HichirikiArt> hichArt;
+    std::unique_ptr<Knob> embaiDial;
     juce::OwnedArray<Knob> fluteDials, roomDials;
     juce::Rectangle<float> playCard, roomCard;
     std::vector<int> tabInst;

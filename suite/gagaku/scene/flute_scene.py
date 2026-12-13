@@ -66,43 +66,70 @@ SLAT,_,_=mat("slat",(.2,.12,.06),.45,coat=.2)
 GOLDM,_,_=mat("goldm",(.85,.62,.25),.28,metal=1)
 # ---------- the flute: lacquered bamboo bound with cherry bark, lying on a cradle stand
 # ryūteki about 40 cm, 7 finger holes; komabue shorter and slimmer, 6 holes
-L,R,NH=(.40,.0068,7) if INST=='ryuteki' else (.36,.0058,6)
+L,R,NH={'ryuteki':(.40,.0068,7),'komabue':(.36,.0058,6),'hichiriki':(.18,.0088,7)}[INST]
 FZ=.162   # height of the flute's axis
 BARK,_,_=mat("bark",(.035,.016,.008),.3,coat=.8)
 REDL,_,_=mat("redlac",(.32,.025,.015),.25,coat=.6)
 BROC,b2,t2=mat("brocade",(.6,.42,.12),.45,metal=.6)
 BODY,_,_=mat("body",(.05,.024,.012),.22,coat=1)
 FL=cyl(R,L,(0,0,FZ),BODY,48,rot=(0,math.pi/2,0)); FL.name="flute"
+if INST=='hichiriki':   # the hichiriki widens toward the reed end
+    for v in FL.data.vertices:
+        t=(v.co.z+L/2)/L   # local z runs along the pipe; 0 = head (left after rotation)
+        sc_=1.0+0.16*(1-t); v.co.x*=sc_; v.co.y*=sc_
 hx0=-L/2  # head end (left)
-emb=hx0+(.085 if INST=='ryuteki' else .075)
-holes=[hx0+L*(.43 if INST=='ryuteki' else .45)+k*(L*(.06 if INST=='ryuteki' else .062)) for k in range(NH)]
+if INST=='hichiriki':
+    emb=hx0-.045   # the reed's tip stands in for the mouth hole
+    holes=[hx0+.03+k*.0195 for k in range(NH)]
+else:
+    emb=hx0+(.085 if INST=='ryuteki' else .075)
+    holes=[hx0+L*(.43 if INST=='ryuteki' else .45)+k*(L*(.06 if INST=='ryuteki' else .062)) for k in range(NH)]
 # cherry-bark bindings: fine bands everywhere except at the holes
 xs=[hx0+.006+k*.0062 for k in range(int((L-.012)/.0062))]
 for x in xs:
+    if INST=='hichiriki':
+        if x<hx0+.014 or any(abs(x-h)<.0058 for h in holes): continue
+        rr=R*(1.0+0.16*(1-(x-hx0)/L))
+        cyl(rr*1.04,.0036,(x,0,FZ),BARK,40,rot=(0,math.pi/2,0)); continue
     if abs(x-emb)<.012 or any(abs(x-h)<.0085 for h in holes): continue
     cyl(R*1.045,.0036,(x,0,FZ),BARK,40,rot=(0,math.pi/2,0))
-# head: brocade-wrapped cap and a red lacquered end
-cyl(R*1.12,.03,(hx0+.015,0,FZ),BROC,48,rot=(0,math.pi/2,0))
-cyl(R*1.13,.003,(hx0+.0315,0,FZ),GOLDM,48,rot=(0,math.pi/2,0))
-cyl(R*1.13,.003,(hx0+.0005,0,FZ),GOLDM,48,rot=(0,math.pi/2,0))
+if INST!='hichiriki':
+    # head: brocade-wrapped cap and a red lacquered end
+    cyl(R*1.12,.03,(hx0+.015,0,FZ),BROC,48,rot=(0,math.pi/2,0))
+    cyl(R*1.13,.003,(hx0+.0315,0,FZ),GOLDM,48,rot=(0,math.pi/2,0))
+    cyl(R*1.13,.003,(hx0+.0005,0,FZ),GOLDM,48,rot=(0,math.pi/2,0))
+else:
+    # the reed (rōzetsu): a big flattened cane reed in the head, with its cane ring (seme) and a paper wrap
+    REED,_,_=mat("reed",(.46,.32,.14),.5,coat=.2)
+    rd=cyl(.0058,.058,(hx0-.026,0,FZ),REED,40,rot=(0,math.pi/2,0))
+    for v in rd.data.vertices:
+        t=(v.co.z+.029)/.058      # 0 at the tip (left), 1 where it enters the pipe
+        flat=.32+.68*min(1,t*1.6); v.co.x*=flat   # local x is vertical here: the reed lies flat, wide face up
+    cyl(.0062,.0035,(hx0-.036,0,FZ),BARK,40,rot=(0,math.pi/2,0))
+    cyl(.0075,.012,(hx0+.002,0,FZ),REDL,40,rot=(0,math.pi/2,0))
 cyl(R*.72,.002,(L/2+.0005,0,FZ),REDL,32,rot=(0,math.pi/2,0))
 cyl(R*1.05,.006,(L/2-.003,0,FZ),BARK,40,rot=(0,math.pi/2,0))
 # embouchure and finger holes (oval, on top, red lacquer inside)
 def hole(x,rx,ry):
-    o=cyl(1,.004,(x,0,FZ+R*.93),REDL,24); o.scale=(rx,ry,1); return o
-EMB=hole(emb,.0052,.0042)
-HO=[hole(h,.0041,.0037) for h in holes]
+    rr=R*(1.0+0.16*(1-(x-hx0)/L)) if INST=='hichiriki' else R
+    o=cyl(1,.004,(x,0,FZ+rr*.93),REDL,24); o.scale=(rx,ry,1); return o
+if INST=='hichiriki':
+    EMB=cyl(1,.004,(emb,0,FZ),REED,24,rot=(0,math.pi/2,0)); EMB.scale=(.0055,.0022,1)   # the reed's lips
+else:
+    EMB=hole(emb,.0052,.0042)
+HO=[hole(h,.0041,.0037) if INST!='hichiriki' else hole(h,.0036,.0034) for h in holes]
 # cradle stand
-for x in (-L*.32,L*.32):
+for x in ((-L*.32,L*.32) if INST!='hichiriki' else (-L*.3,L*.36)):
     s_=box(.03,.05,.04,(x,0,.128),LAC);bevel(s_,.004)
     c_=cyl(.011,.05,(x,0,FZ-R-.006),CLO,32,rot=(math.pi/2,0,0))
-pipes=HO+[EMB]   # ids: holes 1..NH, embouchure NH+1
+pipes=HO+[rd if INST=='hichiriki' else EMB]   # ids: holes 1..NH, then the mouth hole (the whole reed on the hichiriki)
 # ---------- stand, cloth, room
-d=box(.5,.15,.1,(0,0,.05),LAC);bevel(d,.006)
+SL=1.0 if INST!='hichiriki' else .62
+d=box(.5*SL,.15*SL,.1,(-.03*(SL<1),0,.05),LAC);bevel(d,.006)
 for sx in (-1,1):
     for sy in (-1,1):
-        box(.03,.03,.016,(sx*.235,sy*.06,.104),GOLDM)
-cl=box(.44,.11,.01,(0,0,.105),CLO);bevel(cl,.003)
+        box(.03,.03,.016,(sx*.235*SL-.03*(SL<1),sy*.06*SL,.104),GOLDM)
+cl=box(.44*SL,.11*SL,.01,(-.03*(SL<1),0,.105),CLO);bevel(cl,.003)
 bpy.ops.mesh.primitive_plane_add(size=12,location=(0,0,0));bpy.context.object.data.materials.append(FLR)
 RUG,_,_=mat("rug",(.16,.022,.016),.85,sheen=.4)
 bpy.ops.mesh.primitive_plane_add(size=2.2,location=(0,0,.001));rug=bpy.context.object;rug.scale=(1.1,.8,1);rug.data.materials.append(RUG)
@@ -117,6 +144,8 @@ box(2.6,.05,.04,(0,1.17,1.22),GOLDM)
 # ---------- camera & light
 cam=bpy.data.cameras.new("c");co=bpy.data.objects.new("c",cam);sc.collection.objects.link(co);sc.camera=co
 co.location=(0.0,-.5,.37);tgt=Vector((0.0,0,.15));cam.shift_x=.14;cam.shift_y=-.05
+if INST=='hichiriki':
+    tgt=Vector((-.03,0,.15)); co.location=tgt+(Vector((0.0,-.5,.37))-Vector((0,0,.15)))*.62
 co.rotation_euler=(tgt-co.location).to_track_quat('-Z','Y').to_euler();cam.lens=30
 cam.dof.use_dof=True;cam.dof.focus_distance=(tgt-co.location).length;cam.dof.aperture_fstop=4
 def area(loc,energy,size,col,tg=(0,0,.3)):

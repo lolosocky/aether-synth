@@ -1,6 +1,6 @@
 // DSP tests for the LGN mixing suite (no JUCE). Each test prints one line; the program fails if any check fails.
 #include "Eq.h"
-#include "Gagaku.h"
+#include "GagakuFlute.h"
 #include "Comp.h"
 #include "DeEss.h"
 #include "Saturate.h"
@@ -1510,6 +1510,42 @@ static void testGagaku() {
         const double ratio = std::pow(2.0, (3 * 100 + pythagoreanCents(74) - pythagoreanCents(71)) / 1200.0);
         expect(std::abs(ratio - 32.0 / 27.0) < 1e-4, "pure tuning: B to D is 32:27");
         expect(std::abs(pythagoreanCents(76) - 1.955f) < 0.01f && pythagoreanCents(69) == 0, "pure tuning: E is a pure fifth above A");
+    }
+    // ---- the flutes
+    auto toneAt = [](const std::vector<float>& x, int from, int len, double hz) {   // amplitude of one frequency
+        double c = 0, q = 0; for (int i = from; i < from + len; i++) { c += x[(size_t)i] * std::cos(2 * 3.14159265 * hz * i / 48000); q += x[(size_t)i] * std::sin(2 * 3.14159265 * hz * i / 48000); }
+        return 2 * std::sqrt(c * c + q * q) / len;
+    };
+    auto pitchOf = [&](const std::vector<float>& x, int from, int len, double guess) {   // finest peak within +-60 cents
+        double best = 0, bh = guess;
+        for (int c = -60; c <= 60; c++) { const double hz = guess * std::pow(2.0, c / 1200.0); const double a = toneAt(x, from, len, hz); if (a > best) { best = a; bh = hz; } }
+        return bh;
+    };
+    {   // a held ryūteki A6 sounds at gagaku pitch, as pure as the measured high register, and stops cleanly
+        Flute f; f.prepare(48000, ryuteki()); f.set.wander = 0; f.noteOn(93, 0.8f);
+        std::vector<float> L(96000), R(96000); f.render(L.data(), R.data(), 48000);
+        const double hz = 430.0 * 4, got = pitchOf(L, 24000, 19200, hz);
+        expect(std::abs(1200 * std::log2(got / hz)) < 6, "ryuteki A6 at 1720 Hz (" + std::to_string(got) + ")");
+        const double h2 = 20 * std::log10(toneAt(L, 24000, 19200, 2 * got) / toneAt(L, 24000, 19200, got));
+        expect(h2 < -20 && h2 > -36, "ryuteki high register: 2nd harmonic far under the fundamental (" + std::to_string(h2) + " dB)");
+        f.noteOff(93); std::fill(L.begin(), L.end(), 0.0f); f.render(L.data(), R.data(), 48000);
+        double tail = 0; for (int i = 30000; i < 48000; i++) tail = std::max(tail, (double)std::abs(L[(size_t)i]));
+        expect(tail < 1e-4 && !f.busy(), "ryuteki silent after release");
+    }
+    {   // overlapping keys slide to the new note without starting over; letting go returns to the held one
+        Flute f; f.prepare(48000, komabue()); f.set.wander = 0; f.set.glide = 0.1f; f.noteOn(88, 0.8f);
+        std::vector<float> L(48000), R(48000); f.render(L.data(), R.data(), 24000);
+        double before = 0; for (int i = 20000; i < 24000; i++) before = std::max(before, (double)std::abs(L[(size_t)i]));
+        f.noteOn(91, 0.8f); std::fill(L.begin(), L.end(), 0.0f); f.render(L.data(), R.data(), 24000);
+        double dip = 1e9; for (int i = 0; i < 6000; i += 480) { double pk = 0; for (int j = i; j < i + 480; j++) pk = std::max(pk, (double)std::abs(L[(size_t)j])); dip = std::min(dip, pk); }
+        const double g = pitchOf(L, 12000, 9600, 430.0 * std::pow(2.0, (91 - 69) / 12.0));
+        expect(dip > before * 0.6 && std::abs(1200 * std::log2(g / (430.0 * std::pow(2.0, 22 / 12.0)))) < 8, "komabue slides legato to the new note, no re-attack");
+        f.noteOff(91); std::fill(L.begin(), L.end(), 0.0f); f.render(L.data(), R.data(), 24000);
+        expect(f.soundingNote.load() == 88 && std::abs(1200 * std::log2(pitchOf(L, 12000, 9600, 430.0 * std::pow(2.0, 19 / 12.0)) / (430.0 * std::pow(2.0, 19 / 12.0)))) < 8, "letting go slides back to the held key");
+    }
+    {   // keys beyond the flute's range fold in by octaves
+        Flute f; f.prepare(48000, ryuteki());
+        expect(f.fold(60) == 84 && f.fold(110) == 98 && f.fold(80) == 80, "keys outside the range fold in by octaves");
     }
 }
 

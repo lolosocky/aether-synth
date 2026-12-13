@@ -269,12 +269,13 @@ struct Settings {
 // mostly around 8-10 Hz with a slower drift under it. Runs at a control rate of one step per 32 samples.
 struct Wobble {
     float am = 0, fm = 0;            // dB, cents
+    float hz = 8.5f;                 // centre of the quick wobble
     void reset(uint32_t seed) { rng.seed(seed); a1 = a2 = f1 = f2 = s1 = s2 = 0; }
     void step(double sr) {
         std::normal_distribution<float> n(0, 1);
         const double k = 32.0 / sr;
         // two-pole resonant noise near 8.5 Hz, scaled to unit spread
-        const double w = 2 * 3.141592653589793 * 8.5 * k, r = std::exp(-2 * 3.141592653589793 * 4.0 * k);
+        const double w = 2 * 3.141592653589793 * hz * k, r = std::exp(-2 * 3.141592653589793 * 0.47 * hz * k);
         const double b1 = 2 * r * std::cos(w), b2 = -r * r;
         const double var = (1 + r * r) / ((1 - r * r) * ((1 + r * r) * (1 + r * r) - 4 * r * r * std::cos(w) * std::cos(w)));
         const float g = (float)(1.0 / std::sqrt(var));

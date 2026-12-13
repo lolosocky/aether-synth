@@ -9,7 +9,7 @@
 // mini's pads in bank A, plus three more) play the 11 aitake chords, the mod wheel is breath pressure. Each time
 // the shō is lifted the breath turns (blown, then drawn), and the reeds sound slightly different each way.
 #include "../common/Suite.h"
-#include "../dsp/Gagaku.h"
+#include "../dsp/GagakuFlute.h"
 #include "GagakuData.h"
 
 namespace {
@@ -242,6 +242,12 @@ public:
         addDb(l, "level", "Level", -24, 6, 0);
         addBool(l, "turn", "Turn Breath", true);
         addBool(l, "pure", "Pure Sho Tuning", true);
+        addChoice(l, "inst", "Instrument", { "Sho", "Ryuteki", "Komabue" }, 0);
+        // the flutes
+        add(l, "fswell", "Flute Swell", skewRange(10, 800, 160), 180, "ms", 0);
+        add(l, "glide", "Flute Slide", skewRange(10, 600, 120), 120, "ms", 0);
+        add(l, "wander", "Pitch Wander", { 0, 200, 1 }, 100, "%", 0);
+        addPct(l, "vib", "Vibrato", 0);
         return l;
     }
     bool acceptsMidi() const override { return true; }
@@ -255,6 +261,7 @@ public:
     void prepareToPlay(double sr, int block) override {
         rate = sr;
         sho.prepare(sr);
+        ryu.prepare(sr, gk::ryuteki()); kom.prepare(sr, gk::komabue());
         juce::dsp::ProcessSpec spec{ sr, (juce::uint32)juce::jmax(1, block), 2 };
         verb.prepare(spec); verb.reset();
         lpL = lpR = 0;
@@ -276,11 +283,22 @@ public:
         sho.set.pythagorean = p("pure") > 0.5f;
         sho.set.tune = p("tune");
         sho.flipBreath = p("turn") > 0.5f;
+        const int inst = juce::jlimit(0, 2, (int)p("inst"));
+        if (inst != instNow) { sho.allOff(); ryu.allOff(); kom.allOff(); keyPipe.fill(-1); pipeKeys.fill(0); instNow = inst; instShown.store(inst); }
+        for (auto* f : { &ryu, &kom }) {
+            f->set.tune = p("tune");
+            f->set.air = p("air") / 100.0f * (0.5f / 0.3f);     // the default 30% is the measured breath
+            f->set.attack = p("fswell") / 1000.0f;
+            f->set.glide = p("glide") / 1000.0f;
+            f->set.wander = p("wander") / 100.0f;
+            f->set.vibrato = p("vib") / 100.0f;
+        }
         // on-screen presses
         UiEvent e;
         while (uiQueue.pop(e)) {
             if (e.kind == 0) e.on ? sho.pipeOn(e.index, 0.8f) : sho.pipeOff(e.index);
-            else e.on ? sho.chordOn(e.index, 0.8f) : sho.chordOff(e.index);
+            else if (e.kind == 1) e.on ? sho.chordOn(e.index, 0.8f) : sho.chordOff(e.index);
+            else if (auto* f = flute()) e.on ? f->noteOn(e.index, 0.8f) : f->noteOff(e.index);
         }
         auto* L = buf.getWritePointer(0); auto* R = buf.getNumChannels() > 1 ? buf.getWritePointer(1) : nullptr;
         int done = 0;
@@ -296,6 +314,8 @@ public:
         breathNow.store(sho.breathNow());
         pressureNow.store(sho.set.pressure);
     }
+    // the flute that's playing, or nullptr when the shō is
+    gk::Flute* flute() { return instNow == 1 ? &ryu : instNow == 2 ? &kom : nullptr; }
 
     juce::AudioProcessorEditor* createEditor() override;
 
@@ -317,6 +337,8 @@ public:
     int sampledPipes = 0, zoneCount = 0;
 
     gk::Sho sho;
+    gk::Flute ryu, kom;
+    std::atomic<int> instShown{ 0 };
     std::atomic<int> breathNow{ 1 };
     std::atomic<float> pressureNow{ 1 };
 
@@ -330,6 +352,13 @@ private:
     } uiQueue;
 
     void handle(const juce::MidiMessage& m) {
+        if (auto* f = flute()) {
+            if (m.isNoteOn()) f->noteOn(m.getNoteNumber(), m.getFloatVelocity());
+            else if (m.isNoteOff()) f->noteOff(m.getNoteNumber());
+            else if (m.isController() && m.getControllerNumber() == 1) { const float v = juce::jmax(0.05f, m.getControllerValue() / 127.0f); ryu.set.pressure = kom.set.pressure = v; sho.set.pressure = v; }
+            else if (m.isAllNotesOff() || m.isAllSoundOff()) f->allOff();
+            return;
+        }
         if (m.isNoteOn()) {
             const int k = m.getNoteNumber(); const float v = m.getFloatVelocity();
             if (k >= kChordNote && k < kChordNote + gk::kChords) { sho.chordOn(k - kChordNote, v); return; }
@@ -350,13 +379,14 @@ private:
             sho.allOff(); keyPipe.fill(-1); pipeKeys.fill(0);
         }
     }
+    void renderAll(float* L, float* R, int len) { sho.render(L, R, len); ryu.render(L, R, len); kom.render(L, R, len); }
     void render(float* L, float* R, int at, int len) {
-        if (R) { sho.render(L + at, R + at, len); return; }
+        if (R) { renderAll(L + at, R + at, len); return; }
         // mono: render the right side into scratch and fold it in
         for (int done = 0; done < len;) {
             const int c = juce::jmin(len - done, (int)scratch.size());
             std::fill(scratch.begin(), scratch.begin() + c, 0.0f);
-            sho.render(L + at + done, scratch.data(), c);
+            renderAll(L + at + done, scratch.data(), c);
             for (int i = 0; i < c; i++) L[at + done + i] = 0.5f * (L[at + done + i] + scratch[(size_t)i]);
             done += c;
         }
@@ -378,6 +408,7 @@ private:
     }
 
     double rate = 48000;
+    int instNow = 0;
     juce::dsp::Reverb verb;
     float lpL = 0, lpR = 0;
     std::vector<float> scratch = std::vector<float>(1024);
@@ -395,9 +426,9 @@ struct StageArt {
     juce::Image scene;
     struct PipeArt { juce::Image overlay; juce::Rectangle<int> area; std::vector<uint8_t> hit; juce::Rectangle<int> hitArea; };
     std::array<PipeArt, gk::kPipes> pipe;
-    StageArt() {
-        scene = juce::ImageFileFormat::loadFrom(GagakuData::sho_scene_jpg, (size_t)GagakuData::sho_scene_jpgSize);
-        auto ids = juce::ImageFileFormat::loadFrom(GagakuData::sho_ids_png, (size_t)GagakuData::sho_ids_pngSize);
+    StageArt(const void* sceneData, int sceneSize, const void* idData, int idSize, int parts) {
+        scene = juce::ImageFileFormat::loadFrom(sceneData, (size_t)sceneSize);
+        auto ids = juce::ImageFileFormat::loadFrom(idData, (size_t)idSize);
         if (!scene.isValid() || !ids.isValid()) return;
         const int W = ids.getWidth(), H = ids.getHeight();
         std::vector<uint8_t> id((size_t)W * H);
@@ -406,7 +437,7 @@ struct StageArt {
             for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) id[(size_t)y * W + x] = (uint8_t)d.getPixelColour(x, y).getRed();
         }
         const juce::Image::BitmapData sd(scene, juce::Image::BitmapData::readOnly);
-        for (int p = 0; p < gk::kPipes; p++) {
+        for (int p = 0; p < parts; p++) {
             const uint8_t want = (uint8_t)(p + 1);
             int x0 = W, y0 = H, x1 = -1, y1 = -1;
             for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) if (id[(size_t)y * W + x] == want) { x0 = std::min(x0, x); x1 = std::max(x1, x); y0 = std::min(y0, y); y1 = std::max(y1, y); }
@@ -474,6 +505,21 @@ private:
         return out;
     }
 };
+
+// The shō, and the flutes lying on their stands (parts: finger holes from the head end, then the mouth hole)
+struct ShoArt : StageArt { ShoArt() : StageArt(GagakuData::sho_scene_jpg, GagakuData::sho_scene_jpgSize, GagakuData::sho_ids_png, GagakuData::sho_ids_pngSize, gk::kPipes) {} };
+struct RyutekiArt : StageArt { RyutekiArt() : StageArt(GagakuData::ryuteki_scene_jpg, GagakuData::ryuteki_scene_jpgSize, GagakuData::ryuteki_ids_png, GagakuData::ryuteki_ids_pngSize, 8) {} };
+struct KomabueArt : StageArt { KomabueArt() : StageArt(GagakuData::komabue_scene_jpg, GagakuData::komabue_scene_jpgSize, GagakuData::komabue_ids_png, GagakuData::komabue_ids_pngSize, 7) {} };
+
+// How many finger holes stand open for a note: they open from the foot end as the scale climbs (the simple
+// pattern; real gagaku fingerings add cross-fingerings and half-holes this picture doesn't show).
+int openHoles(int midi, int lowest, int holes) {
+    static const int ryu[] = { 0, 2, 4, 6, 7, 9, 11 }, koma[] = { 0, 2, 4, 5, 7, 9 };
+    const int* deg = holes == 7 ? ryu : koma; const int n = holes == 7 ? 7 : 6;
+    const int off = ((midi - lowest) % 12 + 12) % 12;
+    int open = 0; for (int i = 0; i < n; i++) if (deg[i] <= off) open = i;
+    return open;
+}
 
 // ------------------------------------------------------------------ look
 class GagakuLook : public juce::LookAndFeel_V4 {
@@ -550,9 +596,16 @@ public:
 
 class Keys : public juce::Component {
 public:
-    std::function<void(int pipe, bool on)> onPress;
+    std::function<void(int pipe, bool on)> onPress;   // shō: a pipe; flute: a MIDI note
     uint32_t held = 0;
     std::function<bool(int)> sampled;
+    bool flute = false; int fluteNote = -1, rangeLo = 0, rangeHi = 127;
+    int kKeyLo = 65, kKeyHi = 95;
+    void setFlute(bool on, int lo, int hi) {
+        flute = on; rangeLo = lo; rangeHi = hi;
+        if (on) { kKeyLo = 72; kKeyHi = 103; } else { kKeyLo = 65; kKeyHi = 95; }
+        repaint();
+    }
     void paint(juce::Graphics& g) override {
         auto r = getLocalBounds().toFloat();
         g.setGradientFill(juce::ColourGradient(juce::Colour(0x99140b06), 0, 0, juce::Colour(0xf20e0805), 0, r.getHeight(), false));
@@ -563,8 +616,8 @@ public:
             for (int m = kKeyLo; m <= kKeyHi; m++) {
                 if (isBlack(m) != (pass == 1)) continue;
                 auto k = keyRect(m, kr);
-                const int pipe = gk::pipeForMidi(m);
-                const bool on = pipe >= 0 && (held >> pipe & 1);
+                const int pipe = flute ? (m >= rangeLo && m <= rangeHi ? 0 : -1) : gk::pipeForMidi(m);
+                const bool on = flute ? m == fluteNote : pipe >= 0 && (held >> pipe & 1);
                 juce::Colour top, bottom;
                 if (pass == 0) { top = on ? juce::Colour(0xffffe1a0) : juce::Colour(0xfff3ead6); bottom = on ? juce::Colour(0xffe2b25a) : juce::Colour(0xffd8ccb2); }
                 else { top = on ? juce::Colour(0xffb0461f) : juce::Colour(0xff2a1a10); bottom = on ? juce::Colour(0xff6a1e10) : juce::Colour(0xff0d0805); }
@@ -572,7 +625,9 @@ public:
                 g.setGradientFill(juce::ColourGradient(top, 0, k.getY(), bottom, 0, k.getBottom(), false));
                 g.fillRoundedRectangle(k, 3);
                 g.setColour(juce::Colour(0x60000000)); g.drawRoundedRectangle(k, 3, 1);
-                if (pipe >= 0) {
+                if (flute) {
+                    if (m % 12 == 0) { g.setColour(juce::Colour(0xff6a4a28)); g.setFont(sans(12)); g.drawText(noteName(m), k.removeFromBottom(22), juce::Justification::centred); }
+                } else if (pipe >= 0) {
                     g.setColour(pass == 0 ? juce::Colour(0xff6a4a28) : kGold.withAlpha(0.8f)); g.setFont(sans(13));
                     g.drawText(utf(gk::pipes()[(size_t)pipe].kanji), k.removeFromBottom(22), juce::Justification::centred);
                     if (sampled && sampled(m)) { g.setColour(juce::Colour(0xff3a8a5a)); g.fillEllipse(k.getCentreX() - 3, k.getBottom() - 8, 6, 6); }
@@ -599,7 +654,7 @@ private:
         const auto kr = keyArea();
         for (int pass = 1; pass >= 0; pass--)
             for (int m = kKeyLo; m <= kKeyHi; m++)
-                if (isBlack(m) == (pass == 1) && keyRect(m, kr).contains(pt)) return gk::nearestPipe(m);
+                if (isBlack(m) == (pass == 1) && keyRect(m, kr).contains(pt)) return flute ? m : gk::nearestPipe(m);
         return -1;
     }
 };
@@ -617,24 +672,32 @@ public:
                                     u8"Shakuhachi", u8"Koto", u8"Shamisen", u8"Taiko", u8"Temple" };
         for (int i = 0; i < 14; i++) {
             auto* b = tabs.add(new juce::TextButton(utf(tabLabels[i])));
-            const bool sho = juce::String(tabNames[i]) == "Sho";
-            b->setEnabled(sho);
-            b->setTooltip(sho ? juce::String() : juce::String("Being built: its 3D stage and recordings come next"));
-            b->setColour(juce::TextButton::buttonColourId, sho ? kLac : juce::Colour(0xcc1a0f08));
-            b->setColour(juce::TextButton::textColourOffId, sho ? juce::Colour(0xfffbe9c8) : kFaint);
+            const juce::String nm(tabNames[i]);
+            const int inst = nm == "Sho" ? 0 : nm == "Ryuteki" ? 1 : nm == "Komabue" ? 2 : -1;
+            tabInst.push_back(inst);
+            b->setEnabled(inst >= 0);
+            b->setTooltip(inst >= 0 ? juce::String() : juce::String("Being built: modeled from real recordings, one instrument at a time"));
+            if (inst >= 0) b->onClick = [this, inst] {
+                if (auto* prm = proc.apvts.getParameter("inst")) { prm->beginChangeGesture(); prm->setValueNotifyingHost(prm->convertTo0to1((float)inst)); prm->endChangeGesture(); }
+            };
             content.addAndMakeVisible(b);
         }
+        styleTabs(0);
         for (int i = 0; i < gk::kChords; i++) {
             auto* c = pads.add(new ChordPad());
             c->index = i;
             c->onPress = [this, i](bool on) { proc.press(1, i, on); };
             content.addAndMakeVisible(c);
         }
-        keys.onPress = [this](int pipe, bool on) { proc.press(0, pipe, on); };
+        keys.onPress = [this](int x, bool on) { proc.press(mode == 0 ? 0 : 2, x, on); };
         keys.sampled = [this](int m) { auto b = proc.shownBank(); return b && b->covers(m); };
         content.addAndMakeVisible(keys);
         const std::pair<const char*, const char*> knobs[] = { { "air", "Air" }, { "buzz", "Buzz" }, { "speak", "Speak" }, { "roll", "Roll" }, { "hall", "Hall" }, { "distance", "Distance" }, { "tune", "Tuning" } };
         for (auto& [id, name] : knobs) content.addAndMakeVisible(dials.add(new Knob(proc.apvts, id, name)));
+        const std::pair<const char*, const char*> fk[] = { { "air", "Air" }, { "fswell", "Swell" }, { "glide", "Slide" }, { "wander", "Wander" }, { "vib", "Vibrato" } };
+        for (auto& [id, name] : fk) content.addChildComponent(fluteDials.add(new Knob(proc.apvts, id, name)));
+        const std::pair<const char*, const char*> rk[] = { { "hall", "Hall" }, { "distance", "Distance" }, { "tune", "Tuning" } };
+        for (auto& [id, name] : rk) content.addChildComponent(roomDials.add(new Knob(proc.apvts, id, name)));
         turn.setButtonText("Turn breath between chords");
         turn.setColour(juce::ToggleButton::textColourId, kDim);
         turn.setColour(juce::ToggleButton::tickColourId, kGold);
@@ -673,6 +736,11 @@ public:
         turn.setBounds(cx + 14, 316 + 66, cw - 28, 24);
         toneCard = { (float)cx, 420, (float)cw, 164 };
         for (int i = 0; i < dials.size(); i++) dials[i]->setBounds(cx + 9 + i * 46, 420 + 46, 46, 100);
+        // flute mode: articulation card where the chords are, room card below
+        playCard = { (float)cx, 108, (float)cw, 176 };
+        for (int i = 0; i < fluteDials.size(); i++) fluteDials[i]->setBounds(cx + 12 + i * 63, 108 + 50, 63, 100);
+        roomCard = { (float)cx, 292, (float)cw, 164 };
+        for (int i = 0; i < roomDials.size(); i++) roomDials[i]->setBounds(cx + 30 + i * 96, 292 + 46, 90, 100);
         soundCard = { 24, 476, 380, 106 };
         openBtn.setBounds(40, 476 + 70, 96, 24);
         reloadBtn.setBounds(144, 476 + 70, 70, 24);
@@ -689,12 +757,14 @@ public:
     } content;
 
 private:
+    const StageArt& stage() const { return mode == 1 ? (const StageArt&)*ryuArt : mode == 2 ? (const StageArt&)*komaArt : (const StageArt&)*art; }
     void paintContent(juce::Graphics& g) {
-        const auto& a = *art;
+        const auto& a = stage();
         if (a.scene.isValid()) g.drawImage(a.scene, juce::Rectangle<float>(0, 0, kW, kH), juce::RectanglePlacement::stretchToFit);
         else g.fillAll(juce::Colour(0xff1c110a));
-        // lit pipes
         const float sx = (float)kW / juce::jmax(1, a.scene.getWidth());
+        if (mode != 0) { paintFlute(g, a, sx); return; }
+        // lit pipes
         for (int p = 0; p < gk::kPipes; p++) {
             const bool on = held >> p & 1, ringing = sounding >> p & 1, hov = hover == p;
             if (!(on || ringing || hov) || !a.pipe[(size_t)p].overlay.isValid()) continue;
@@ -703,14 +773,7 @@ private:
             g.drawImage(pa.overlay, pa.area.toFloat() * sx, juce::RectanglePlacement::stretchToFit);
             g.setOpacity(1);
         }
-        // top bar
-        g.setGradientFill(juce::ColourGradient(juce::Colour(0xf00e0805), 0, 0, juce::Colour(0xc00e0805), 0, 100, false));
-        g.fillRect(0, 0, kW, 100);
-        g.setColour(kLine); g.drawHorizontalLine(100, 0, kW);
-        g.setColour(kInk); g.setFont(serif(25));
-        g.drawText("GAGAKU ENSEMBLE", 26, 0, 280, 62, juce::Justification::centredLeft);
-        g.setColour(juce::Colour(0xffc9a35a)); g.setFont(sans(21));
-        g.drawText(utf(u8"雅楽"), 286, 0, 60, 62, juce::Justification::centredLeft);
+        paintTopBar(g);
         // status, top left
         auto shadowText = [&](const juce::String& t, juce::Font f, juce::Colour c, juce::Rectangle<int> r) {
             g.setFont(f); g.setColour(juce::Colour(0x99000000)); g.drawText(t, r.translated(0, 2), juce::Justification::centredLeft);
@@ -769,12 +832,88 @@ private:
         g.setColour(kFaint); g.setFont(sans(11.5f));
         g.drawFittedText("Pads 1-11 (notes 36-46) play the chords. Keys play single pipes.", juce::Rectangle<int>((int)chordCard.getX() + 16, (int)chordCard.getBottom() - 28, (int)chordCard.getWidth() - 30, 20), juce::Justification::centredLeft, 1);
     }
+    // ---- flute mode
+    void paintFlute(juce::Graphics& g, const StageArt& a, float sx) {
+        const auto& spec = mode == 1 ? gk::ryuteki() : gk::komabue();
+        const int holes = mode == 1 ? 7 : 6, note = fluteNote;
+        // open holes glow (they open from the foot end, the right as drawn); the mouth hole glows while it sounds
+        if (note >= 0) {
+            const int open = openHoles(note, spec.lo, holes);
+            for (int k = 0; k < open; k++) {
+                const auto& pa = a.pipe[(size_t)(holes - 1 - k)];
+                if (pa.overlay.isValid()) g.drawImage(pa.overlay, pa.area.toFloat() * sx, juce::RectanglePlacement::stretchToFit);
+            }
+            const auto& mouth = a.pipe[(size_t)holes];
+            if (mouth.overlay.isValid()) { g.setOpacity(0.55f + 0.45f * breathShown); g.drawImage(mouth.overlay, mouth.area.toFloat() * sx, juce::RectanglePlacement::stretchToFit); g.setOpacity(1); }
+        }
+        paintTopBar(g);
+        auto shadowText = [&](const juce::String& t, juce::Font f, juce::Colour c, juce::Rectangle<int> r) {
+            g.setFont(f); g.setColour(juce::Colour(0x99000000)); g.drawText(t, r.translated(0, 2), juce::Justification::centredLeft);
+            g.setColour(c); g.drawText(t, r, juce::Justification::centredLeft);
+        };
+        const bool ryu = mode == 1;
+        const juce::String name = ryu ? utf(u8"Ryūteki 龍笛") : utf(u8"Komabue 高麗笛");
+        shadowText("Now sounding", sans(13), kDim, { 32, 116, 300, 18 });
+        if (note >= 0) {
+            shadowText(noteName(note), sans(44, true), juce::Colour(0xffffd98a), { 30, 134, 560, 52 });
+            const bool high = note >= (ryu ? 86 : 88);
+            shadowText(name + juce::String::fromUTF8(u8" · ") + (high ? "high register (seme)" : "low register (fukura)"), serif(21), kInk, { 32, 186, 560, 28 });
+        } else {
+            shadowText(utf(ryu ? u8"龍笛" : u8"高麗笛"), sans(44, true), juce::Colour(0xffffd98a), { 30, 134, 560, 52 });
+            shadowText(name, serif(21), kInk, { 32, 186, 560, 28 });
+        }
+        shadowText(juce::String::fromUTF8(u8"One voice · hold a key and play the next to slide · A = ") + juce::String(proc.apvts.getRawParameterValue("tune")->load(), 1) + " Hz",
+                   sans(13), kDim, { 32, 216, 560, 18 });
+        card(g, playCard, "Breath and slides");
+        card(g, roomCard, "Room and tone");
+        card(g, soundCard, "How this flute is made");
+        g.setColour(kDim); g.setFont(sans(12));
+        g.drawFittedText(juce::String::fromUTF8(ryu
+            ? u8"Modeled from the ryūteki's solo opening of a recorded Ryōō: overtones, breath and pitch wander measured note by note. Holes show the simple open-as-you-climb pattern."
+            : u8"Modeled from the komabue's solo opening of a recorded Nasori: overtones, breath and pitch wander measured note by note. Holes show the simple open-as-you-climb pattern."),
+            juce::Rectangle<int>((int)soundCard.getX() + 16, (int)soundCard.getY() + 40, (int)soundCard.getWidth() - 30, 58), juce::Justification::topLeft, 4);
+        g.setColour(kFaint); g.setFont(sans(11.5f));
+        g.drawFittedText(juce::String::fromUTF8(u8"Mod wheel is breath. Range ") + noteName(spec.lo) + juce::String::fromUTF8(u8"–") + noteName(spec.hi) + ", keys outside fold in by octaves.",
+            juce::Rectangle<int>((int)playCard.getX() + 16, (int)playCard.getBottom() - 26, (int)playCard.getWidth() - 30, 18), juce::Justification::centredLeft, 1);
+    }
+    void paintTopBar(juce::Graphics& g) {
+        g.setGradientFill(juce::ColourGradient(juce::Colour(0xf00e0805), 0, 0, juce::Colour(0xc00e0805), 0, 100, false));
+        g.fillRect(0, 0, kW, 100);
+        g.setColour(kLine); g.drawHorizontalLine(100, 0, kW);
+        g.setColour(kInk); g.setFont(serif(25));
+        g.drawText("GAGAKU ENSEMBLE", 26, 0, 280, 62, juce::Justification::centredLeft);
+        g.setColour(juce::Colour(0xffc9a35a)); g.setFont(sans(21));
+        g.drawText(utf(u8"雅楽"), 286, 0, 60, 62, juce::Justification::centredLeft);
+    }
+    void styleTabs(int inst) {
+        for (int i = 0; i < tabs.size(); i++) {
+            const int t = tabInst[(size_t)i]; auto* b = tabs[i];
+            const bool sel = t == inst, live = t >= 0;
+            b->setColour(juce::TextButton::buttonColourId, sel ? kLac : live ? juce::Colour(0xee2a1a0e) : juce::Colour(0xcc1a0f08));
+            b->setColour(juce::TextButton::textColourOffId, sel ? juce::Colour(0xfffbe9c8) : live ? kInk : kFaint);
+            b->repaint();
+        }
+    }
+    void applyMode(int m) {
+        mode = m; styleTabs(m);
+        const bool sho = m == 0;
+        for (auto* c : pads) c->setVisible(sho);
+        for (auto* d : dials) d->setVisible(sho);
+        for (auto* d : fluteDials) d->setVisible(!sho);
+        for (auto* d : roomDials) d->setVisible(!sho);
+        turn.setVisible(sho); openBtn.setVisible(sho); reloadBtn.setVisible(sho);
+        if (sho) keys.setFlute(false, 0, 127);
+        else { const auto& sp = m == 1 ? gk::ryuteki() : gk::komabue(); keys.setFlute(true, sp.lo, sp.hi); }
+        hover = -1; content.repaint();
+    }
     void sceneDown(const juce::MouseEvent& e) {
+        if (mode != 0) return;
         const int p = pipeAtScreen(e.position);
         if (p >= 0 && gk::pipes()[(size_t)p].midi >= 0) { clicked = p; proc.press(0, p, true); }
     }
     void sceneUp() { if (clicked >= 0) proc.press(0, clicked, false); clicked = -1; }
     void sceneHover(const juce::MouseEvent& e) {
+        if (mode != 0) return;
         const int p = pipeAtScreen(e.position);
         hoverPt = e.position.toInt();
         if (p != hover) { hover = p; content.setMouseCursor(p >= 0 ? juce::MouseCursor::PointingHandCursor : juce::MouseCursor::NormalCursor); }
@@ -786,8 +925,15 @@ private:
         return art->pipeAt((pt * s).toInt());
     }
     void timerCallback() override {
-        const auto h = proc.sho.heldMask.load(), s = proc.sho.soundingMask.load();
+        const int m = proc.instShown.load();
+        if (m != mode) applyMode(m);
         breathShown += (proc.pressureNow.load() - breathShown) * 0.3f;
+        if (mode != 0) {
+            const int n = (mode == 1 ? proc.ryu : proc.kom).soundingNote.load();
+            if (n != fluteNote) { fluteNote = n; keys.fluteNote = n; keys.repaint(); content.repaint(); }
+            return;
+        }
+        const auto h = proc.sho.heldMask.load(), s = proc.sho.soundingMask.load();
         const int c = proc.sho.chordNow.load();
         if (h != held || s != sounding || c != chordShown) {
             held = h; sounding = s; chordShown = c;
@@ -799,7 +945,13 @@ private:
 
     GagakuProcessor& proc;
     GagakuLook look;
-    juce::SharedResourcePointer<StageArt> art;
+    juce::SharedResourcePointer<ShoArt> art;
+    juce::SharedResourcePointer<RyutekiArt> ryuArt;
+    juce::SharedResourcePointer<KomabueArt> komaArt;
+    juce::OwnedArray<Knob> fluteDials, roomDials;
+    juce::Rectangle<float> playCard, roomCard;
+    std::vector<int> tabInst;
+    int mode = 0, fluteNote = -1;
     juce::OwnedArray<juce::TextButton> tabs;
     juce::OwnedArray<ChordPad> pads;
     juce::OwnedArray<Knob> dials;

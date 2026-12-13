@@ -559,6 +559,28 @@ int main(int argc, char** argv) {
             if (name == "LGN Gagaku") {   // hold the kotsu chord so the shot shows lit pipes
                 midi.clear(); midi.addEvent(juce::MidiMessage::allNotesOff(1), 0); midi.addEvent(juce::MidiMessage::noteOn(1, 36, (juce::uint8)100), 1);
                 for (int k = 0; k < 20; k++) { p->processBlock(buf, midi); midi.clear(); }
+                // and each flute: switch instrument, hold a note, check it sounds, snapshot the flute stage
+                auto findParam = [](juce::AudioProcessor& proc, const juce::String& nm) -> juce::AudioProcessorParameter* {
+                    for (auto* q : proc.getParameters()) if (q->getName(64) == nm) return q;
+                    return nullptr;
+                };
+                for (int inst : { 1, 2 }) {
+                    if (auto* prm = dynamic_cast<juce::RangedAudioParameter*>(findParam(*p, "Instrument"))) prm->setValueNotifyingHost(prm->convertTo0to1((float)inst));
+                    midi.clear(); p->processBlock(buf, midi);
+                    midi.addEvent(juce::MidiMessage::noteOn(1, inst == 1 ? 86 : 90, (juce::uint8)100), 0);
+                    float pk = 0;
+                    for (int k = 0; k < 60; k++) { p->processBlock(buf, midi); midi.clear(); if (k > 20) pk = juce::jmax(pk, buf.getMagnitude(0, buf.getNumSamples())); }
+                    juce::Thread::sleep(40); juce::Timer::callPendingTimersSynchronously();
+                    if (!(pk > 0.02f && pk < 1.0f)) { std::cout << "  FAIL flute " << inst << " level " << pk << "\n"; failures++; }
+                    else std::cout << "  flute " << inst << " sounds, peak " << juce::Decibels::gainToDecibels(pk) << " dBFS\n";
+                    const auto shot = ed->createComponentSnapshot(ed->getLocalBounds(), true, 2.0f);
+                    const auto ff = dir.getChildFile(juce::String("lgn-gagaku-") + (inst == 1 ? "ryuteki" : "komabue") + ".png"); ff.deleteFile();
+                    { juce::FileOutputStream os(ff); juce::PNGImageFormat().writeImageToStream(shot, os); }
+                    midi.addEvent(juce::MidiMessage::allNotesOff(1), 0); p->processBlock(buf, midi); midi.clear();
+                }
+                if (auto* prm = dynamic_cast<juce::RangedAudioParameter*>(findParam(*p, "Instrument"))) prm->setValueNotifyingHost(0);
+                midi.addEvent(juce::MidiMessage::noteOn(1, 36, (juce::uint8)100), 1);
+                for (int k = 0; k < 20; k++) { p->processBlock(buf, midi); midi.clear(); }
             }
             juce::Thread::sleep(40); juce::Timer::callPendingTimersSynchronously();
             const auto img = ed->createComponentSnapshot(ed->getLocalBounds(), true, 2.0f);

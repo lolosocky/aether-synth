@@ -150,7 +150,7 @@ public:
         a1 = juce::jlimit(a0 + 1, s.len, a0 + juce::jmax(16, (int)(ps.length * (float)(s.len - a0))));
         rev = ps.reverse; pos = rev ? (double)a1 - 1 : (double)a0;
         step = std::pow(2.0, semis / 12.0) * s.sr / hostSr;
-        gain = std::pow(vel, 1.2f);
+        gain = 0.5f * std::pow(vel, 1.2f);   // headroom: several keys at once stay under 0 dBFS
         env = 0; envStage = 0;
         attackStep = 1.0f / juce::jmax(1.0f, ps.attack * (float)hostSr);
         relMul = (float)std::pow(0.001, 1.0 / juce::jmax(1.0, (double)ps.release * hostSr));
@@ -219,10 +219,13 @@ public:
             { "Kit", "Every Key a Sound", {} },
             { "Kit", "Lo-Fi Found", { { "crush", 35 }, { "tone", -30 } } },
             { "Kit", "Backwards World", { { "reverse", 1 }, { "attack", 40 } } },
-            { "Melodic", "Coin Chimes", { { "mode", 1 }, { "sound", 1 }, { "release", 300 } } },
-            { "Melodic", "Whale Pad", { { "mode", 1 }, { "sound", 88 }, { "attack", 200 }, { "release", 1500 } } },
-            { "Melodic", "Glass Keys", { { "mode", 1 }, { "sound", 41 }, { "release", 400 } } },
-            { "Melodic", "Siren Lead", { { "mode", 1 }, { "sound", 79 }, { "gate", 1 }, { "release", 120 } } },
+            { "Melodic", "Coin Chimes", { { "mode", 1 }, { "sound", 2 }, { "release", 300 } } },
+            { "Melodic", "Glass Keys", { { "mode", 1 }, { "sound", 21 }, { "release", 400 } } },
+            { "Melodic", "Anvil Bells", { { "mode", 1 }, { "sound", 86 }, { "pitch", -12 }, { "release", 900 }, { "volume", -6 } } },
+            { "Melodic", "Ocean Liner Pad", { { "mode", 1 }, { "sound", 67 }, { "attack", 250 }, { "release", 1500 }, { "gate", 1 }, { "volume", -3 } } },
+            { "Melodic", "Sonar Pluck", { { "mode", 1 }, { "sound", 93 }, { "length", 30 }, { "release", 200 }, { "volume", -8 } } },
+            { "Melodic", "Kettle Lead", { { "mode", 1 }, { "sound", 28 }, { "start", 30 }, { "gate", 1 }, { "release", 120 } } },
+            { "Melodic", "Dusty Rain Bed", { { "mode", 1 }, { "sound", 38 }, { "tone", -45 }, { "crush", 20 }, { "attack", 400 }, { "release", 2000 }, { "volume", 8 } } },
         });
         Library::get().start();
     }
@@ -424,9 +427,9 @@ protected:
         view.setBounds(viewArea.reduced(16, 10).withTrimmedTop(station::kModuleTitle - 6));
         knobArea = bottom.withTrimmedTop(10);
         auto a = knobArea.reduced(14, 10).withTrimmedTop(station::kModuleTitle - 10);
-        auto left = a.removeFromLeft(150);
+        auto left = a.removeFromLeft(180);
         modeLabel = left.removeFromTop(16); mode.setBounds(left.removeFromTop(30)); left.removeFromTop(10);
-        auto sw = left.removeFromTop(28); reverse.setBounds(sw.removeFromLeft(74)); gate.setBounds(sw);
+        auto sw = left.removeFromTop(28); reverse.setBounds(sw.removeFromLeft(98)); gate.setBounds(sw);
         a.removeFromLeft(10);
         const int w = a.getWidth() / 11;
         for (auto* d : { &soundDial, &pitch, &fine, &start, &length, &attack, &release, &tone, &crush, &vel, &volume }) d->setBounds(a.removeFromLeft(w));
@@ -440,7 +443,7 @@ protected:
         const bool melodic = fp.apvts.getRawParameterValue("mode")->load() > 0.5f;
         g.drawFittedText(melodic ? "Melodic: the selected sound on every key, note 60 at its own pitch"
                                  : "Kit: sound 1 on note 24 (C2 in FL), one sound per key up to sound 100",
-                         gridArea.reduced(16, 0).removeFromBottom(14).translated(0, -2), juce::Justification::centredRight, 1);
+                         gridArea.withHeight(station::kModuleTitle).reduced(70, 0).translated(0, 2), juce::Justification::centredRight, 1);
     }
     void tick() override {
         const uint64_t lo = fp.playingLo.load(), hi = fp.playingHi.load();

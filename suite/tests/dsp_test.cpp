@@ -1,6 +1,7 @@
 // DSP tests for the LGN mixing suite (no JUCE). Each test prints one line; the program fails if any check fails.
 #include "Eq.h"
 #include "GagakuFlute.h"
+#include "GagakuPluck.h"
 #include "Comp.h"
 #include "DeEss.h"
 #include "Saturate.h"
@@ -1562,6 +1563,27 @@ static void testGagaku() {
         const double sub = 20 * std::log10(toneAt(L, 60000, 19200, hz / 2) / toneAt(L, 60000, 19200, hz));
         expect(late > early + 4 && late > 8, "shakuhachi yuri eases in (" + std::to_string(early) + " -> " + std::to_string(late) + " cents)");
         expect(sub < -35 && sub > -55, "shakuhachi: the lower mode an octave under, faint (" + std::to_string(sub) + " dB)");
+    }
+    {   // koto: a plucked D4 sounds at pitch, its low partials outlast its high ones, and the pitch wheel presses it up
+        Pluck k; k.prepare(48000, koto()); k.set.ring = 1; k.noteOn(62, 0.75f);
+        std::vector<float> L(96000), R(96000); k.render(L.data(), R.data(), 96000);
+        const double hz = 430.0 * std::pow(2.0, -7 / 12.0), got = pitchOf(L, 4800, 9600, hz);
+        expect(std::abs(1200 * std::log2(got / hz)) < 5, "koto D4 at gagaku pitch (" + std::to_string(got) + " Hz)");
+        const double h1a = toneAt(L, 2400, 4800, got), h1b = toneAt(L, 72000, 4800, got);
+        const double h8a = toneAt(L, 2400, 4800, 8 * got * std::pow(2.0, 4.4 / 1200)), h8b = toneAt(L, 40000, 4800, 8 * got * std::pow(2.0, 4.4 / 1200));
+        const double d1 = 20 * std::log10(h1b / h1a) / 1.45, d8 = 20 * std::log10(h8b / h8a) / 0.78;
+        expect(d1 > -27 && d1 < -8 && d8 < -40 && d8 < d1 - 20, "koto partials die at their measured rates (h1 " + std::to_string(d1) + ", h8 " + std::to_string(d8) + " dB/s)");
+        const double h2 = 20 * std::log10(toneAt(L, 2400, 2400, 2 * got) / toneAt(L, 2400, 2400, got));
+        expect(std::abs(h2 - 1.6) < 3, "koto 2nd partial starts about level with the fundamental (" + std::to_string(h2) + " dB)");
+    }
+    {   // re-plucking a ringing string stops its old vibration; the pitch wheel bends a ringing string up
+        Pluck k; k.prepare(48000, koto()); k.set.ring = 1; k.noteOn(67, 0.75f);
+        std::vector<float> L(48000), R(48000); k.render(L.data(), R.data(), 24000);
+        k.noteOn(67, 0.75f); k.render(L.data(), R.data(), 4800);
+        int voices = 0; const uint32_t lo = k.ringingLo.load(); for (int b = 0; b < 32; b++) voices += lo >> b & 1;
+        k.set.bend = 2.0f; std::fill(L.begin(), L.end(), 0.0f); k.render(L.data(), R.data(), 24000);
+        const double want = 430.0 * std::pow(2.0, (69 - 69) / 12.0), got = pitchOf(L, 9600, 9600, want);
+        expect(voices == 1 && std::abs(1200 * std::log2(got / want)) < 8, "re-pluck replaces the string; the wheel presses G4 up to A4 (" + std::to_string(got) + " Hz)");
     }
     {   // keys beyond the flute's range fold in by octaves
         Flute f; f.prepare(48000, ryuteki());

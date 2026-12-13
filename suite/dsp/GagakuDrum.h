@@ -86,6 +86,97 @@ inline const DrumPiece& shakubyoshi() {
     return p;
 }
 
+// Ōdaiko (the great festival drum), from clean strokes opening "O-Daiko" in a CC0 live recording by Tampa Taiko:
+// a broad 76 Hz boom with head modes to 520 Hz sliding down after a hard stroke (band envelopes within 4.7 dB rms).
+inline const DrumPiece& odaiko() {
+    static const DrumPiece p{ "odaiko", 9, { {
+        { 48, -28, -8, 40 }, { 76, 0, -42.7, 80 }, { 118, -11.1, -35.4, 100 }, { 183, -11, -39.2, 120 }, { 240, -8.9, -42.2, 140 },
+        { 300, -3.4, -42.6, 160 }, { 360, -12.6, -40.7, 160 }, { 420, -14.6, -50.7, 140 }, { 520, -10.6, -70.4, 120 } } },
+        3, { { { 90, 1.5f, 32.6, -42.7 }, { 400, 1.0f, -17.4, -150 }, { 1500, 1.0f, -10.3, -152.7 } } },
+        0.12f, 5.0f, 6.0f, 0.107f, 6.0f };
+    return p;
+}
+
+// Nagadō-daiko (the barrel drum of festival taiko): no clean solo stroke was found, so it is the ōdaiko's measured
+// stroke on a smaller drum (modes 1.45x higher, dying 1.3x faster).
+inline const DrumPiece& nagado() {
+    static const DrumPiece p{ "nagado", 9, { {
+        { 70, -28, -10.4, 40 }, { 110, 0, -55.5, 80 }, { 171, -11.1, -46, 100 }, { 265, -11, -51, 120 }, { 348, -8.9, -54.9, 140 },
+        { 435, -3.4, -55.4, 160 }, { 522, -12.6, -52.9, 160 }, { 609, -14.6, -65.9, 140 }, { 754, -10.6, -91.5, 120 } } },
+        3, { { { 130, 1.5f, 32.6, -55.5 }, { 580, 1.0f, -17.4, -195 }, { 2175, 1.0f, -10.3, -198.5 } } },
+        0.1f, 4.0f, 6.0f, 0.071f, 6.0f };
+    return p;
+}
+
+// Shime-daiko (the small rope-tensioned drum): its resonances read from the shime roll opening the Tampa Taiko
+// recording (226 and 274 Hz strongest), each stroke dying at the measured ~300 dB/s, plus the stick's crack.
+inline const DrumPiece& shime() {
+    static const DrumPiece p{ "shime", 9, { {
+        { 167, -15, -200, 30 }, { 226, -1, -280, 40 }, { 248, -12, -300, 30 }, { 274, 0, -300, 40 }, { 500, -20, -380, 20 },
+        { 540, -21, -380, 20 }, { 598, -12, -350, 30 }, { 760, -22, -420, 20 }, { 880, -22, -450, 20 } } },
+        2, { { { 2500, 0.8f, -24, -500 }, { 6000, 0.8f, -32, -700 } } },
+        0.03f, 0.3f, 5.0f, 0.156f, 8.0f };
+    return p;
+}
+
+// "Ka": the stick on the wooden rim of a nagadō. Not measured: a short wooden click.
+inline const DrumPiece& kaRim() {
+    static const DrumPiece p{ "ka", 4, { {
+        { 1150, 0, -900, 0 }, { 1850, -4, -1100, 0 }, { 2600, -8, -1300, 0 }, { 3400, -12, -1500, 0 } } },
+        1, { { { 3000, 0.7f, -10, -1200 } } },
+        0.02f, 0.2f, 4.0f, 0.16f, 15.0f };
+    return p;
+}
+
+// Bonshō: the great bell of Tōdai-ji (Nara Tarō), from 7 strokes in a recording of Japan's temple bells: a 48 Hz hum
+// under a 128 Hz strike tone, partials to 760 Hz, the highs gone in seconds, the low ones ringing on; the main partials
+// are doublets, so they beat (the bell's uneri) at the measured 0.15-1 Hz.
+inline const DrumPiece& bonshoTodaiji() {
+    static const DrumPiece p{ "bonsho-todaiji", 21, { {
+        { 48, -6, -0.8, 0 }, { 128, 0, -2, 0 }, { 128.15, -10, -2, 0 }, { 164, -17, -3.7, 0 }, { 186, -9, -2.4, 0 },
+        { 187, -21, -2.4, 0 }, { 224, -3, -3, 0 }, { 224.48, -20, -3, 0 }, { 264, -4, -3.7, 0 }, { 264.37, -10, -3.7, 0 },
+        { 306, -19, -7.3, 0 }, { 314, -15, -8, 0 }, { 322, -19, -8, 0 }, { 352, -19, -6.7, 0 }, { 382, -28, -8.7, 0 },
+        { 416, -26, -10.7, 0 }, { 440, -28, -11, 0 }, { 470, -28, -11.3, 0 }, { 504, -25, -10.7, 0 }, { 542, -26, -9.3, 0 },
+        { 762, -28, -10.7, 0 } } },
+        2, { { { 180, 1.2f, -22, -60 }, { 600, 1.0f, -30, -120 } } },
+        0.05f, 10.0f, 3.0f, 0.13f, 1.0f };
+    return p;
+}
+
+// Bonshō of Kenchō-ji, Kamakura, from 7 strokes: a 106 Hz hum, the strike tone near 270 Hz, brighter and shorter.
+inline const DrumPiece& bonshoKenchoji() {
+    static const DrumPiece p{ "bonsho-kenchoji", 18, { {
+        { 106, -5.5, -2.2, 0 }, { 250, -3, -6.1, 0 }, { 250.4, -14, -6.1, 0 }, { 270, 0, -6.7, 0 }, { 270.5, -10, -6.7, 0 },
+        { 326, -10, -6.5, 0 }, { 334, -6, -9, 0 }, { 404, -22, -6.2, 0 }, { 438, -26, -5.9, 0 }, { 488, -16, -12.6, 0 },
+        { 508, -20, -11.8, 0 }, { 544, -15, -16, 0 }, { 586, -22, -16, 0 }, { 678, -31, -7, 0 }, { 698, -32, -5, 0 },
+        { 774, -33, -4, 0 }, { 842, -32, -6, 0 }, { 944, -32, -4, 0 } } },
+        2, { { { 180, 1.2f, -22, -60 }, { 600, 1.0f, -30, -120 } } },
+        0.05f, 8.0f, 3.0f, 0.164f, 1.0f };
+    return p;
+}
+
+// The time bell of Sensō-ji, Tokyo, from 6 strokes: a 116 Hz hum and a 284 Hz strike tone with strong 408/442 Hz partials.
+inline const DrumPiece& bonshoSensoji() {
+    static const DrumPiece p{ "bonsho-sensoji", 15, { {
+        { 116, -6, -1.5, 0 }, { 208, -25, -4, 0 }, { 284, 0, -6, 0 }, { 284.4, -10, -6, 0 }, { 328, -20, -6.5, 0 },
+        { 408, -3, -7, 0 }, { 408.6, -12, -7, 0 }, { 442, -6, -8, 0 }, { 480, -11, -6, 0 }, { 606, -24, -8, 0 },
+        { 708, -19, -10, 0 }, { 742, -22, -10, 0 }, { 808, -29, -11, 0 }, { 892, -31, -9, 0 }, { 1070, -24, -12, 0 } } },
+        2, { { { 180, 1.2f, -22, -60 }, { 600, 1.0f, -30, -120 } } },
+        0.05f, 8.0f, 3.0f, 0.143f, 1.0f };
+    return p;
+}
+
+// Rin (the bowl bell struck in temples and at home altars), from a struck meditation bowl: 703 Hz strongest over a
+// 229 Hz partial, both beating, the highs dying faster.
+inline const DrumPiece& rin() {
+    static const DrumPiece p{ "rin", 9, { {
+        { 229, -10, -4, 0 }, { 230.2, -16, -4, 0 }, { 703, 0, -11, 0 }, { 705, -10, -11, 0 }, { 934, -34, -12, 0 },
+        { 1357, -30, -16, 0 }, { 1408, -26, -20, 0 }, { 1948, -32, -27, 0 }, { 2700, -38, -35, 0 } } },
+        1, { { { 3200, 0.8f, -26, -900 } } },
+        0.05f, 0.5f, 3.0f, 0.166f, 1.0f };
+    return p;
+}
+
 // One stroke: decaying (and on heads, sliding) modes as complex rotations, and decaying resonant noise bands.
 class DrumVoice {
 public:
@@ -120,6 +211,23 @@ public:
             nd_[i] = (float)std::pow(10.0, z.decay / 20.0 / sr);
         }
         attack = std::max(1, (int)(p.attackMs * 0.001 * sr));
+        // the Tone knob tilts the spectrum without changing the stroke's loudness: rescale to the energy the stroke
+        // has with the knob at 0 (noise bands weighted by their bandwidth)
+        if (bright != 0) {
+            const float tilt0 = p.bright * (vel - 0.8f);
+            double e0 = 0, e1 = 0;
+            for (int k = 0; k < p.nModes; k++) {
+                const auto& m = p.modes[(size_t)k]; const double oct = std::log2(std::max(1.0f, m.hz / base));
+                e0 += std::pow(10.0, (m.db + tilt0 * oct) / 10.0); e1 += std::pow(10.0, (m.db + (tilt0 + bright) * oct) / 10.0);
+            }
+            for (int k = 0; k < p.nNoise; k++) {
+                const auto& z = p.noise[(size_t)k]; const double oct = std::log2(std::max(1.0f, z.hz / base)), bw = z.hz / z.q / sr;
+                e0 += bw * std::pow(10.0, (z.db + tilt0 * oct) / 10.0); e1 += bw * std::pow(10.0, (z.db + (tilt0 + bright) * oct) / 10.0);
+            }
+            const float g = e1 > 0 ? (float)std::sqrt(e0 / e1) : 1.0f;
+            for (int k = 0; k < nM; k++) { re[(size_t)k] *= g; im[(size_t)k] *= g; a[(size_t)k] *= g; }
+            for (int k = 0; k < nN; k++) na[(size_t)k] *= g;
+        }
     }
     void kill() { active = false; tag = -1; }
     void choke() { chokeRate = (float)std::pow(10.0, -300.0 / 20.0 / sr); }   // a re-struck dish or a hand on the head
@@ -263,6 +371,42 @@ inline const std::array<DrumKey, 12>& courtKit() {
         { &sanNoTsuzumi(), 0.85f, Roll::Mororai, "San-no-tsuzumi, roll (hold)", -0.15f },
         { &kakko(), 0.5f, Roll::None, "Kakko, soft stroke", -0.25f },
         { &shoko(), 0.5f, Roll::None, "Shoko, soft stroke", 0.3f } } };
+    return k;
+}
+
+// The festival taiko kit.
+inline const std::array<DrumKey, 12>& taikoKit() {
+    static const std::array<DrumKey, 12> k{ {
+        { &odaiko(), 1.0f, Roll::None, "Odaiko, don (strong)", 0.0f },
+        { &odaiko(), 0.45f, Roll::None, "Odaiko, soft", 0.0f },
+        { &nagado(), 1.0f, Roll::None, "Nagado, don (centre)", -0.2f },
+        { &kaRim(), 1.0f, Roll::None, "Nagado, ka (rim)", -0.2f },
+        { &shime(), 1.0f, Roll::None, "Shime, ten", 0.25f },
+        { &shime(), 0.5f, Roll::None, "Shime, tsu (soft)", 0.25f },
+        { &shime(), 0.8f, Roll::Mororai, "Shime, roll (hold)", 0.25f },
+        { &odaiko(), 0.7f, Roll::Mororai, "Odaiko, roll (hold)", 0.0f },
+        { &nagado(), 0.9f, Roll::Double, "Nagado, flam", -0.2f },
+        { &nagado(), 0.5f, Roll::None, "Nagado, soft", -0.2f },
+        { &kaRim(), 0.6f, Roll::None, "Ka, soft", -0.2f },
+        { &shime(), 0.75f, Roll::Double, "Shime, double", 0.25f } } };
+    return k;
+}
+
+// The temple kit: three great bells and the rin.
+inline const std::array<DrumKey, 12>& templeKit() {
+    static const std::array<DrumKey, 12> k{ {
+        { &bonshoTodaiji(), 1.0f, Roll::None, "Bonsho, Todai-ji", 0.0f },
+        { &bonshoTodaiji(), 0.5f, Roll::None, "Bonsho, Todai-ji (soft)", 0.0f },
+        { &bonshoKenchoji(), 1.0f, Roll::None, "Bonsho, Kencho-ji", -0.15f },
+        { &bonshoKenchoji(), 0.5f, Roll::None, "Bonsho, Kencho-ji (soft)", -0.15f },
+        { &bonshoSensoji(), 1.0f, Roll::None, "Bonsho, Senso-ji", 0.15f },
+        { &bonshoSensoji(), 0.5f, Roll::None, "Bonsho, Senso-ji (soft)", 0.15f },
+        { &rin(), 1.0f, Roll::None, "Rin", 0.25f },
+        { &rin(), 0.5f, Roll::None, "Rin (soft)", 0.25f },
+        { &rin(), 0.8f, Roll::Double, "Rin, double", 0.25f },
+        { &bonshoTodaiji(), 0.75f, Roll::None, "Bonsho, Todai-ji (medium)", 0.0f },
+        { &bonshoKenchoji(), 0.75f, Roll::None, "Bonsho, Kencho-ji (medium)", -0.15f },
+        { &rin(), 0.75f, Roll::None, "Rin (medium)", 0.25f } } };
     return k;
 }
 

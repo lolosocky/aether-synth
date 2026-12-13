@@ -1625,6 +1625,19 @@ static void testGagaku() {
         const bool accel = on.size() >= 8 && (on[2] - on[1]) > 2 * (on[on.size() - 1] - on[on.size() - 2]);
         expect(accel, "katarai roll accelerates while held (" + std::to_string(on.size()) + " strokes in 3 s)");
     }
+    {   // temple bell: the Todai-ji bell still sounds 8 s after the stroke, its partials beating (uneri); the odaiko's
+        // boom sits near 76 Hz
+        Drums b; b.prepare(48000, templeKit()); b.noteOn(36, 1.0f);
+        std::vector<float> L(48000 * 9), R(48000 * 9); b.render(L.data(), R.data(), 48000 * 9);
+        const double early = toneAt(L, 24000, 48000, 128), late = toneAt(L, 48000 * 8, 24000, 128);
+        // the 264 Hz partial's level around its straight-line decay: the beating shows as a swing of several dB
+        std::vector<double> db; for (int w = 0; w < 14; w++) db.push_back(20 * std::log10(toneAt(L, 48000 + w * 12000, 12000, 264)));
+        const double slope = (db.back() - db.front()) / 13.0; double lo = 1e9, hi = -1e9;
+        for (int w = 0; w < 14; w++) { const double r = db[(size_t)w] - (db.front() + slope * w); lo = std::min(lo, r); hi = std::max(hi, r); }
+        expect(late > early * 0.05 && hi - lo > 3, "bonsho rings on and its 264 Hz partial beats (" + std::to_string(hi - lo) + " dB swing around the decay)");
+        Drums t; t.prepare(48000, taikoKit()); t.noteOn(36, 1.0f); std::fill(L.begin(), L.end(), 0.0f); t.render(L.data(), R.data(), 24000);
+        expect(toneAt(L, 2400, 9600, 76) > 2 * toneAt(L, 2400, 9600, 150), "odaiko booms at its measured 76 Hz");
+    }
     {   // keys beyond the flute's range fold in by octaves
         Flute f; f.prepare(48000, ryuteki());
         expect(f.fold(60) == 84 && f.fold(110) == 98 && f.fold(80) == 80, "keys outside the range fold in by octaves");

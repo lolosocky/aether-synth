@@ -69,6 +69,7 @@ struct HazeParams {
     double delayMix = 0, delayFb = 0.3; int delayDiv = 6; bool pingPong = true;
     double verbMix = 0, verbSize = 0.5;
     double width = 1, monoBelow = 120; bool limiter = true; double volumeDb = 0;
+    double clip = 0;   // 0..1: drives up to +12 dB into a soft-knee clipper at the ceiling (808s hit harder and louder)
 };
 
 // ---------------------------------------------------------------- building blocks
@@ -665,6 +666,12 @@ private:
             double l = m + s, r = m - s;
             const double v = volS.next(dbToGain(p.volumeDb));
             l *= v; r *= v;
+            if (p.clip > 0.001) {
+                // a clipper rounds the 808's knock off at the ceiling so the body can sit right up against it:
+                // the dense, loud hit of a clipped commercial 808 rather than a limiter ducking the tail
+                const double drive = dbToGain(12.0 * p.clip);
+                l = clipStage(l * drive, ceil); r = clipStage(r * drive, ceil);
+            }
             if (p.limiter) {
                 // peak limiter with a 1 ms attack and 80 ms release, then a soft clipper that rounds off whatever
                 // gets past it, so a fast 808 transient is shaped instead of stepped
@@ -678,6 +685,12 @@ private:
         }
     }
 
+    // linear up to 70% of the ceiling, then a short smooth knee into it
+    static double clipStage(double x, double ceil) {
+        const double a = std::abs(x), k = 0.7 * ceil, room = ceil - k;
+        if (a <= k) return x;
+        return std::copysign(k + room * std::tanh((a - k) / room), x);
+    }
     // linear up to 0.75, then a smooth knee that never passes 0.99
     static double softClip(double x) {
         const double a = std::abs(x), k = 0.75, room = 0.99 - k;

@@ -61,10 +61,33 @@ LEAD = dict(o1wave=2, o2wave=2, o2level=60, o2fine=8, ftype=0, cutoff=2600, res=
             l2rate=5.5, l2shape=0)
 PLUCK = dict(o1wave=2, ftype=0, cutoff=300, res=25, fenv=48, fa=0.5, fd=180, fs=0, fr=180, aa=0.5, ad=350, **{"as": 0}, ar=220, keytrack=60, velamp=50, fvel=40)
 
-def p808(decay, punch, **kw): return H(SINE808, ad=decay, penv=punch, **kw)
+def hard808(d):
+    """Every 808 hits hard by default (turn it down from here): a faster, deeper pitch knock, harmonics that read on
+    phones, a weightier sub shelf, glue compression, and a touch of tube on the top while the sub stays clean.
+    Character presets keep their own saturation; they only get pushed further, never made softer."""
+    d = dict(d)
+    if d.get("penv", 0) > 0:
+        d["penv"] = round(max(16.0, d["penv"] * 1.6), 1)
+        d["penvtime"] = min(d.get("penvtime", 60), 45)
+    d["harm"] = max(d.get("harm", 0), 45)
+    d["subboost"] = max(d.get("subboost", 0), 35)
+    d["boostf"] = min(d.get("boostf", 55), 52)
+    d["comp"] = max(d.get("comp", 0), 35)
+    if d.get("dirt", 0) <= 0:
+        d.update(dirttype=0, dirt=28, basskeep=85, dirttone=60)
+    else:
+        d["dirt"] = min(95, d["dirt"] + 10)
+    d.setdefault("clip", 55)   # the output clipper: the knock is rounded off so the body can sit right at the ceiling
+    d["_hard"] = 1
+    return d
+
+def p808(decay, punch, **kw): return hard808(H(SINE808, ad=decay, penv=punch, **kw))
 
 HAZE = []
-def add(cat, name, d): HAZE.append((cat, name, d))
+HARD808 = set()   # "Category/Name" of every 808-family preset; tools/haze_level.py plays these louder
+def add(cat, name, d):
+    if d.pop("_hard", None): HARD808.add(f"{cat}/{name}")
+    HAZE.append((cat, name, d))
 
 # ================================================================ 808
 add("808", "Trap Classic 808", p808(2200, 12, penvtime=55))
@@ -103,6 +126,39 @@ add("808", "Gliding Low 808", p808(3000, 5, glidemode=2, glide=200, glideshape=0
 add("808", "Bounce Short 808", p808(450, 12, harm=30))
 add("808", "Velocity Punch 808", p808(2000, 0, **mods((6, 1, 20)), velamp=60))
 add("808", "Click 808", p808(2100, 9, noise=30, noisetype=0, ftype=0, cutoff=3000, fenv=0, keytrack=0, fa=0.3, fd=8, **mods((3, 12, 40))))
+# ================================================================ Hard Hitters: the 808s pushed as far as they go
+add("Hard Hitters", "Knockout 808", p808(1600, 28, penvtime=30, dirttype=2, dirt=50, basskeep=60, comp=55, clip=90))
+add("Hard Hitters", "Speaker Killer", p808(2400, 20, dirttype=0, dirt=70, basskeep=45, dirttone=70, harm=70, clip=100))
+add("Hard Hitters", "Brick 808", p808(2000, 18, comp=65, subboost=55, clip=100))
+add("Hard Hitters", "Concrete Knock", p808(900, 30, penvtime=25, dirttype=2, dirt=65, basskeep=55, dirttone=75, clip=85))
+add("Hard Hitters", "Thunder Sub 808", p808(3500, 14, subboost=65, boostf=45, harm=50, clip=75))
+add("Hard Hitters", "Atlanta Slam", p808(2200, 22, dirttype=1, dirt=50, basskeep=65, comp=50, clip=90))
+add("Hard Hitters", "Car Rattler", p808(3000, 16, subboost=75, boostf=42, harm=35, clip=80))
+add("Hard Hitters", "Blown Out 808", p808(2000, 18, dirttype=0, dirt=88, basskeep=35, dirttone=80, clip=100))
+add("Hard Hitters", "Fist 808", p808(700, 34, penvtime=22, dirttype=2, dirt=45, basskeep=65, comp=50, clip=95))
+add("Hard Hitters", "Clipped Glide 808", p808(2600, 18, glidemode=1, glide=120, glideshape=1, clip=90))
+add("Hard Hitters", "Slide Monster", p808(2800, 18, dirttype=3, dirt=60, basskeep=50, glidemode=1, glide=150, glideshape=1, clip=90))
+add("Hard Hitters", "Club Shaker", p808(1800, 20, harm=85, subboost=50, clip=90))
+add("Hard Hitters", "Trunk Knock", p808(1200, 26, penvtime=28, subboost=60, boostf=48, dirttype=1, dirt=40, basskeep=75, clip=90))
+add("Hard Hitters", "Max Pressure", p808(2600, 24, dirttype=2, dirt=70, basskeep=45, harm=60, comp=70, subboost=50, clip=100))
+
+# ================================================================ Artist 808s: the 808 sound of an artist's records
+add("Artist 808", "Don Toliver Type 808", p808(3000, 7, penvtime=50, glidemode=2, glide=120, glideshape=0, dirttype=0, dirt=35, basskeep=75, dirttone=55,
+                                          harm=35, subboost=20, boostf=50, chorus=10, chrate=0.4))
+add("Artist 808", "Travis Scott Type 808", p808(3200, 12, dirttype=0, dirt=55, basskeep=55, dirttone=60, vmix=10, vsize=60, eqhigh=-2, glidemode=2, glide=110))
+add("Artist 808", "Metro Boomin Type 808", p808(3600, 10, glidemode=2, glide=100, subboost=40, boostf=48, eqhigh=-3))
+add("Artist 808", "Southside Type 808", p808(2400, 18, penvtime=35, dirttype=2, dirt=50, basskeep=60, comp=45, glidemode=1, glide=90, glideshape=1))
+add("Artist 808", "Playboi Carti Type 808", p808(2800, 14, dirttype=0, dirt=85, basskeep=35, dirttone=80, harm=30, comp=40))
+add("Artist 808", "Ken Carson Type 808", p808(2400, 16, dirttype=3, dirt=60, basskeep=45, dirttone=75, comp=45, clip=80))
+add("Artist 808", "Pop Smoke Type 808", p808(2600, 12, glidemode=1, glide=140, glideshape=1, dirttype=2, dirt=45, basskeep=60, harm=40))
+add("Artist 808", "Future Type 808", p808(2600, 12, dirttype=1, dirt=40, basskeep=65, glidemode=2, glide=100, **mods((1, 1, 0.4)), l1sync=1, l1div=6))
+add("Artist 808", "Lil Baby Type 808", p808(1800, 16, dirttype=0, dirt=40, basskeep=70, glidemode=2, glide=90))
+add("Artist 808", "Kanye 808s Type", p808(3500, 6, o1wave=0.3, dirttype=1, dirt=20, basskeep=80, eqhigh=-4))
+add("Artist 808", "Drake OVO Type 808", p808(4000, 6, subboost=45, boostf=46, dirttype=1, dirt=15, basskeep=85, eqhigh=-6, eqmid=-2))
+add("Artist 808", "Kendrick Type 808", p808(1400, 10, dirttype=1, dirt=30, basskeep=70, eqhigh=-4))
+add("Artist 808", "Young Thug Type 808", p808(2200, 14, dirttype=0, dirt=45, basskeep=65, glidemode=1, glide=80, glideshape=0))
+add("Artist 808", "21 Savage Type 808", p808(3000, 10, dirttype=1, dirt=30, basskeep=75, subboost=45, eqhigh=-4))
+
 DECAYS = [("Short", 600), ("Punch", 1000), ("Mid", 1800), ("Long", 3200), ("Endless", 6000)]
 CHARS = [("Clean", {}), ("Tube", dict(dirttype=0, dirt=45, basskeep=65)), ("Tape", dict(dirttype=1, dirt=45, basskeep=65)),
          ("Clip", dict(dirttype=2, dirt=55, basskeep=55, dirttone=75)), ("Fold", dict(dirttype=3, dirt=40, basskeep=60)),
@@ -421,7 +477,8 @@ MORE_SEQ = [
     ("Pluggnb Bounce Seq", "0a . . 0 . 0 12 . 0a . . 7 . 0 . .", dict(o1wave=0.6, ad=900, **{"as": 0}), SINE808),
 ]
 for name, pat, kw, base in MORE_SEQ:
-    add("Sequence", name, H(base, dict(patmode=3, patdiv=3, gate=60), seq(pat), kw))
+    d = H(base, dict(patmode=3, patdiv=3, gate=60), seq(pat), kw)
+    add("Sequence", name, hard808(d) if base is SINE808 else d)
 # more arps
 for name, kw in [("Octave Bounce Arp", dict(arpdir=2, arpoct=1, patdiv=3)), ("Slow Bloom Arp", dict(patdiv=6, gate=90, aa=40, vmix=35, vsize=80)),
                  ("Glide Arp", dict(glidemode=1, glide=40)), ("Gated Supersaw Arp", dict(o1voices=7, o1detune=30, o1spread=90, gate=30, patdiv=3)),

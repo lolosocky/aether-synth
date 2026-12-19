@@ -3,9 +3,14 @@
 Run from the suite folder with the path to a built LGN_Haze_host: python3 tools/haze_level.py <host> <build dir>"""
 import os, subprocess, sys, tempfile
 TARGET, PEAK_ROOM = -12.0, 0.5    # LUFS target; peaks may go this far over -1 dBFS into the limiter
+# 808s are meant to hit hard: louder, and their knock may push well into the output limiter's soft clipper,
+# which rounds it into the dense, loud attack of a commercial 808 sample
+TARGET_808, PEAK_ROOM_808 = -7.5, 4.0
+TARGET_HARD = -5.5   # the Hard Hitters tab: pushed harder into the clipper still
 here = os.path.dirname(os.path.abspath(__file__))
 host, build = sys.argv[1], sys.argv[2]
 sys.path.insert(0, here)
+from haze_presets import HARD808
 for it in range(3):
     out = os.path.join(tempfile.gettempdir(), "haze_levels.txt")
     subprocess.run([host, "--levels", out], check=True, stdout=subprocess.DEVNULL)
@@ -17,8 +22,10 @@ for it in range(3):
         key, lufs, peak, cur = line.rstrip("\n").split("\t")
         lufs, peak = float(lufs), float(peak)
         # transient sounds (plucks, short 808s) may push a little further into the limiter so they do not feel quiet
-        room = PEAK_ROOM + max(0.0, min(3.0, ((peak - lufs) - 12.0) / 2.0))
-        delta = min(TARGET - lufs, -1.0 - peak + room)
+        hard = key in HARD808
+        room = (PEAK_ROOM_808 if hard else PEAK_ROOM) + max(0.0, min(3.0, ((peak - lufs) - 12.0) / 2.0))
+        tgt = TARGET_HARD if key.startswith("Hard Hitters/") else TARGET_808 if hard else TARGET
+        delta = min(tgt - lufs, -1.0 - peak + room)
         worst = max(worst, abs(delta))
         vol[key] = round(max(-24.0, min(12.0, vol.get(key, 0.0) + delta)), 1)
     with open(os.path.join(here, "haze_volume.py"), "w") as f:

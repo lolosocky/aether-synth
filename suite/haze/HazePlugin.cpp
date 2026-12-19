@@ -148,6 +148,7 @@ public:
         addPct(l, "dmix", "Delay", 0); addPct(l, "dfb", "Delay Feedback", 30); addChoice(l, "ddiv", "Delay Time", divNames(), 6); addBool(l, "pingpong", "Ping-Pong", true);
         addPct(l, "vmix", "Reverb", 0); addPct(l, "vsize", "Reverb Size", 50);
         add(l, "width", "Width", { 0, 200, 0.1f }, 100, "%", 0); addHz(l, "monobelow", "Mono Below", 20, 400, 120);
+        addPct(l, "clip", "Clipper", 0);
         addBool(l, "limiter", "Limiter", true);
         addDb(l, "volume", "Volume", -24, 12, 0);
         return l;
@@ -189,7 +190,7 @@ public:
         h.chorus = p("chorus") / 100.0; h.chorusRate = p("chrate"); h.chorusDepth = p("chdepth") / 100.0;
         h.delayMix = p("dmix") / 100.0; h.delayFb = p("dfb") / 100.0; h.delayDiv = ri("ddiv"); h.pingPong = p("pingpong") > 0.5f;
         h.verbMix = p("vmix") / 100.0; h.verbSize = p("vsize") / 100.0; h.width = p("width") / 100.0; h.monoBelow = p("monobelow");
-        h.limiter = p("limiter") > 0.5f; h.volumeDb = p("volume");
+        h.limiter = p("limiter") > 0.5f; h.volumeDb = p("volume"); h.clip = p("clip") / 100.0;
         return h;
     }
     bool isBusesLayoutSupported(const BusesLayout& b) const override {
@@ -470,12 +471,13 @@ public:
         pageAdd(3, { D("eqlow", "Low"), D("eqlowf", "Low freq"), D("eqmid", "Mid"), D("eqmidf", "Mid freq"), D("eqhigh", "High"), D("eqhighf", "High freq"),
                      D("subboost", "Sub boost"), D("harm", "Harmonics"), D("boostf", "Freq"), D("comp", "Amount"),
                      D("chorus", "Mix"), D("chrate", "Rate"), D("chdepth", "Depth"), D("dmix", "Mix"), D("dfb", "Feedback"), C("ddiv", "Time"), W("pingpong", "Ping-pong"),
-                     D("vmix", "Mix"), D("vsize", "Size"), D("width", "Width"), D("monobelow", "Mono below"), W("limiter", "Limiter"), D("volume", "Volume") });
+                     D("vmix", "Mix"), D("vsize", "Size"), D("width", "Width"), D("monobelow", "Mono below"), D("clip", "Clipper"), W("limiter", "Limiter"), D("volume", "Volume") });
         body.addAndMakeVisible(scope); body.addAndMakeVisible(tabs);
         // the main controls stay on every page
         mainCut = std::make_unique<Dial>(s, "cutoff", "Cutoff"); mainRes = std::make_unique<Dial>(s, "res", "Resonance");
         mainDirt = std::make_unique<Dial>(s, "dirt", "Dirt"); mainGlide = std::make_unique<Dial>(s, "glide", "Glide"); mainVol = std::make_unique<Dial>(s, "volume", "Volume");
-        for (auto* d : { mainCut.get(), mainRes.get(), mainDirt.get(), mainGlide.get(), mainVol.get() }) { d->maxKnob = 58; body.addAndMakeVisible(*d); }
+        mainClip = std::make_unique<Dial>(s, "clip", "Hit");
+        for (auto* d : { mainCut.get(), mainRes.get(), mainDirt.get(), mainGlide.get(), mainClip.get(), mainVol.get() }) { d->maxKnob = 52; body.addAndMakeVisible(*d); }
         if (auto* e = std::getenv("LGN_HAZE_PAGE")) hp.page = juce::jlimit(0, 3, juce::String(e).getIntValue());   // for the test snapshots
         tabs.current = hp.page;
         tabs.onChange = [this](int i) { hp.page = i; showPage(); resized(); body.repaint(); };
@@ -496,8 +498,8 @@ protected:
         auto top = r.removeFromTop(176); r.removeFromTop(10);
         auto mainA = top.removeFromRight(360); top.removeFromRight(10);
         scope.setBounds(top); mainArea = mainA;
-        {   auto a = mainA.reduced(10, 8).withTrimmedTop(station::kModuleTitle - 8); const int w = a.getWidth() / 5;
-            for (auto* d : { mainCut.get(), mainRes.get(), mainDirt.get(), mainGlide.get(), mainVol.get() }) d->setBounds(a.removeFromLeft(w)); }
+        {   auto a = mainA.reduced(10, 8).withTrimmedTop(station::kModuleTitle - 8); const int w = a.getWidth() / 6;
+            for (auto* d : { mainCut.get(), mainRes.get(), mainDirt.get(), mainGlide.get(), mainClip.get(), mainVol.get() }) d->setBounds(a.removeFromLeft(w)); }
         tabs.setBounds(r.removeFromTop(34).withSizeKeepingCentre(520, 34)); r.removeFromTop(10);
         const int page = tabs.current;
         if (page == 0) {
@@ -579,7 +581,7 @@ protected:
             {   auto a = inner(dl); auto sw = a.removeFromTop(24); get("pingpong")->setBounds(sw.removeFromLeft(120)); row(a, { "dmix", "dfb", "ddiv" });
                 get("ddiv")->setBounds(get("ddiv")->getBounds().withSizeKeepingCentre(get("ddiv")->getWidth() - 8, 50)); }
             row(inner(rv), { "vmix", "vsize" });
-            {   auto a = inner(out); auto sw = a.removeFromTop(24); get("limiter")->setBounds(sw.removeFromLeft(110)); row(a, { "width", "monobelow", "volume" }); }
+            {   auto a = inner(out); auto sw = a.removeFromTop(24); get("limiter")->setBounds(sw.removeFromLeft(110)); row(a, { "width", "monobelow", "clip", "volume" }); }
         }
     }
     void rowS(juce::Rectangle<int> r, std::vector<std::string> ids) { const int w = r.getWidth() / (int)ids.size(); for (auto& id : ids) get(id.c_str())->setBounds(r.removeFromLeft(w)); }
@@ -616,7 +618,7 @@ private:
     struct Mod { juce::Rectangle<int> r; juce::String title, code; };
     HazeProcessor& hp; Scope scope; Tabs tabs; StepGrid grid; ToneView tone; History compHist;
     std::vector<std::unique_ptr<Dial>> dials; std::vector<std::unique_ptr<Segments>> segs; std::vector<std::unique_ptr<Choice>> choices; std::vector<std::unique_ptr<Switch>> switches;
-    std::unique_ptr<Dial> mainCut, mainRes, mainDirt, mainGlide, mainVol;
+    std::unique_ptr<Dial> mainCut, mainRes, mainDirt, mainGlide, mainClip, mainVol;
     std::map<std::string, juce::Component*> byId;
     std::array<std::vector<juce::Component*>, 4> pages;
     std::vector<Mod> mods; juce::Rectangle<int> mainArea;

@@ -1,0 +1,281 @@
+{
+ "presets": [
+  {
+   "name": "Init",
+   "number": 0
+  },
+  {
+   "name": "Grand Piano",
+   "folder": "Piano",
+   "values": {
+    "volume": 3.0,
+    "room": 25.0
+   }
+  },
+  {
+   "name": "Intimate Grand",
+   "folder": "Piano",
+   "values": {
+    "volume": 3.5,
+    "release": 300.0,
+    "room": 15.0,
+    "velocity": 75.0,
+    "tone": 40.0
+   }
+  },
+  {
+   "name": "Soul Upright",
+   "folder": "Piano",
+   "values": {
+    "volume": 3.899998,
+    "player": 1,
+    "release": 300.0,
+    "room": 20.0,
+    "tone": 45.0
+   }
+  },
+  {
+   "name": "Dusty Old Upright",
+   "folder": "Piano",
+   "values": {
+    "volume": 3.899998,
+    "player": 2,
+    "release": 249.999939,
+    "drive": 30.0,
+    "room": 20.0,
+    "tone": 30.0,
+    "width": 70.0
+   }
+  },
+  {
+   "name": "Lo Fi Piano",
+   "folder": "Piano",
+   "values": {
+    "volume": 4.200001,
+    "player": 1,
+    "release": 249.999939,
+    "drive": 25.0,
+    "room": 25.0,
+    "tone": 25.0,
+    "width": 60.0,
+    "tune": -8
+   }
+  },
+  {
+   "name": "Suitcase Rhodes",
+   "folder": "Electric",
+   "values": {
+    "volume": 5.599998,
+    "player": 3,
+    "release": 300.0,
+    "tremolo": 45.0,
+    "tremrate": 4.5,
+    "room": 20.0,
+    "char1": 45.0
+   }
+  },
+  {
+   "name": "Barking Rhodes",
+   "folder": "Electric",
+   "values": {
+    "volume": 6.599998,
+    "player": 3,
+    "release": 249.999939,
+    "drive": 20.0,
+    "room": 15.0,
+    "char1": 85.0,
+    "char2": 45.0
+   }
+  },
+  {
+   "name": "Neo Soul Rhodes",
+   "folder": "Electric",
+   "values": {
+    "volume": 4.399998,
+    "player": 3,
+    "tremolo": 30.0,
+    "tremrate": 3.5,
+    "room": 25.0,
+    "tone": 40.0,
+    "char1": 35.0,
+    "char2": 20.0
+   }
+  },
+  {
+   "name": "Dusty Rhodes",
+   "folder": "Electric",
+   "values": {
+    "volume": 4.5,
+    "player": 3,
+    "release": 300.0,
+    "tremolo": 20.0,
+    "drive": 35.0,
+    "room": 20.0,
+    "tone": 30.0,
+    "width": 70.0,
+    "char1": 55.0,
+    "char2": 25.0
+   }
+  },
+  {
+   "name": "Bell Rhodes",
+   "folder": "Electric",
+   "values": {
+    "volume": 3.799999,
+    "player": 3,
+    "release": 399.999939,
+    "tremolo": 35.0,
+    "room": 35.0,
+    "char1": 30.0,
+    "char2": 85.0
+   }
+  },
+  {
+   "name": "Wurlitzer",
+   "folder": "Electric",
+   "values": {
+    "volume": 4.299999,
+    "player": 4,
+    "release": 249.999939,
+    "room": 15.0
+   }
+  },
+  {
+   "name": "Wurli Tremolo",
+   "folder": "Electric",
+   "values": {
+    "volume": 5.899998,
+    "player": 4,
+    "release": 249.999939,
+    "tremolo": 55.0,
+    "room": 20.0,
+    "char1": 55.0
+   }
+  },
+  {
+   "name": "Gritty Wurli",
+   "folder": "Electric",
+   "values": {
+    "volume": 2.099998,
+    "player": 4,
+    "release": 199.999954,
+    "drive": 40.0,
+    "room": 10.0,
+    "tone": 55.0,
+    "char1": 90.0,
+    "char2": 45.0
+   }
+  },
+  {
+   "name": "Gospel Organ",
+   "folder": "Organ",
+   "values": {
+    "volume": 7.899998,
+    "player": 5,
+    "release": 79.999985,
+    "tremolo": 80.0,
+    "drive": 25.0,
+    "room": 20.0,
+    "char2": 40.0
+   }
+  },
+  {
+   "name": "Church Fast Leslie",
+   "folder": "Organ",
+   "values": {
+    "volume": 7.899998,
+    "player": 5,
+    "release": 79.999985,
+    "tremolo": 90.0,
+    "tremrate": 8.0,
+    "drive": 30.0,
+    "room": 30.0,
+    "char2": 35.0
+   }
+  },
+  {
+   "name": "Jazz Organ",
+   "folder": "Organ",
+   "values": {
+    "volume": 6.700001,
+    "player": 6,
+    "release": 60.000008,
+    "tremolo": 60.0,
+    "drive": 15.0,
+    "room": 15.0,
+    "char2": 50.0
+   }
+  },
+  {
+   "name": "Full Organ Grit",
+   "folder": "Organ",
+   "values": {
+    "volume": 2.399998,
+    "player": 7,
+    "release": 79.999985,
+    "tremolo": 75.0,
+    "tremrate": 6.0,
+    "drive": 55.0,
+    "room": 15.0,
+    "char2": 40.0
+   }
+  },
+  {
+   "name": "Soft Ballad Organ",
+   "folder": "Organ",
+   "values": {
+    "volume": 12.0,
+    "player": 8,
+    "release": 150.000046,
+    "tremolo": 60.0,
+    "room": 30.0,
+    "tone": 40.0,
+    "char2": 15.0
+   }
+  },
+  {
+   "name": "Straight Organ",
+   "folder": "Organ",
+   "values": {
+    "volume": 8.200001,
+    "player": 5,
+    "release": 60.000008,
+    "drive": 10.0,
+    "room": 10.0
+   }
+  },
+  {
+   "name": "Pipe Organ",
+   "folder": "Organ",
+   "values": {
+    "volume": 8.599998,
+    "player": 9,
+    "release": 1500.000122,
+    "room": 60.0
+   }
+  },
+  {
+   "name": "Piano & Rhodes",
+   "folder": "Layers",
+   "values": {
+    "volume": 6.599998,
+    "player": 10,
+    "tremolo": 25.0,
+    "room": 25.0,
+    "char1": 40.0
+   }
+  },
+  {
+   "name": "Rhodes Octaves",
+   "folder": "Layers",
+   "values": {
+    "volume": 7.799999,
+    "player": 11,
+    "tremolo": 35.0,
+    "room": 30.0,
+    "char1": 40.0,
+    "char2": 40.0
+   }
+  }
+ ]
+}

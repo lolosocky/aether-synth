@@ -1,0 +1,1083 @@
+{
+ "presets": [
+  {
+   "name": "Init",
+   "number": 0
+  },
+  {
+   "name": "Steel Strummer",
+   "folder": "Acoustic",
+   "values": {
+    "volume": 2.0,
+    "decay": 5.0,
+    "release": 0.6
+   }
+  },
+  {
+   "name": "Campfire Dreadnought",
+   "folder": "Acoustic",
+   "values": {
+    "volume": 3.0,
+    "strum": 44.999996,
+    "humanize": 45.0,
+    "bright": 55.0,
+    "release": 0.8,
+    "bodyamt": 85.0,
+    "vmix": 10.0
+   }
+  },
+  {
+   "name": "Bright Jumbo",
+   "folder": "Acoustic",
+   "values": {
+    "volume": 1.5,
+    "noise": 40.0,
+    "bright": 72.0,
+    "decay": 6.0,
+    "release": 0.7,
+    "body": 4
+   }
+  },
+  {
+   "name": "Parlor Fingerpicking",
+   "folder": "Acoustic",
+   "values": {
+    "volume": -2.5,
+    "strum": 0.0,
+    "pick": 1,
+    "hard": 45.0,
+    "pickpos": 22.0,
+    "bright": 50.0,
+    "release": 1.2,
+    "body": 2,
+    "vmix": 18.0
+   }
+  },
+  {
+   "name": "Pop Acoustic",
+   "folder": "Acoustic",
+   "values": {
+    "volume": 3.0,
+    "hard": 70.0,
+    "bright": 68.0,
+    "release": 0.5,
+    "chorus": 10.0,
+    "vmix": 16.0,
+    "width": 75.0
+   }
+  },
+  {
+   "name": "Muted Acoustic Rhythm",
+   "folder": "Acoustic",
+   "values": {
+    "volume": 4.0,
+    "strum": 24.999998,
+    "bright": 55.0,
+    "mute": 45.0,
+    "release": 0.15,
+    "vmix": 10.0
+   }
+  },
+  {
+   "name": "Soft Fingerstyle",
+   "folder": "Acoustic",
+   "values": {
+    "volume": -3.5,
+    "strum": 0.0,
+    "pick": 1,
+    "hard": 35.0,
+    "bright": 45.0,
+    "decay": 6.0,
+    "release": 1.5,
+    "vmix": 22.0
+   }
+  },
+  {
+   "name": "DADGAD Drone",
+   "folder": "Acoustic",
+   "values": {
+    "volume": 0.5,
+    "tuning": 4,
+    "decay": 8.0,
+    "release": 2.0,
+    "vmix": 25.0,
+    "vsize": 70.0
+   }
+  },
+  {
+   "name": "Open G Slide",
+   "folder": "Acoustic",
+   "values": {
+    "volume": 6.5,
+    "mode": 2,
+    "glide": 120.000008,
+    "vib": 12.0,
+    "tuning": 5,
+    "bright": 58.0,
+    "decay": 6.0,
+    "release": 1.0
+   }
+  },
+  {
+   "name": "Bedroom Demo",
+   "folder": "Acoustic",
+   "values": {
+    "volume": 1.5,
+    "hard": 50.0,
+    "bright": 50.0,
+    "release": 0.5,
+    "body": 2,
+    "vmix": 8.0,
+    "age": 15.0
+   }
+  },
+  {
+   "name": "Classical Nylon",
+   "folder": "Nylon",
+   "values": {
+    "volume": -2.0,
+    "pick": 1,
+    "hard": 45.0,
+    "noise": 12.0,
+    "bright": 42.0,
+    "stiff": 5.0,
+    "release": 1.0,
+    "body": 3,
+    "vmix": 20.0
+   }
+  },
+  {
+   "name": "Bossa Thumb",
+   "folder": "Nylon",
+   "values": {
+    "volume": -4.5,
+    "strum": 24.999998,
+    "pick": 2,
+    "hard": 40.0,
+    "noise": 12.0,
+    "bright": 38.0,
+    "stiff": 5.0,
+    "release": 0.4,
+    "body": 3,
+    "vmix": 14.0
+   }
+  },
+  {
+   "name": "Flamenco Bright",
+   "folder": "Nylon",
+   "values": {
+    "volume": -1.0,
+    "strum": 18.0,
+    "humanize": 50.0,
+    "pick": 1,
+    "hard": 80.0,
+    "noise": 25.0,
+    "bright": 62.0,
+    "stiff": 5.0,
+    "release": 0.5,
+    "body": 3,
+    "vmix": 16.0
+   }
+  },
+  {
+   "name": "Lo Fi Nylon Loop",
+   "folder": "Nylon",
+   "values": {
+    "volume": -3.0,
+    "pick": 1,
+    "hard": 45.0,
+    "noise": 12.0,
+    "bright": 35.0,
+    "stiff": 5.0,
+    "release": 0.8,
+    "body": 3,
+    "vmix": 18.0,
+    "age": 55.0
+   }
+  },
+  {
+   "name": "Spanish Lead",
+   "folder": "Nylon",
+   "values": {
+    "volume": 3.0,
+    "mode": 2,
+    "glide": 40.000008,
+    "vib": 8.0,
+    "vibrate": 5.0,
+    "pick": 1,
+    "hard": 45.0,
+    "noise": 12.0,
+    "bright": 50.0,
+    "stiff": 5.0,
+    "release": 0.8,
+    "body": 3,
+    "vmix": 20.0
+   }
+  },
+  {
+   "name": "Nylon Wash",
+   "folder": "Nylon",
+   "values": {
+    "volume": -3.0,
+    "pick": 1,
+    "hard": 45.0,
+    "noise": 12.0,
+    "bright": 40.0,
+    "decay": 10.0,
+    "stiff": 5.0,
+    "release": 3.0,
+    "body": 3,
+    "chorus": 20.0,
+    "dmix": 18.0,
+    "vmix": 45.0,
+    "vsize": 85.0
+   }
+  },
+  {
+   "name": "Glassy Single Coil",
+   "folder": "Clean Electric",
+   "values": {
+    "volume": -1.5,
+    "noise": 20.0,
+    "bright": 62.0,
+    "body": 0,
+    "pickup": 1,
+    "amp": 1,
+    "drive": 6.0,
+    "treble": 2.0,
+    "cab": 1
+   }
+  },
+  {
+   "name": "Neo Soul Chorus",
+   "folder": "Clean Electric",
+   "values": {
+    "volume": -4.0,
+    "strum": 20.000004,
+    "pick": 1,
+    "hard": 50.0,
+    "noise": 20.0,
+    "bright": 55.0,
+    "body": 0,
+    "pickup": 1,
+    "pupos": 30.0,
+    "amp": 1,
+    "drive": 5.0,
+    "cab": 1,
+    "chorus": 45.0,
+    "chrate": 0.6,
+    "vmix": 22.0
+   }
+  },
+  {
+   "name": "Funk Scratch",
+   "folder": "Clean Electric",
+   "values": {
+    "volume": -3.0,
+    "strum": 8.000001,
+    "hard": 80.0,
+    "noise": 20.0,
+    "bright": 75.0,
+    "mute": 25.0,
+    "release": 0.06,
+    "body": 0,
+    "pickup": 1,
+    "pupos": 85.0,
+    "amp": 1,
+    "drive": 8.0,
+    "mid": 2.0,
+    "treble": 3.0,
+    "cab": 1,
+    "vmix": 8.0
+   }
+  },
+  {
+   "name": "Clean Twin Reverb",
+   "folder": "Clean Electric",
+   "values": {
+    "noise": 20.0,
+    "body": 0,
+    "pickup": 1,
+    "pupos": 60.0,
+    "amp": 1,
+    "drive": 4.0,
+    "treble": 2.0,
+    "cab": 2,
+    "vmix": 30.0,
+    "vsize": 55.0
+   }
+  },
+  {
+   "name": "Bridge Twang",
+   "folder": "Clean Electric",
+   "values": {
+    "volume": -0.5,
+    "noise": 20.0,
+    "bright": 72.0,
+    "body": 0,
+    "pickup": 1,
+    "pupos": 100.0,
+    "amp": 1,
+    "drive": 10.0,
+    "mid": 2.0,
+    "treble": 3.0,
+    "cab": 1,
+    "dmix": 12.0,
+    "ddiv": 2,
+    "dfb": 10.0,
+    "vmix": 12.0
+   }
+  },
+  {
+   "name": "Jazz Box",
+   "folder": "Clean Electric",
+   "values": {
+    "volume": -10.0,
+    "pick": 2,
+    "noise": 20.0,
+    "bright": 35.0,
+    "body": 5,
+    "bodyamt": 35.0,
+    "pickup": 2,
+    "pupos": 0.0,
+    "amp": 1,
+    "drive": 4.0,
+    "bass": 2.0,
+    "treble": -4.0,
+    "cab": 1,
+    "vmix": 14.0
+   }
+  },
+  {
+   "name": "Clean Arpeggio Delay",
+   "folder": "Clean Electric",
+   "values": {
+    "noise": 20.0,
+    "body": 0,
+    "pickup": 1,
+    "pupos": 40.0,
+    "amp": 1,
+    "drive": 6.0,
+    "cab": 1,
+    "chorus": 15.0,
+    "dmix": 28.0,
+    "dfb": 38.0,
+    "vmix": 25.0
+   }
+  },
+  {
+   "name": "Warm Neck Pickup",
+   "folder": "Clean Electric",
+   "values": {
+    "volume": -5.0,
+    "noise": 20.0,
+    "bright": 48.0,
+    "body": 0,
+    "pickup": 2,
+    "pupos": 0.0,
+    "amp": 1,
+    "drive": 6.0,
+    "bass": 2.0,
+    "treble": -2.0,
+    "cab": 1,
+    "vmix": 18.0
+   }
+  },
+  {
+   "name": "Blues Crunch",
+   "folder": "Crunch",
+   "values": {
+    "volume": -2.0,
+    "noise": 20.0,
+    "body": 0,
+    "pickup": 2,
+    "pupos": 70.0,
+    "amp": 2,
+    "drive": 18.0,
+    "mid": 2.0,
+    "cab": 2,
+    "vmix": 12.0
+   }
+  },
+  {
+   "name": "Classic Rock Rhythm",
+   "folder": "Crunch",
+   "values": {
+    "volume": -4.5,
+    "noise": 20.0,
+    "course": 1,
+    "body": 0,
+    "pickup": 2,
+    "pupos": 100.0,
+    "amp": 2,
+    "drive": 24.0,
+    "mid": 1.0,
+    "cab": 3,
+    "vmix": 10.0,
+    "width": 90.0
+   }
+  },
+  {
+   "name": "Indie Jangle Crunch",
+   "folder": "Crunch",
+   "values": {
+    "volume": 3.0,
+    "noise": 20.0,
+    "bright": 66.0,
+    "body": 0,
+    "pickup": 1,
+    "pupos": 80.0,
+    "amp": 2,
+    "cab": 1,
+    "chorus": 15.0,
+    "vmix": 18.0
+   }
+  },
+  {
+   "name": "Palm Mute Chug",
+   "folder": "Crunch",
+   "values": {
+    "volume": -2.0,
+    "strum": 6.0,
+    "noise": 20.0,
+    "mute": 55.0,
+    "release": 0.05,
+    "body": 0,
+    "pickup": 2,
+    "pupos": 100.0,
+    "amp": 2,
+    "drive": 26.0,
+    "bass": 3.0,
+    "cab": 3,
+    "vmix": 6.0
+   }
+  },
+  {
+   "name": "Punk Power",
+   "folder": "Crunch",
+   "values": {
+    "volume": -5.5,
+    "strum": 9.999999,
+    "noise": 20.0,
+    "course": 1,
+    "body": 0,
+    "pickup": 2,
+    "pupos": 100.0,
+    "amp": 2,
+    "drive": 28.0,
+    "cab": 3,
+    "vmix": 8.0,
+    "width": 100.0
+   }
+  },
+  {
+   "name": "Edge of Breakup",
+   "folder": "Crunch",
+   "values": {
+    "volume": 1.5,
+    "noise": 20.0,
+    "body": 0,
+    "pickup": 1,
+    "pupos": 60.0,
+    "amp": 2,
+    "drive": 10.0,
+    "cab": 1,
+    "vmix": 16.0
+   }
+  },
+  {
+   "name": "Singing Lead",
+   "folder": "Lead",
+   "values": {
+    "volume": -5.0,
+    "mode": 2,
+    "glide": 49.999996,
+    "vib": 10.0,
+    "noise": 20.0,
+    "decay": 10.0,
+    "release": 0.5,
+    "body": 0,
+    "pickup": 2,
+    "pupos": 0.0,
+    "amp": 3,
+    "drive": 30.0,
+    "cab": 3,
+    "dmix": 22.0,
+    "dfb": 35.0,
+    "vmix": 18.0
+   }
+  },
+  {
+   "name": "Shred Lead",
+   "folder": "Lead",
+   "values": {
+    "volume": -5.5,
+    "mode": 2,
+    "glide": 25.000004,
+    "noise": 20.0,
+    "body": 0,
+    "pickup": 2,
+    "pupos": 100.0,
+    "amp": 3,
+    "drive": 36.0,
+    "mid": 3.0,
+    "cab": 3,
+    "dmix": 12.0,
+    "vmix": 12.0
+   }
+  },
+  {
+   "name": "Blues Lead",
+   "folder": "Lead",
+   "values": {
+    "mode": 2,
+    "glide": 70.000008,
+    "vib": 14.0,
+    "vibrate": 5.0,
+    "noise": 20.0,
+    "body": 0,
+    "pickup": 2,
+    "pupos": 40.0,
+    "amp": 2,
+    "drive": 22.0,
+    "cab": 2,
+    "vmix": 16.0
+   }
+  },
+  {
+   "name": "Slide Lead",
+   "folder": "Lead",
+   "values": {
+    "volume": 6.0,
+    "mode": 2,
+    "glide": 160.000015,
+    "vib": 8.0,
+    "noise": 20.0,
+    "bright": 58.0,
+    "body": 0,
+    "pickup": 1,
+    "pupos": 80.0,
+    "amp": 2,
+    "drive": 18.0,
+    "cab": 1,
+    "vmix": 22.0
+   }
+  },
+  {
+   "name": "Fuzz Lead",
+   "folder": "Lead",
+   "values": {
+    "volume": -1.5,
+    "mode": 2,
+    "glide": 40.000008,
+    "noise": 20.0,
+    "body": 0,
+    "pickup": 2,
+    "pupos": 0.0,
+    "amp": 4,
+    "drive": 30.0,
+    "cab": 2,
+    "dmix": 18.0
+   }
+  },
+  {
+   "name": "80s Chorus Lead",
+   "folder": "Lead",
+   "values": {
+    "volume": 1.0,
+    "mode": 2,
+    "noise": 20.0,
+    "body": 0,
+    "pickup": 2,
+    "pupos": 100.0,
+    "amp": 3,
+    "drive": 28.0,
+    "cab": 3,
+    "chorus": 40.0,
+    "dmix": 25.0,
+    "dfb": 40.0,
+    "vmix": 30.0
+   }
+  },
+  {
+   "name": "Drop D Metal Rhythm",
+   "folder": "Lead",
+   "values": {
+    "volume": -4.5,
+    "strum": 3.999999,
+    "tuning": 1,
+    "noise": 20.0,
+    "mute": 35.0,
+    "release": 0.05,
+    "course": 1,
+    "body": 0,
+    "pickup": 2,
+    "pupos": 100.0,
+    "amp": 3,
+    "drive": 34.0,
+    "bass": 3.0,
+    "mid": -2.0,
+    "treble": 2.0,
+    "cab": 3,
+    "vmix": 6.0,
+    "width": 100.0
+   }
+  },
+  {
+   "name": "Dusty Soul Sample",
+   "folder": "Lo Fi & Soul",
+   "values": {
+    "volume": -3.0,
+    "noise": 20.0,
+    "bright": 45.0,
+    "release": 0.4,
+    "body": 0,
+    "pickup": 1,
+    "pupos": 20.0,
+    "amp": 1,
+    "drive": 8.0,
+    "cab": 1,
+    "chorus": 10.0,
+    "vmix": 20.0,
+    "age": 60.0
+   }
+  },
+  {
+   "name": "Rainy Window Nylon",
+   "folder": "Lo Fi & Soul",
+   "values": {
+    "volume": -2.5,
+    "strum": 49.999996,
+    "pick": 1,
+    "hard": 45.0,
+    "noise": 12.0,
+    "bright": 38.0,
+    "stiff": 5.0,
+    "release": 1.0,
+    "body": 3,
+    "vmix": 25.0,
+    "age": 45.0
+   }
+  },
+  {
+   "name": "70s Soul Rhythm",
+   "folder": "Lo Fi & Soul",
+   "values": {
+    "volume": 1.0,
+    "noise": 20.0,
+    "mute": 15.0,
+    "release": 0.1,
+    "body": 0,
+    "pickup": 1,
+    "pupos": 90.0,
+    "amp": 1,
+    "drive": 10.0,
+    "treble": 3.0,
+    "cab": 1,
+    "vmix": 12.0,
+    "age": 25.0
+   }
+  },
+  {
+   "name": "Vinyl Jazz Chords",
+   "folder": "Lo Fi & Soul",
+   "values": {
+    "volume": -10.0,
+    "pick": 2,
+    "noise": 20.0,
+    "bright": 35.0,
+    "body": 5,
+    "bodyamt": 40.0,
+    "pickup": 2,
+    "pupos": 0.0,
+    "amp": 1,
+    "drive": 6.0,
+    "cab": 1,
+    "vmix": 18.0,
+    "age": 55.0
+   }
+  },
+  {
+   "name": "Tape Warped Acoustic",
+   "folder": "Lo Fi & Soul",
+   "values": {
+    "volume": 1.5,
+    "chorus": 15.0,
+    "vmix": 18.0,
+    "age": 75.0
+   }
+  },
+  {
+   "name": "Bedroom Lo Fi Clean",
+   "folder": "Lo Fi & Soul",
+   "values": {
+    "volume": -1.5,
+    "noise": 20.0,
+    "body": 0,
+    "pickup": 1,
+    "pupos": 30.0,
+    "amp": 1,
+    "drive": 6.0,
+    "cab": 1,
+    "chorus": 25.0,
+    "vmix": 25.0,
+    "age": 40.0
+   }
+  },
+  {
+   "name": "Boom Bap Loop",
+   "folder": "Lo Fi & Soul",
+   "values": {
+    "volume": -5.5,
+    "noise": 20.0,
+    "bright": 40.0,
+    "mute": 10.0,
+    "release": 0.3,
+    "body": 0,
+    "pickup": 2,
+    "pupos": 0.0,
+    "amp": 1,
+    "cab": 1,
+    "vmix": 10.0,
+    "age": 50.0
+   }
+  },
+  {
+   "name": "Shimmer Swell",
+   "folder": "Ambient",
+   "values": {
+    "volume": -5.0,
+    "strum": 80.000015,
+    "pick": 1,
+    "hard": 30.0,
+    "noise": 20.0,
+    "decay": 14.000001,
+    "release": 4.0,
+    "body": 0,
+    "pickup": 1,
+    "pupos": 40.0,
+    "amp": 1,
+    "drive": 6.0,
+    "cab": 1,
+    "chorus": 25.0,
+    "dmix": 30.0,
+    "ddiv": 6,
+    "dfb": 55.0,
+    "vmix": 55.0,
+    "vsize": 95.0
+   }
+  },
+  {
+   "name": "Endless Pad",
+   "folder": "Ambient",
+   "values": {
+    "volume": -4.0,
+    "pick": 1,
+    "hard": 25.0,
+    "decay": 17.999998,
+    "release": 5.0,
+    "chorus": 30.0,
+    "dmix": 35.0,
+    "ddiv": 7,
+    "dfb": 60.0,
+    "vmix": 65.0,
+    "vsize": 100.0
+   }
+  },
+  {
+   "name": "Dreamy Arps",
+   "folder": "Ambient",
+   "values": {
+    "volume": 1.0,
+    "noise": 20.0,
+    "body": 0,
+    "pickup": 1,
+    "amp": 1,
+    "drive": 6.0,
+    "cab": 1,
+    "chorus": 35.0,
+    "dmix": 35.0,
+    "dfb": 50.0,
+    "vmix": 40.0,
+    "vsize": 80.0
+   }
+  },
+  {
+   "name": "Post Rock Wall",
+   "folder": "Ambient",
+   "values": {
+    "volume": -2.5,
+    "noise": 20.0,
+    "course": 1,
+    "body": 0,
+    "pickup": 2,
+    "amp": 2,
+    "drive": 20.0,
+    "cab": 3,
+    "dmix": 30.0,
+    "dfb": 55.0,
+    "vmix": 55.0,
+    "vsize": 95.0,
+    "width": 100.0
+   }
+  },
+  {
+   "name": "Glass Harmonics",
+   "folder": "Ambient",
+   "values": {
+    "volume": -5.5,
+    "pick": 1,
+    "hard": 30.0,
+    "pickpos": 6.0,
+    "noise": 20.0,
+    "bright": 85.0,
+    "decay": 12.000001,
+    "stiff": 40.0,
+    "release": 3.0,
+    "body": 0,
+    "pickup": 3,
+    "drive": 6.0,
+    "chorus": 20.0,
+    "vmix": 50.0
+   }
+  },
+  {
+   "name": "Night Drive",
+   "folder": "Ambient",
+   "values": {
+    "volume": 0.5,
+    "noise": 20.0,
+    "body": 0,
+    "pickup": 1,
+    "pupos": 30.0,
+    "amp": 1,
+    "drive": 6.0,
+    "cab": 2,
+    "chorus": 40.0,
+    "dmix": 25.0,
+    "vmix": 40.0,
+    "age": 15.0
+   }
+  },
+  {
+   "name": "Trap Guitar Loop",
+   "folder": "Trap & Rage",
+   "values": {
+    "volume": -1.5,
+    "strum": 24.999998,
+    "noise": 20.0,
+    "bright": 55.0,
+    "body": 0,
+    "pickup": 1,
+    "pupos": 40.0,
+    "amp": 1,
+    "drive": 6.0,
+    "cab": 1,
+    "chorus": 20.0,
+    "dmix": 15.0,
+    "vmix": 30.0,
+    "vsize": 60.0,
+    "age": 20.0
+   }
+  },
+  {
+   "name": "Sad Trap Acoustic",
+   "folder": "Trap & Rage",
+   "values": {
+    "volume": -2.0,
+    "strum": 40.000004,
+    "pick": 1,
+    "hard": 40.0,
+    "bright": 50.0,
+    "release": 0.8,
+    "chorus": 10.0,
+    "vmix": 30.0,
+    "age": 25.0
+   }
+  },
+  {
+   "name": "Melodic Drill Guitar",
+   "folder": "Trap & Rage",
+   "values": {
+    "volume": -4.0,
+    "pick": 1,
+    "hard": 55.0,
+    "noise": 20.0,
+    "body": 0,
+    "pickup": 1,
+    "amp": 1,
+    "drive": 6.0,
+    "cab": 1,
+    "dmix": 22.0,
+    "ddiv": 1,
+    "dfb": 40.0,
+    "vmix": 28.0,
+    "age": 10.0
+   }
+  },
+  {
+   "name": "Rage Fuzz Guitar",
+   "folder": "Trap & Rage",
+   "values": {
+    "volume": -2.5,
+    "noise": 20.0,
+    "course": 1,
+    "body": 0,
+    "pickup": 2,
+    "pupos": 100.0,
+    "amp": 4,
+    "drive": 32.0,
+    "mid": -2.0,
+    "cab": 3,
+    "vmix": 20.0,
+    "width": 100.0
+   }
+  },
+  {
+   "name": "Rage Stab",
+   "folder": "Trap & Rage",
+   "values": {
+    "volume": -2.5,
+    "noise": 20.0,
+    "mute": 30.0,
+    "release": 0.1,
+    "body": 0,
+    "pickup": 2,
+    "pupos": 100.0,
+    "amp": 3,
+    "drive": 30.0,
+    "cab": 3,
+    "dmix": 20.0,
+    "ddiv": 2
+   }
+  },
+  {
+   "name": "Astro Wash",
+   "folder": "Trap & Rage",
+   "values": {
+    "volume": 1.5,
+    "noise": 20.0,
+    "body": 0,
+    "pickup": 1,
+    "amp": 1,
+    "drive": 6.0,
+    "cab": 1,
+    "chorus": 50.0,
+    "chrate": 0.4,
+    "dmix": 30.0,
+    "dfb": 45.0,
+    "vmix": 50.0,
+    "vsize": 85.0,
+    "age": 20.0,
+    "width": 95.0
+   }
+  },
+  {
+   "name": "Pluggnb Clean",
+   "folder": "Trap & Rage",
+   "values": {
+    "volume": -0.5,
+    "noise": 20.0,
+    "release": 0.6,
+    "body": 0,
+    "pickup": 1,
+    "pupos": 30.0,
+    "amp": 1,
+    "drive": 6.0,
+    "cab": 1,
+    "chorus": 30.0,
+    "dmix": 12.0,
+    "vmix": 35.0
+   }
+  },
+  {
+   "name": "Dark Trap Nylon",
+   "folder": "Trap & Rage",
+   "values": {
+    "volume": -2.0,
+    "pick": 1,
+    "hard": 45.0,
+    "noise": 12.0,
+    "bright": 35.0,
+    "stiff": 5.0,
+    "release": 1.0,
+    "body": 3,
+    "dmix": 15.0,
+    "vmix": 35.0,
+    "vsize": 70.0,
+    "age": 30.0
+   }
+  },
+  {
+   "name": "Jangle 12 String",
+   "folder": "12 String & Doubles",
+   "values": {
+    "volume": -0.5,
+    "strum": 40.000004,
+    "bright": 66.0,
+    "course": 2,
+    "detune": 5.0,
+    "vmix": 18.0
+   }
+  },
+  {
+   "name": "Electric 12 String",
+   "folder": "12 String & Doubles",
+   "values": {
+    "volume": -2.0,
+    "noise": 20.0,
+    "bright": 64.0,
+    "course": 2,
+    "body": 0,
+    "pickup": 1,
+    "pupos": 70.0,
+    "amp": 1,
+    "drive": 6.0,
+    "cab": 1,
+    "chorus": 10.0,
+    "vmix": 18.0
+   }
+  },
+  {
+   "name": "Doubled Wall Acoustic",
+   "folder": "12 String & Doubles",
+   "values": {
+    "course": 1,
+    "detune": 9.0,
+    "body": 4,
+    "vmix": 16.0,
+    "width": 100.0
+   }
+  },
+  {
+   "name": "Folk 12 String",
+   "folder": "12 String & Doubles",
+   "values": {
+    "volume": 0.5,
+    "strum": 55.000004,
+    "humanize": 50.0,
+    "release": 1.0,
+    "course": 2,
+    "detune": 4.0,
+    "body": 4
+   }
+  },
+  {
+   "name": "Chorus Doubles Clean",
+   "folder": "12 String & Doubles",
+   "values": {
+    "volume": -3.5,
+    "noise": 20.0,
+    "course": 1,
+    "body": 0,
+    "pickup": 1,
+    "amp": 1,
+    "drive": 6.0,
+    "cab": 1,
+    "chorus": 30.0,
+    "vmix": 22.0,
+    "width": 100.0
+   }
+  }
+ ]
+}

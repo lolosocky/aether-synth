@@ -1,0 +1,15 @@
+{
+  "name": "LGN Strings",
+  "manufacturer": "LGN",
+  "version": "1.0.0",
+  "format": "vst2",
+  "kind": "instrument",
+  "uid": "LgSr",
+  "numInputs": 0,
+  "numOutputs": 2,
+  "category": "Instrument",
+  "file32": "VST/lgn-strings-arm32.so",
+  "file64": "VST/lgn-strings-arm64.so",
+  "description": "Real recorded strings played like a keyboard: violin, viola and cello sections, double bass, solo violin, harp and ensembles.",
+  "license": "Proprietary (private)"
+}

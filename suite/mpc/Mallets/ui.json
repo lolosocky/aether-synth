@@ -1,0 +1,116 @@
+{
+ "kit": "violet",
+ "qlinkGroups": "columns",
+ "pages": [
+  {
+   "name": "PLAY",
+   "controls": [
+    {
+     "param": "Player",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Attack",
+     "widget": "knob"
+    },
+    {
+     "param": "Tone",
+     "widget": "knob"
+    },
+    {
+     "param": "Vibrato",
+     "widget": "knob"
+    },
+    "empty",
+    {
+     "param": "Release",
+     "widget": "knob"
+    },
+    {
+     "param": "Drive",
+     "widget": "knob"
+    },
+    {
+     "param": "Tremolo",
+     "widget": "knob"
+    },
+    {
+     "param": "Octave",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Velocity",
+     "widget": "knob"
+    },
+    {
+     "param": "Room",
+     "widget": "knob"
+    },
+    {
+     "param": "Trem Rate",
+     "widget": "knob"
+    },
+    {
+     "param": "Volume",
+     "widget": "fader"
+    },
+    {
+     "param": "Humanize",
+     "widget": "knob"
+    },
+    {
+     "param": "Width",
+     "widget": "knob"
+    },
+    {
+     "param": "Tune",
+     "widget": "knob"
+    }
+   ]
+  },
+  {
+   "name": "MORE",
+   "controls": [
+    {
+     "param": "Legato",
+     "widget": "switch"
+    },
+    {
+     "param": "Character",
+     "widget": "knob"
+    },
+    {
+     "param": "Wheel Dyn",
+     "widget": "switch"
+    },
+    "empty",
+    {
+     "param": "Glide",
+     "widget": "knob"
+    },
+    {
+     "param": "Colour",
+     "widget": "knob"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "Scoop",
+     "widget": "knob"
+    },
+    {
+     "param": "Fold Range",
+     "widget": "switch"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "Fall",
+     "widget": "knob"
+    }
+   ]
+  }
+ ]
+}

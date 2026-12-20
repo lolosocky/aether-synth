@@ -428,8 +428,70 @@ int splitTest(const juce::String& dir) {
     return failures ? 1 : 0;
 }
 
+// Writes the plugin's parameters (id, name, kind, range, default, choices, unit) and every factory preset as
+// plain values to a JSON file. The MPC port (suite/mpc) is generated from this, so ids, ranges and presets match.
+int mpcDump(const char* path) {
+    std::unique_ptr<juce::AudioProcessor> p(createPluginFilter());
+    auto* lp = dynamic_cast<lgn::Processor*>(p.get());
+    juce::Array<juce::var> params;
+    std::vector<juce::RangedAudioParameter*> ranged;
+    for (auto* prm : p->getParameters()) {
+        auto* r = dynamic_cast<juce::RangedAudioParameter*>(prm);
+        auto* wid = dynamic_cast<juce::AudioProcessorParameterWithID*>(prm);
+        if (r == nullptr || wid == nullptr) continue;
+        ranged.push_back(r);
+        auto* o = new juce::DynamicObject();
+        o->setProperty("id", wid->paramID);
+        o->setProperty("name", prm->getName(100));
+        o->setProperty("unit", prm->getLabel());
+        const auto& rg = r->getNormalisableRange();
+        o->setProperty("min", rg.start); o->setProperty("max", rg.end); o->setProperty("interval", rg.interval);
+        o->setProperty("def", r->convertFrom0to1(r->getDefaultValue()));
+        if (auto* c = dynamic_cast<juce::AudioParameterChoice*>(prm)) {
+            o->setProperty("kind", "choice");
+            juce::Array<juce::var> ch; for (auto& s : c->choices) ch.add(s); o->setProperty("choices", ch);
+        } else if (dynamic_cast<juce::AudioParameterBool*>(prm)) {
+            o->setProperty("kind", "bool");
+        } else if (dynamic_cast<juce::AudioParameterInt*>(prm)) {
+            o->setProperty("kind", "int");
+        } else {
+            o->setProperty("kind", "float");
+            // how the range is mapped: linear, log (lo * (hi/lo)^t) or a JUCE skew
+            const double lo = rg.start, hi = rg.end, mid = rg.convertFrom0to1(0.5f);
+            if (lo > 0 && std::abs(mid - std::sqrt(lo * hi)) < 1e-3 * hi && std::abs(rg.skew - 1.0f) < 1e-6) o->setProperty("map", "log");
+            else o->setProperty("skew", rg.skew);
+            // value text at a few points, so the port can check its formatting
+            juce::Array<juce::var> txt;
+            for (float t : { 0.0f, 0.25f, 0.5f, 0.75f, 1.0f }) txt.add(prm->getText(t, 40));
+            o->setProperty("text", txt);
+            o->setProperty("textCustom", prm->getText(0.37f, 40) != juce::String());
+        }
+        params.add(juce::var(o));
+    }
+    juce::Array<juce::var> presets;
+    if (lp != nullptr) {
+        for (int i = 0; i < lp->getNumPrograms(); i++) {
+            lp->setCurrentProgram(i);
+            auto* o = new juce::DynamicObject();
+            o->setProperty("category", lp->presets()[(size_t)i].category);
+            o->setProperty("name", lp->getProgramName(i));
+            juce::Array<juce::var> v; for (auto* r : ranged) v.add(r->convertFrom0to1(r->getValue()));
+            o->setProperty("values", v);
+            presets.add(juce::var(o));
+        }
+    }
+    auto* root = new juce::DynamicObject();
+    root->setProperty("name", p->getName());
+    root->setProperty("params", params);
+    root->setProperty("presets", presets);
+    juce::File(juce::File::getCurrentWorkingDirectory().getChildFile(path)).replaceWithText(juce::JSON::toString(juce::var(root)));
+    std::cout << p->getName() << ": " << params.size() << " parameters, " << presets.size() << " presets -> " << path << "\n";
+    return 0;
+}
+
 int main(int argc, char** argv) {
     juce::ScopedJuceInitialiser_GUI init;
+    if (argc > 2 && juce::String(argv[1]) == "--mpcdump") return mpcDump(argv[2]);
     if (argc > 2 && juce::String(argv[1]) == "--bench") return bench(argv[2]);
     if (argc > 2 && juce::String(argv[1]) == "--demos") return demos(argv[2]);
     if (argc > 3 && juce::String(argv[1]) == "--after") return snapshotAfter(juce::String(argv[2]).getDoubleValue(), argv[3]);

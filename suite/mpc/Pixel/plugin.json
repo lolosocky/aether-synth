@@ -1,0 +1,15 @@
+{
+  "name": "LGN Pixel",
+  "manufacturer": "LGN",
+  "version": "1.0.0",
+  "format": "vst2",
+  "kind": "instrument",
+  "uid": "LgPx",
+  "numInputs": 0,
+  "numOutputs": 2,
+  "category": "Synth",
+  "file32": "VST/lgn-pixel-arm32.so",
+  "file64": "VST/lgn-pixel-arm64.so",
+  "description": "8-bit lead synthesizer: two console channels, duty motion, chip arpeggio, pitch sweep, Chord Lock, arpeggiator, console crush, twin and chip echo.",
+  "license": "Proprietary (private)"
+}

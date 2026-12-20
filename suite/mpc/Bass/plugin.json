@@ -1,0 +1,15 @@
+{
+  "name": "LGN Bass",
+  "manufacturer": "LGN",
+  "version": "1.0.0",
+  "format": "vst2",
+  "kind": "instrument",
+  "uid": "LgBa",
+  "numInputs": 0,
+  "numOutputs": 2,
+  "category": "Instrument",
+  "file32": "VST/lgn-bass-arm32.so",
+  "file64": "VST/lgn-bass-arm64.so",
+  "description": "Real recorded bass: finger and pick electric bass, upright bass plucked or bowed.",
+  "license": "Proprietary (private)"
+}

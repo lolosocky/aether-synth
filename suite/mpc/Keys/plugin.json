@@ -1,0 +1,15 @@
+{
+  "name": "LGN Keys",
+  "manufacturer": "LGN",
+  "version": "1.0.0",
+  "format": "vst2",
+  "kind": "instrument",
+  "uid": "LgKy",
+  "numInputs": 0,
+  "numOutputs": 2,
+  "category": "Instrument",
+  "file32": "VST/lgn-keys-arm32.so",
+  "file64": "VST/lgn-keys-arm64.so",
+  "description": "Pianos, electric pianos and organs: recorded grand, upright, old upright and pipe organ; modelled Rhodes, Wurlitzer and tonewheel organs with a rotary speaker.",
+  "license": "Proprietary (private)"
+}

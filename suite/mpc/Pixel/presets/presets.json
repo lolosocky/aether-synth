@@ -1,0 +1,1383 @@
+{
+ "presets": [
+  {
+   "name": "Init",
+   "number": 0,
+   "values": {
+    "ar": 119.999924
+   }
+  },
+  {
+   "name": "Hero Square",
+   "folder": "Lead",
+   "values": {
+    "volume": -1.4,
+    "ad": 400.0,
+    "as": 75.0,
+    "ar": 150.0,
+    "vibdepth": 25.0,
+    "vibdelay": 299.999969,
+    "mode": 2,
+    "glide": 49.999996,
+    "echo": 15.0
+   }
+  },
+  {
+   "name": "Thin Pulse Lead",
+   "folder": "Lead",
+   "values": {
+    "volume": 1.299999,
+    "awave": 0,
+    "bwave": 1,
+    "bfine": 10.0,
+    "blevel": 40.0,
+    "split": 40.0,
+    "ar": 140.000015,
+    "mode": 1,
+    "glide": 30.000006
+   }
+  },
+  {
+   "name": "Quarter Pulse",
+   "folder": "Lead",
+   "values": {
+    "volume": 0.299999,
+    "awave": 1,
+    "ar": 150.0,
+    "vibdepth": 20.0,
+    "mode": 2,
+    "glide": 40.0,
+    "twin": 20.0
+   }
+  },
+  {
+   "name": "Duty Sweep Lead",
+   "folder": "Lead",
+   "values": {
+    "volume": -0.1,
+    "awave": 0,
+    "aduty": 3,
+    "ad": 500.000031,
+    "ar": 160.000031,
+    "dutyspeed": 3,
+    "mode": 2,
+    "glide": 40.0,
+    "echo": 12.0
+   }
+  },
+  {
+   "name": "Pocket Console Lead",
+   "folder": "Lead",
+   "values": {
+    "volume": 2.699999,
+    "awave": 9,
+    "aa": 4.0,
+    "ad": 400.0,
+    "ar": 200.000061,
+    "vibdepth": 30.0,
+    "vibrate": 4.999999,
+    "vibdelay": 199.999985,
+    "mode": 2,
+    "console": 2,
+    "echo": 20.0
+   }
+  },
+  {
+   "name": "SID Saw Lead",
+   "folder": "Lead",
+   "values": {
+    "volume": -1.700001,
+    "awave": 4,
+    "aa": 3.000001,
+    "ad": 599.999939,
+    "as": 65.0,
+    "ar": 200.000061,
+    "mode": 2,
+    "glide": 80.0,
+    "console": 3,
+    "ftype": 1,
+    "cutoff": 3499.999756,
+    "res": 45.0,
+    "drive": 20.0
+   }
+  },
+  {
+   "name": "Arcade Laser Lead",
+   "folder": "Lead",
+   "values": {
+    "volume": 1.199999,
+    "awave": 1,
+    "ar": 140.000015,
+    "sweep": 12.0,
+    "sweeptime": 59.999989,
+    "mode": 1,
+    "glide": 20.0,
+    "console": 4
+   }
+  },
+  {
+   "name": "Boss Battle",
+   "folder": "Lead",
+   "values": {
+    "volume": -3.4,
+    "bwave": 4,
+    "boct": 1,
+    "bfine": 0.0,
+    "blevel": 60.0,
+    "as": 80.0,
+    "ar": 119.999924,
+    "mode": 1,
+    "glide": 25.000006,
+    "drive": 25.0,
+    "echo": 14.0,
+    "echofb": 30.0,
+    "echodiv": 3
+   }
+  },
+  {
+   "name": "Final Level",
+   "folder": "Lead",
+   "values": {
+    "volume": -1.6,
+    "awave": 1,
+    "bwave": 2,
+    "bsemi": 7,
+    "bfine": 0.0,
+    "blevel": 50.0,
+    "aa": 3.000001,
+    "ad": 500.000031,
+    "ar": 220.0,
+    "mode": 2,
+    "glide": 49.999996,
+    "twin": 30.0,
+    "verb": 20.0
+   }
+  },
+  {
+   "name": "Glide Square",
+   "folder": "Lead",
+   "values": {
+    "volume": -1.6,
+    "ad": 400.0,
+    "as": 80.0,
+    "ar": 150.0,
+    "vibdepth": 15.0,
+    "vibrate": 4.999999,
+    "vibdelay": 400.000092,
+    "mode": 2,
+    "glide": 179.999985
+   }
+  },
+  {
+   "name": "Vibrato Flute",
+   "folder": "Lead",
+   "values": {
+    "volume": 1.5,
+    "awave": 5,
+    "aa": 30.000011,
+    "ad": 500.000031,
+    "as": 80.0,
+    "ar": 300.000031,
+    "vibdepth": 35.0,
+    "vibrate": 4.999999,
+    "vibdelay": 199.999985,
+    "mode": 2,
+    "console": 2,
+    "verb": 15.0
+   }
+  },
+  {
+   "name": "Bitcrush Lead",
+   "folder": "Lead",
+   "values": {
+    "volume": -1.200001,
+    "as": 75.0,
+    "ar": 140.000015,
+    "mode": 1,
+    "glide": 30.000006,
+    "bits": 5,
+    "rate": 12000.0
+   }
+  },
+  {
+   "name": "Soul Chip Lead",
+   "folder": "Lead",
+   "values": {
+    "volume": 2.9,
+    "awave": 6,
+    "aa": 4.0,
+    "ad": 700.000122,
+    "ar": 260.0,
+    "vibdepth": 18.0,
+    "vibrate": 4.999999,
+    "vibdelay": 350.000061,
+    "mode": 2,
+    "glide": 70.0,
+    "echo": 18.0,
+    "echofb": 30.0,
+    "verb": 18.0
+   }
+  },
+  {
+   "name": "Reed Hero",
+   "folder": "Lead",
+   "values": {
+    "volume": 2.799999,
+    "awave": 8,
+    "aa": 6.000005,
+    "ad": 500.000031,
+    "as": 80.0,
+    "ar": 200.000061,
+    "vibdepth": 20.0,
+    "vibdelay": 299.999969,
+    "mode": 2,
+    "glide": 49.999996
+   }
+  },
+  {
+   "name": "Growl Lead",
+   "folder": "Lead",
+   "values": {
+    "volume": -0.800001,
+    "awave": 10,
+    "ad": 400.0,
+    "as": 75.0,
+    "ar": 160.000031,
+    "mode": 1,
+    "glide": 35.000015,
+    "ftype": 1,
+    "cutoff": 2799.999512,
+    "res": 30.0,
+    "drive": 40.0
+   }
+  },
+  {
+   "name": "Hollow Whistle",
+   "folder": "Lead",
+   "values": {
+    "volume": 1.299999,
+    "awave": 9,
+    "aoct": 3,
+    "aa": 7.999999,
+    "ad": 400.0,
+    "as": 80.0,
+    "ar": 250.0,
+    "vibdepth": 30.0,
+    "vibrate": 6.0,
+    "mode": 2,
+    "echo": 25.0
+   }
+  },
+  {
+   "name": "Major Chip Arp",
+   "folder": "Arp",
+   "values": {
+    "volume": -1.300001,
+    "ad": 400.0,
+    "ar": 150.0,
+    "chiparp": 4,
+    "chipspeed": 1
+   }
+  },
+  {
+   "name": "Minor Chip Arp",
+   "folder": "Arp",
+   "values": {
+    "volume": -0.1,
+    "awave": 1,
+    "ad": 400.0,
+    "ar": 150.0,
+    "chiparp": 5,
+    "chipspeed": 1
+   }
+  },
+  {
+   "name": "Maj7 Shimmer",
+   "folder": "Arp",
+   "values": {
+    "volume": -0.700001,
+    "awave": 1,
+    "ad": 599.999939,
+    "as": 60.0,
+    "ar": 300.000031,
+    "chiparp": 6,
+    "echo": 25.0,
+    "verb": 25.0
+   }
+  },
+  {
+   "name": "Min7 Soul Arp",
+   "folder": "Arp",
+   "values": {
+    "volume": 2.9,
+    "awave": 6,
+    "aa": 3.000001,
+    "ad": 700.000122,
+    "as": 60.0,
+    "ar": 300.000031,
+    "chiparp": 7,
+    "twin": 20.0,
+    "verb": 22.0
+   }
+  },
+  {
+   "name": "Octave Bounce",
+   "folder": "Arp",
+   "values": {
+    "volume": -1.1,
+    "ar": 150.0,
+    "chiparp": 1
+   }
+  },
+  {
+   "name": "Power Chord Arp",
+   "folder": "Arp",
+   "values": {
+    "volume": -2.700001,
+    "awave": 1,
+    "as": 80.0,
+    "ar": 150.0,
+    "chiparp": 3,
+    "chipspeed": 1,
+    "drive": 15.0
+   }
+  },
+  {
+   "name": "Sus Trill",
+   "folder": "Arp",
+   "values": {
+    "volume": -1.5,
+    "ad": 400.0,
+    "ar": 200.000061,
+    "chiparp": 8,
+    "chipdir": 2
+   }
+  },
+  {
+   "name": "Fast Trill",
+   "folder": "Arp",
+   "values": {
+    "volume": 1.799999,
+    "awave": 0,
+    "ad": 400.0,
+    "ar": 200.000061,
+    "tick": 2,
+    "chiparp": 10,
+    "chipspeed": 1
+   }
+  },
+  {
+   "name": "Cascade Rain",
+   "folder": "Arp",
+   "values": {
+    "volume": -5.200001,
+    "awave": 1,
+    "ad": 500.000031,
+    "as": 40.0,
+    "ar": 500.000031,
+    "chord": 5,
+    "arp": 2,
+    "arpgate": 600.000061,
+    "echo": 28.0,
+    "echofb": 40.0,
+    "verb": 30.0
+   }
+  },
+  {
+   "name": "Cascade Up",
+   "folder": "Arp",
+   "values": {
+    "volume": -5.6,
+    "ad": 400.0,
+    "as": 50.0,
+    "ar": 399.999939,
+    "chord": 4,
+    "voicing": 1,
+    "arp": 1,
+    "arpgate": 299.999969,
+    "verb": 20.0
+   }
+  },
+  {
+   "name": "Random Sparkle",
+   "folder": "Arp",
+   "values": {
+    "volume": -1.1,
+    "awave": 7,
+    "aa": 0.999999,
+    "ad": 500.000031,
+    "as": 0.0,
+    "ar": 399.999939,
+    "arp": 4,
+    "arpdiv": 1,
+    "arpoct": 1,
+    "arpgate": 200.000015,
+    "echo": 15.0,
+    "verb": 30.0
+   }
+  },
+  {
+   "name": "Up Down Eighths",
+   "folder": "Arp",
+   "values": {
+    "volume": 0.5,
+    "awave": 1,
+    "as": 60.0,
+    "ar": 150.0,
+    "arp": 3,
+    "arpdiv": 6,
+    "arpoct": 1
+   }
+  },
+  {
+   "name": "Tracker Sixteenths",
+   "folder": "Arp",
+   "values": {
+    "volume": -0.800001,
+    "ad": 199.999939,
+    "as": 50.0,
+    "ar": 99.999962,
+    "chord": 2,
+    "arp": 1,
+    "arpoct": 1,
+    "arpgate": 49.999996
+   }
+  },
+  {
+   "name": "Played Order Echo",
+   "folder": "Arp",
+   "values": {
+    "volume": 1.799999,
+    "awave": 0,
+    "as": 60.0,
+    "ar": 150.0,
+    "arp": 5,
+    "arpdiv": 6,
+    "arpgate": 80.0,
+    "echo": 30.0,
+    "echofb": 40.0
+   }
+  },
+  {
+   "name": "Coin Pluck",
+   "folder": "Pluck",
+   "values": {
+    "volume": 6.799999,
+    "awave": 1,
+    "aa": 0.999999,
+    "ad": 179.999954,
+    "as": 0.0,
+    "ar": 119.999924,
+    "sweep": 5.0,
+    "sweeptime": 25.000004
+   }
+  },
+  {
+   "name": "Square Pluck",
+   "folder": "Pluck",
+   "values": {
+    "volume": 5.799999,
+    "aa": 0.999999,
+    "ad": 179.999954,
+    "as": 0.0,
+    "ar": 119.999924
+   }
+  },
+  {
+   "name": "Triangle Pluck",
+   "folder": "Pluck",
+   "values": {
+    "volume": 8.799999,
+    "awave": 3,
+    "aa": 0.999999,
+    "ad": 260.0,
+    "as": 0.0,
+    "ar": 160.000031
+   }
+  },
+  {
+   "name": "Bell Pluck",
+   "folder": "Pluck",
+   "values": {
+    "volume": 5.4,
+    "awave": 7,
+    "aa": 0.999999,
+    "ad": 599.999939,
+    "as": 0.0,
+    "ar": 399.999939,
+    "echo": 20.0,
+    "verb": 15.0
+   }
+  },
+  {
+   "name": "Game Boy Pluck",
+   "folder": "Pluck",
+   "values": {
+    "volume": 9.5,
+    "awave": 9,
+    "aa": 0.999999,
+    "ad": 199.999939,
+    "as": 0.0,
+    "ar": 150.0,
+    "console": 2
+   }
+  },
+  {
+   "name": "Thin Pluck Echo",
+   "folder": "Pluck",
+   "values": {
+    "volume": 8.200001,
+    "awave": 0,
+    "aa": 0.999999,
+    "ad": 150.0,
+    "as": 0.0,
+    "ar": 119.999924,
+    "echo": 35.0,
+    "echofb": 45.0
+   }
+  },
+  {
+   "name": "Muted Pluck",
+   "folder": "Pluck",
+   "values": {
+    "volume": 6.199999,
+    "aa": 0.999999,
+    "ad": 140.000015,
+    "as": 0.0,
+    "ar": 99.999962,
+    "ftype": 1,
+    "cutoff": 1499.999878,
+    "res": 20.0
+   }
+  },
+  {
+   "name": "8 Bit Harp",
+   "folder": "Pluck",
+   "values": {
+    "volume": 2.4,
+    "awave": 5,
+    "bwave": 3,
+    "boct": 3,
+    "bfine": 0.0,
+    "blevel": 40.0,
+    "aa": 0.999999,
+    "ad": 900.000122,
+    "as": 0.0,
+    "ar": 500.000031,
+    "verb": 25.0
+   }
+  },
+  {
+   "name": "Kalimba Chip",
+   "folder": "Pluck",
+   "values": {
+    "volume": 7.299999,
+    "awave": 6,
+    "aa": 0.999999,
+    "ad": 400.0,
+    "as": 0.0,
+    "ar": 300.000031,
+    "sweep": 2.0,
+    "sweeptime": 15.000002,
+    "verb": 12.0
+   }
+  },
+  {
+   "name": "Duty Pluck",
+   "folder": "Pluck",
+   "values": {
+    "volume": 6.4,
+    "awave": 0,
+    "aduty": 1,
+    "aa": 0.999999,
+    "ad": 220.0,
+    "as": 0.0,
+    "ar": 150.0,
+    "dutyspeed": 1
+   }
+  },
+  {
+   "name": "One Finger Major",
+   "folder": "Chords",
+   "values": {
+    "volume": -7.200001,
+    "awave": 1,
+    "bwave": 2,
+    "bfine": 0.0,
+    "blevel": 40.0,
+    "aa": 5.0,
+    "ad": 800.000061,
+    "as": 50.0,
+    "ar": 300.000031,
+    "chord": 1
+   }
+  },
+  {
+   "name": "One Finger Minor",
+   "folder": "Chords",
+   "values": {
+    "volume": -7.1,
+    "awave": 1,
+    "bwave": 2,
+    "bfine": 0.0,
+    "blevel": 40.0,
+    "aa": 5.0,
+    "ad": 800.000061,
+    "as": 50.0,
+    "ar": 300.000031,
+    "chord": 2
+   }
+  },
+  {
+   "name": "Soul Min7 Keys",
+   "folder": "Chords",
+   "values": {
+    "volume": -3.300001,
+    "awave": 6,
+    "aa": 4.0,
+    "ad": 1200.0,
+    "as": 40.0,
+    "ar": 399.999939,
+    "chord": 5,
+    "voicing": 1,
+    "twin": 25.0,
+    "verb": 25.0
+   }
+  },
+  {
+   "name": "Maj7 Dream",
+   "folder": "Chords",
+   "values": {
+    "volume": -5.0,
+    "awave": 5,
+    "bwave": 7,
+    "boct": 3,
+    "bfine": 0.0,
+    "blevel": 30.0,
+    "aa": 10.000004,
+    "ad": 1499.999756,
+    "as": 50.0,
+    "ar": 599.999939,
+    "chord": 4,
+    "echo": 15.0,
+    "verb": 35.0
+   }
+  },
+  {
+   "name": "Min9 Lo Fi",
+   "folder": "Chords",
+   "values": {
+    "volume": -4.6,
+    "awave": 9,
+    "aa": 6.000005,
+    "ad": 1200.0,
+    "as": 50.0,
+    "ar": 500.000031,
+    "chord": 10,
+    "bits": 8,
+    "rate": 22000.001953,
+    "ftype": 1,
+    "cutoff": 4000.0,
+    "res": 10.0,
+    "verb": 20.0
+   }
+  },
+  {
+   "name": "Key Triads C Major",
+   "folder": "Chords",
+   "values": {
+    "volume": -7.1,
+    "awave": 1,
+    "bwave": 2,
+    "bfine": 0.0,
+    "blevel": 35.0,
+    "aa": 4.0,
+    "ad": 800.000061,
+    "as": 60.0,
+    "ar": 300.000031,
+    "chord": 12,
+    "scale": 0
+   }
+  },
+  {
+   "name": "Key 7ths A Minor",
+   "folder": "Chords",
+   "values": {
+    "volume": -2.9,
+    "awave": 6,
+    "aa": 4.0,
+    "ad": 1000.000244,
+    "as": 55.0,
+    "ar": 399.999939,
+    "chord": 13,
+    "key": 9,
+    "verb": 20.0
+   }
+  },
+  {
+   "name": "Dorian 7ths",
+   "folder": "Chords",
+   "values": {
+    "volume": -4.200001,
+    "awave": 9,
+    "aa": 4.0,
+    "ad": 1000.000244,
+    "as": 55.0,
+    "ar": 399.999939,
+    "chord": 13,
+    "key": 2,
+    "scale": 3,
+    "twin": 20.0
+   }
+  },
+  {
+   "name": "Power Stabs",
+   "folder": "Chords",
+   "values": {
+    "volume": -1.300001,
+    "aa": 0.999999,
+    "ad": 199.999939,
+    "as": 0.0,
+    "ar": 150.0,
+    "chord": 8,
+    "drive": 30.0
+   }
+  },
+  {
+   "name": "Sus2 Pads",
+   "folder": "Chords",
+   "values": {
+    "volume": -2.4,
+    "awave": 3,
+    "aa": 119.999992,
+    "ad": 800.000061,
+    "as": 80.0,
+    "ar": 800.000061,
+    "chord": 6,
+    "verb": 30.0
+   }
+  },
+  {
+   "name": "Wide Major Stab",
+   "folder": "Chords",
+   "values": {
+    "volume": -1.300001,
+    "awave": 1,
+    "aa": 0.999999,
+    "ad": 250.0,
+    "as": 0.0,
+    "ar": 179.999954,
+    "chord": 1,
+    "voicing": 2
+   }
+  },
+  {
+   "name": "Add9 Sparkle",
+   "folder": "Chords",
+   "values": {
+    "volume": -2.9,
+    "awave": 7,
+    "ad": 900.000122,
+    "as": 30.0,
+    "ar": 500.000031,
+    "chord": 9,
+    "echo": 25.0,
+    "verb": 20.0
+   }
+  },
+  {
+   "name": "Triangle Bass",
+   "folder": "Bass",
+   "values": {
+    "volume": 8.399998,
+    "awave": 3,
+    "aa": 0.999999,
+    "ad": 400.0,
+    "as": 80.0,
+    "ar": 99.999962,
+    "mode": 1,
+    "glide": 0.0
+   }
+  },
+  {
+   "name": "NES Bass Pulse",
+   "folder": "Bass",
+   "values": {
+    "volume": 2.699999,
+    "bwave": 3,
+    "bfine": 0.0,
+    "blevel": 70.0,
+    "aa": 0.999999,
+    "ad": 400.0,
+    "ar": 99.999962,
+    "mode": 1,
+    "glide": 0.0
+   }
+  },
+  {
+   "name": "Octave Bass Arp",
+   "folder": "Bass",
+   "values": {
+    "volume": 6.099998,
+    "awave": 3,
+    "aa": 0.999999,
+    "ad": 400.0,
+    "as": 80.0,
+    "ar": 99.999962,
+    "chiparp": 1,
+    "mode": 1,
+    "glide": 0.0
+   }
+  },
+  {
+   "name": "Sub Chip",
+   "folder": "Bass",
+   "values": {
+    "volume": 4.9,
+    "awave": 5,
+    "bwave": 1,
+    "bfine": 0.0,
+    "blevel": 30.0,
+    "aa": 0.999999,
+    "ad": 599.999939,
+    "as": 85.0,
+    "ar": 119.999924,
+    "mode": 1,
+    "glide": 0.0
+   }
+  },
+  {
+   "name": "Growl Bass",
+   "folder": "Bass",
+   "values": {
+    "volume": 1.699999,
+    "awave": 10,
+    "aa": 0.999999,
+    "ad": 500.000031,
+    "ar": 119.999924,
+    "mode": 1,
+    "glide": 40.0,
+    "ftype": 1,
+    "cutoff": 899.999939,
+    "res": 40.0,
+    "drive": 30.0
+   }
+  },
+  {
+   "name": "Slide Bass",
+   "folder": "Bass",
+   "values": {
+    "volume": 5.9,
+    "awave": 4,
+    "aa": 0.999999,
+    "ad": 500.000031,
+    "as": 75.0,
+    "ar": 119.999924,
+    "mode": 2,
+    "glide": 120.0,
+    "ftype": 1,
+    "cutoff": 1799.999878,
+    "res": 20.0
+   }
+  },
+  {
+   "name": "Game Boy Wave Bass",
+   "folder": "Bass",
+   "values": {
+    "volume": 5.799999,
+    "awave": 9,
+    "aa": 0.999999,
+    "ad": 400.0,
+    "as": 80.0,
+    "ar": 99.999962,
+    "mode": 1,
+    "glide": 0.0,
+    "console": 2
+   }
+  },
+  {
+   "name": "Pluck Bass",
+   "folder": "Bass",
+   "values": {
+    "volume": 7.5,
+    "awave": 1,
+    "aa": 0.999999,
+    "ad": 250.0,
+    "as": 0.0,
+    "ar": 119.999924,
+    "mode": 1,
+    "glide": 0.0
+   }
+  },
+  {
+   "name": "SID Bass",
+   "folder": "Bass",
+   "values": {
+    "volume": 4.799999,
+    "awave": 4,
+    "aa": 0.999999,
+    "as": 40.0,
+    "ar": 119.999924,
+    "mode": 1,
+    "glide": 20.0,
+    "console": 3,
+    "ftype": 1,
+    "cutoff": 700.000061,
+    "res": 55.0
+   }
+  },
+  {
+   "name": "808 Chip",
+   "folder": "Bass",
+   "values": {
+    "volume": 8.099998,
+    "awave": 3,
+    "aa": 0.999999,
+    "ad": 1399.999878,
+    "as": 0.0,
+    "ar": 300.000031,
+    "steps": false,
+    "sweep": 12.0,
+    "sweeptime": 50.000023,
+    "mode": 1,
+    "glide": 0.0
+   }
+  },
+  {
+   "name": "Chip Organ",
+   "folder": "Keys",
+   "values": {
+    "volume": 1.4,
+    "awave": 6,
+    "bwave": 6,
+    "boct": 3,
+    "bfine": 0.0,
+    "blevel": 40.0,
+    "aa": 3.000001,
+    "ad": 400.0,
+    "as": 85.0,
+    "ar": 150.0
+   }
+  },
+  {
+   "name": "Music Box",
+   "folder": "Keys",
+   "values": {
+    "volume": 3.5,
+    "awave": 7,
+    "aoct": 3,
+    "aa": 0.999999,
+    "ad": 900.000122,
+    "as": 0.0,
+    "ar": 599.999939,
+    "verb": 25.0
+   }
+  },
+  {
+   "name": "Toy Piano",
+   "folder": "Keys",
+   "values": {
+    "volume": 0.4,
+    "awave": 1,
+    "bwave": 3,
+    "boct": 3,
+    "bfine": 0.0,
+    "blevel": 50.0,
+    "aa": 0.999999,
+    "ad": 700.000122,
+    "as": 10.0,
+    "ar": 300.000031
+   }
+  },
+  {
+   "name": "Glass Keys",
+   "folder": "Keys",
+   "values": {
+    "volume": 1.4,
+    "awave": 5,
+    "bwave": 7,
+    "boct": 3,
+    "bfine": 0.0,
+    "blevel": 35.0,
+    "ad": 1000.000244,
+    "as": 30.0,
+    "ar": 500.000031,
+    "twin": 20.0,
+    "verb": 20.0
+   }
+  },
+  {
+   "name": "Chip Electric Piano",
+   "folder": "Keys",
+   "values": {
+    "volume": 1.5,
+    "awave": 9,
+    "bwave": 5,
+    "boct": 3,
+    "bfine": 0.0,
+    "blevel": 30.0,
+    "ad": 1200.0,
+    "as": 20.0,
+    "ar": 500.000031,
+    "twin": 25.0
+   }
+  },
+  {
+   "name": "8 Bit Vibraphone",
+   "folder": "Keys",
+   "values": {
+    "volume": 1.4,
+    "awave": 5,
+    "aa": 0.999999,
+    "ad": 1499.999756,
+    "as": 0.0,
+    "ar": 800.000061,
+    "vibdepth": 15.0,
+    "vibrate": 6.0,
+    "vibdelay": 0.0,
+    "verb": 25.0
+   }
+  },
+  {
+   "name": "Clavi Chip",
+   "folder": "Keys",
+   "values": {
+    "volume": 11.5,
+    "awave": 0,
+    "aa": 0.999999,
+    "as": 20.0,
+    "ar": 119.999924,
+    "ftype": 2,
+    "cutoff": 1499.999878,
+    "res": 30.0
+   }
+  },
+  {
+   "name": "Reed Organ",
+   "folder": "Keys",
+   "values": {
+    "volume": 2.599998,
+    "awave": 8,
+    "aa": 7.999999,
+    "ad": 400.0,
+    "as": 90.0,
+    "ar": 200.000061,
+    "vibdepth": 10.0,
+    "vibdelay": 199.999985
+   }
+  },
+  {
+   "name": "Chip Choir",
+   "folder": "Pad",
+   "values": {
+    "volume": 3.299999,
+    "awave": 9,
+    "bwave": 5,
+    "boct": 3,
+    "bfine": 0.0,
+    "blevel": 40.0,
+    "aa": 399.999878,
+    "ad": 1000.000244,
+    "as": 80.0,
+    "ar": 1200.0,
+    "vibdepth": 15.0,
+    "vibrate": 4.999999,
+    "vibdelay": 299.999969,
+    "twin": 40.0,
+    "verb": 40.0
+   }
+  },
+  {
+   "name": "Slow Pulse Pad",
+   "folder": "Pad",
+   "values": {
+    "volume": 1.4,
+    "awave": 1,
+    "aduty": 3,
+    "aa": 600.000122,
+    "ad": 1000.000244,
+    "as": 80.0,
+    "ar": 1500.0,
+    "dutyspeed": 8,
+    "verb": 35.0
+   }
+  },
+  {
+   "name": "Pixel Strings",
+   "folder": "Pad",
+   "values": {
+    "volume": 1.9,
+    "awave": 4,
+    "bwave": 4,
+    "bfine": 14.0,
+    "blevel": 60.0,
+    "aa": 300.000061,
+    "ad": 1000.000244,
+    "as": 85.0,
+    "ar": 999.999695,
+    "ftype": 1,
+    "cutoff": 3000.000488,
+    "res": 10.0,
+    "twin": 50.0,
+    "verb": 25.0
+   }
+  },
+  {
+   "name": "Dream Cartridge",
+   "folder": "Pad",
+   "values": {
+    "volume": -3.4,
+    "awave": 5,
+    "aa": 499.999969,
+    "ad": 1499.999756,
+    "as": 80.0,
+    "ar": 1500.0,
+    "chord": 4,
+    "echo": 20.0,
+    "verb": 50.0
+   }
+  },
+  {
+   "name": "Night Level Pad",
+   "folder": "Pad",
+   "values": {
+    "volume": 6.0,
+    "awave": 6,
+    "aa": 699.999878,
+    "ad": 1499.999756,
+    "as": 80.0,
+    "ar": 2000.000244,
+    "ftype": 1,
+    "cutoff": 1799.999878,
+    "verb": 45.0
+   }
+  },
+  {
+   "name": "Glitch Pad",
+   "folder": "Pad",
+   "values": {
+    "volume": 3.9,
+    "awave": 4,
+    "aa": 300.000061,
+    "ad": 1000.000244,
+    "as": 80.0,
+    "ar": 1200.0,
+    "bits": 6,
+    "rate": 8000.0,
+    "verb": 30.0
+   }
+  },
+  {
+   "name": "Cascade Wash",
+   "folder": "Pad",
+   "values": {
+    "volume": -8.200001,
+    "awave": 1,
+    "aa": 19.999998,
+    "ad": 800.000061,
+    "as": 60.0,
+    "ar": 800.000061,
+    "chord": 5,
+    "voicing": 1,
+    "arp": 1,
+    "arpgate": 800.0,
+    "echo": 30.0,
+    "verb": 40.0
+   }
+  },
+  {
+   "name": "Warm Triangle Pad",
+   "folder": "Pad",
+   "values": {
+    "volume": 2.199999,
+    "awave": 3,
+    "bwave": 3,
+    "bfine": 12.0,
+    "blevel": 80.0,
+    "aa": 399.999878,
+    "ad": 1000.000244,
+    "as": 85.0,
+    "ar": 1200.0,
+    "verb": 30.0
+   }
+  },
+  {
+   "name": "Coin Pickup",
+   "folder": "FX",
+   "values": {
+    "volume": 0.4,
+    "aa": 0.999999,
+    "ad": 500.000031,
+    "as": 0.0,
+    "ar": 200.000061,
+    "chiparp": 8,
+    "chipspeed": 4
+   }
+  },
+  {
+   "name": "Jump",
+   "folder": "FX",
+   "values": {
+    "volume": 5.299999,
+    "awave": 1,
+    "aa": 0.999999,
+    "ad": 250.0,
+    "as": 0.0,
+    "ar": 119.999924,
+    "framesteps": false,
+    "sweep": -12.0,
+    "sweeptime": 180.000015
+   }
+  },
+  {
+   "name": "Laser",
+   "folder": "FX",
+   "values": {
+    "volume": 5.299999,
+    "awave": 0,
+    "aa": 0.999999,
+    "ad": 220.0,
+    "as": 0.0,
+    "ar": 119.999924,
+    "framesteps": false,
+    "sweep": 36.0,
+    "sweeptime": 199.999985
+   }
+  },
+  {
+   "name": "Power Up",
+   "folder": "FX",
+   "values": {
+    "volume": 3.099998,
+    "aa": 0.999999,
+    "ad": 800.000061,
+    "as": 0.0,
+    "ar": 300.000031,
+    "chiparp": 4,
+    "chipspeed": 1,
+    "sweep": -24.0,
+    "sweeptime": 600.0
+   }
+  },
+  {
+   "name": "Explosion",
+   "folder": "FX",
+   "values": {
+    "volume": 4.0,
+    "awave": 11,
+    "aoct": 0,
+    "aa": 0.999999,
+    "ad": 900.000122,
+    "as": 0.0,
+    "ar": 399.999939,
+    "sweep": 24.0,
+    "sweeptime": 600.0
+   }
+  },
+  {
+   "name": "Chip Kick",
+   "folder": "FX",
+   "values": {
+    "volume": 8.200001,
+    "awave": 3,
+    "aa": 0.999999,
+    "ad": 250.0,
+    "as": 0.0,
+    "ar": 79.999992,
+    "steps": false,
+    "framesteps": false,
+    "sweep": 24.0,
+    "sweeptime": 59.999989
+   }
+  },
+  {
+   "name": "Chip Snare",
+   "folder": "FX",
+   "values": {
+    "volume": 5.699999,
+    "awave": 11,
+    "aoct": 3,
+    "bwave": 3,
+    "bfine": 0.0,
+    "blevel": 40.0,
+    "aa": 0.999999,
+    "ad": 179.999954,
+    "as": 0.0,
+    "ar": 99.999962,
+    "sweep": 12.0,
+    "sweeptime": 40.0
+   }
+  },
+  {
+   "name": "Chip Hat",
+   "folder": "FX",
+   "values": {
+    "volume": 11.700001,
+    "awave": 12,
+    "aoct": 4,
+    "aa": 0.999999,
+    "ad": 50.000031,
+    "as": 0.0,
+    "ar": 29.999998
+   }
+  },
+  {
+   "name": "Open Hat",
+   "folder": "FX",
+   "values": {
+    "volume": 3.799999,
+    "awave": 11,
+    "aoct": 4,
+    "aa": 0.999999,
+    "ad": 260.0,
+    "as": 0.0,
+    "ar": 150.0
+   }
+  },
+  {
+   "name": "Game Over",
+   "folder": "FX",
+   "values": {
+    "volume": 0.6,
+    "aa": 0.999999,
+    "ad": 2000.000122,
+    "as": 0.0,
+    "ar": 500.000031,
+    "chiparp": 9,
+    "chipspeed": 4,
+    "chipdir": 1,
+    "verb": 20.0
+   }
+  },
+  {
+   "name": "Extra Life",
+   "folder": "FX",
+   "values": {
+    "volume": 2.5,
+    "awave": 1,
+    "aa": 0.999999,
+    "ad": 700.000122,
+    "as": 0.0,
+    "ar": 300.000031,
+    "chiparp": 11,
+    "chipspeed": 3
+   }
+  },
+  {
+   "name": "Warp Drop",
+   "folder": "FX",
+   "values": {
+    "volume": 0.1,
+    "aa": 0.999999,
+    "ad": 900.000122,
+    "as": 0.0,
+    "ar": 399.999939,
+    "sweep": 24.0,
+    "sweeptime": 700.0,
+    "vibdepth": 50.0,
+    "vibrate": 10.0,
+    "vibdelay": 0.0
+   }
+  }
+ ]
+}

@@ -1,0 +1,686 @@
+{
+ "kit": "amber",
+ "qlinkGroups": "columns",
+ "pages": [
+  {
+   "name": "KIT",
+   "controls": [
+    {
+     "param": "Machine",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Reverb",
+     "widget": "fader"
+    },
+    {
+     "param": "Melodic Pad",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    "empty",
+    {
+     "param": "Machine Amt",
+     "widget": "knob"
+    },
+    {
+     "param": "Room Size",
+     "widget": "knob"
+    },
+    {
+     "param": "Volume",
+     "widget": "fader"
+    },
+    "empty",
+    {
+     "param": "Glue",
+     "widget": "knob"
+    },
+    {
+     "param": "Humanize",
+     "widget": "knob"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "Clip",
+     "widget": "knob"
+    },
+    {
+     "param": "Width",
+     "widget": "knob"
+    }
+   ]
+  },
+  {
+   "name": "PAD 1",
+   "controls": [
+    {
+     "param": "P1 Model",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "P1 Sweep",
+     "widget": "knob"
+    },
+    {
+     "param": "P1 Snap",
+     "widget": "knob"
+    },
+    {
+     "param": "P1 Drive",
+     "widget": "knob"
+    },
+    {
+     "param": "P1 Tune",
+     "widget": "knob"
+    },
+    {
+     "param": "P1 Sweep Time",
+     "widget": "knob"
+    },
+    {
+     "param": "P1 Snap Decay",
+     "widget": "knob"
+    },
+    {
+     "param": "P1 Dust",
+     "widget": "knob"
+    },
+    {
+     "param": "P1 Decay",
+     "widget": "knob"
+    },
+    {
+     "param": "P1 Tone",
+     "widget": "knob"
+    },
+    {
+     "param": "P1 Colour",
+     "widget": "knob"
+    },
+    {
+     "param": "P1 Velocity",
+     "widget": "knob"
+    },
+    {
+     "param": "P1 Level",
+     "widget": "fader"
+    },
+    {
+     "param": "P1 Pan",
+     "widget": "knob"
+    },
+    {
+     "param": "P1 Click",
+     "widget": "knob"
+    },
+    {
+     "param": "P1 Reverb Send",
+     "widget": "knob"
+    }
+   ]
+  },
+  {
+   "name": "PAD 2",
+   "controls": [
+    {
+     "param": "P2 Model",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "P2 Sweep",
+     "widget": "knob"
+    },
+    {
+     "param": "P2 Snap",
+     "widget": "knob"
+    },
+    {
+     "param": "P2 Drive",
+     "widget": "knob"
+    },
+    {
+     "param": "P2 Tune",
+     "widget": "knob"
+    },
+    {
+     "param": "P2 Sweep Time",
+     "widget": "knob"
+    },
+    {
+     "param": "P2 Snap Decay",
+     "widget": "knob"
+    },
+    {
+     "param": "P2 Dust",
+     "widget": "knob"
+    },
+    {
+     "param": "P2 Decay",
+     "widget": "knob"
+    },
+    {
+     "param": "P2 Tone",
+     "widget": "knob"
+    },
+    {
+     "param": "P2 Colour",
+     "widget": "knob"
+    },
+    {
+     "param": "P2 Velocity",
+     "widget": "knob"
+    },
+    {
+     "param": "P2 Level",
+     "widget": "fader"
+    },
+    {
+     "param": "P2 Pan",
+     "widget": "knob"
+    },
+    {
+     "param": "P2 Click",
+     "widget": "knob"
+    },
+    {
+     "param": "P2 Reverb Send",
+     "widget": "knob"
+    }
+   ]
+  },
+  {
+   "name": "PAD 3",
+   "controls": [
+    {
+     "param": "P3 Model",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "P3 Sweep",
+     "widget": "knob"
+    },
+    {
+     "param": "P3 Snap",
+     "widget": "knob"
+    },
+    {
+     "param": "P3 Drive",
+     "widget": "knob"
+    },
+    {
+     "param": "P3 Tune",
+     "widget": "knob"
+    },
+    {
+     "param": "P3 Sweep Time",
+     "widget": "knob"
+    },
+    {
+     "param": "P3 Snap Decay",
+     "widget": "knob"
+    },
+    {
+     "param": "P3 Dust",
+     "widget": "knob"
+    },
+    {
+     "param": "P3 Decay",
+     "widget": "knob"
+    },
+    {
+     "param": "P3 Tone",
+     "widget": "knob"
+    },
+    {
+     "param": "P3 Colour",
+     "widget": "knob"
+    },
+    {
+     "param": "P3 Velocity",
+     "widget": "knob"
+    },
+    {
+     "param": "P3 Level",
+     "widget": "fader"
+    },
+    {
+     "param": "P3 Pan",
+     "widget": "knob"
+    },
+    {
+     "param": "P3 Click",
+     "widget": "knob"
+    },
+    {
+     "param": "P3 Reverb Send",
+     "widget": "knob"
+    }
+   ]
+  },
+  {
+   "name": "PAD 4",
+   "controls": [
+    {
+     "param": "P4 Model",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "P4 Sweep",
+     "widget": "knob"
+    },
+    {
+     "param": "P4 Snap",
+     "widget": "knob"
+    },
+    {
+     "param": "P4 Drive",
+     "widget": "knob"
+    },
+    {
+     "param": "P4 Tune",
+     "widget": "knob"
+    },
+    {
+     "param": "P4 Sweep Time",
+     "widget": "knob"
+    },
+    {
+     "param": "P4 Snap Decay",
+     "widget": "knob"
+    },
+    {
+     "param": "P4 Dust",
+     "widget": "knob"
+    },
+    {
+     "param": "P4 Decay",
+     "widget": "knob"
+    },
+    {
+     "param": "P4 Tone",
+     "widget": "knob"
+    },
+    {
+     "param": "P4 Colour",
+     "widget": "knob"
+    },
+    {
+     "param": "P4 Velocity",
+     "widget": "knob"
+    },
+    {
+     "param": "P4 Level",
+     "widget": "fader"
+    },
+    {
+     "param": "P4 Pan",
+     "widget": "knob"
+    },
+    {
+     "param": "P4 Click",
+     "widget": "knob"
+    },
+    {
+     "param": "P4 Reverb Send",
+     "widget": "knob"
+    }
+   ]
+  },
+  {
+   "name": "PAD 5",
+   "controls": [
+    {
+     "param": "P5 Model",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "P5 Sweep",
+     "widget": "knob"
+    },
+    {
+     "param": "P5 Snap",
+     "widget": "knob"
+    },
+    {
+     "param": "P5 Drive",
+     "widget": "knob"
+    },
+    {
+     "param": "P5 Tune",
+     "widget": "knob"
+    },
+    {
+     "param": "P5 Sweep Time",
+     "widget": "knob"
+    },
+    {
+     "param": "P5 Snap Decay",
+     "widget": "knob"
+    },
+    {
+     "param": "P5 Dust",
+     "widget": "knob"
+    },
+    {
+     "param": "P5 Decay",
+     "widget": "knob"
+    },
+    {
+     "param": "P5 Tone",
+     "widget": "knob"
+    },
+    {
+     "param": "P5 Colour",
+     "widget": "knob"
+    },
+    {
+     "param": "P5 Velocity",
+     "widget": "knob"
+    },
+    {
+     "param": "P5 Level",
+     "widget": "fader"
+    },
+    {
+     "param": "P5 Pan",
+     "widget": "knob"
+    },
+    {
+     "param": "P5 Click",
+     "widget": "knob"
+    },
+    {
+     "param": "P5 Reverb Send",
+     "widget": "knob"
+    }
+   ]
+  },
+  {
+   "name": "PAD 6",
+   "controls": [
+    {
+     "param": "P6 Model",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "P6 Sweep",
+     "widget": "knob"
+    },
+    {
+     "param": "P6 Snap",
+     "widget": "knob"
+    },
+    {
+     "param": "P6 Drive",
+     "widget": "knob"
+    },
+    {
+     "param": "P6 Tune",
+     "widget": "knob"
+    },
+    {
+     "param": "P6 Sweep Time",
+     "widget": "knob"
+    },
+    {
+     "param": "P6 Snap Decay",
+     "widget": "knob"
+    },
+    {
+     "param": "P6 Dust",
+     "widget": "knob"
+    },
+    {
+     "param": "P6 Decay",
+     "widget": "knob"
+    },
+    {
+     "param": "P6 Tone",
+     "widget": "knob"
+    },
+    {
+     "param": "P6 Colour",
+     "widget": "knob"
+    },
+    {
+     "param": "P6 Velocity",
+     "widget": "knob"
+    },
+    {
+     "param": "P6 Level",
+     "widget": "fader"
+    },
+    {
+     "param": "P6 Pan",
+     "widget": "knob"
+    },
+    {
+     "param": "P6 Click",
+     "widget": "knob"
+    },
+    {
+     "param": "P6 Reverb Send",
+     "widget": "knob"
+    }
+   ]
+  },
+  {
+   "name": "PAD 7",
+   "controls": [
+    {
+     "param": "P7 Model",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "P7 Sweep",
+     "widget": "knob"
+    },
+    {
+     "param": "P7 Snap",
+     "widget": "knob"
+    },
+    {
+     "param": "P7 Drive",
+     "widget": "knob"
+    },
+    {
+     "param": "P7 Tune",
+     "widget": "knob"
+    },
+    {
+     "param": "P7 Sweep Time",
+     "widget": "knob"
+    },
+    {
+     "param": "P7 Snap Decay",
+     "widget": "knob"
+    },
+    {
+     "param": "P7 Dust",
+     "widget": "knob"
+    },
+    {
+     "param": "P7 Decay",
+     "widget": "knob"
+    },
+    {
+     "param": "P7 Tone",
+     "widget": "knob"
+    },
+    {
+     "param": "P7 Colour",
+     "widget": "knob"
+    },
+    {
+     "param": "P7 Velocity",
+     "widget": "knob"
+    },
+    {
+     "param": "P7 Level",
+     "widget": "fader"
+    },
+    {
+     "param": "P7 Pan",
+     "widget": "knob"
+    },
+    {
+     "param": "P7 Click",
+     "widget": "knob"
+    },
+    {
+     "param": "P7 Reverb Send",
+     "widget": "knob"
+    }
+   ]
+  },
+  {
+   "name": "PAD 8",
+   "controls": [
+    {
+     "param": "P8 Model",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "P8 Sweep",
+     "widget": "knob"
+    },
+    {
+     "param": "P8 Snap",
+     "widget": "knob"
+    },
+    {
+     "param": "P8 Drive",
+     "widget": "knob"
+    },
+    {
+     "param": "P8 Tune",
+     "widget": "knob"
+    },
+    {
+     "param": "P8 Sweep Time",
+     "widget": "knob"
+    },
+    {
+     "param": "P8 Snap Decay",
+     "widget": "knob"
+    },
+    {
+     "param": "P8 Dust",
+     "widget": "knob"
+    },
+    {
+     "param": "P8 Decay",
+     "widget": "knob"
+    },
+    {
+     "param": "P8 Tone",
+     "widget": "knob"
+    },
+    {
+     "param": "P8 Colour",
+     "widget": "knob"
+    },
+    {
+     "param": "P8 Velocity",
+     "widget": "knob"
+    },
+    {
+     "param": "P8 Level",
+     "widget": "fader"
+    },
+    {
+     "param": "P8 Pan",
+     "widget": "knob"
+    },
+    {
+     "param": "P8 Click",
+     "widget": "knob"
+    },
+    {
+     "param": "P8 Reverb Send",
+     "widget": "knob"
+    }
+   ]
+  },
+  {
+   "name": "NOTES",
+   "controls": [
+    {
+     "param": "P1 Note",
+     "widget": "knob"
+    },
+    {
+     "param": "P5 Note",
+     "widget": "knob"
+    },
+    {
+     "param": "P1 Choke",
+     "widget": "switch"
+    },
+    {
+     "param": "P5 Choke",
+     "widget": "switch"
+    },
+    {
+     "param": "P2 Note",
+     "widget": "knob"
+    },
+    {
+     "param": "P6 Note",
+     "widget": "knob"
+    },
+    {
+     "param": "P2 Choke",
+     "widget": "switch"
+    },
+    {
+     "param": "P6 Choke",
+     "widget": "switch"
+    },
+    {
+     "param": "P3 Note",
+     "widget": "knob"
+    },
+    {
+     "param": "P7 Note",
+     "widget": "knob"
+    },
+    {
+     "param": "P3 Choke",
+     "widget": "switch"
+    },
+    {
+     "param": "P7 Choke",
+     "widget": "switch"
+    },
+    {
+     "param": "P4 Note",
+     "widget": "knob"
+    },
+    {
+     "param": "P8 Note",
+     "widget": "knob"
+    },
+    {
+     "param": "P4 Choke",
+     "widget": "switch"
+    },
+    {
+     "param": "P8 Choke",
+     "widget": "switch"
+    }
+   ]
+  }
+ ]
+}

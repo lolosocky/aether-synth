@@ -1,0 +1,15 @@
+{
+  "name": "LGN Haze",
+  "manufacturer": "LGN",
+  "version": "1.0.0",
+  "format": "vst2",
+  "kind": "instrument",
+  "uid": "LgHz",
+  "numInputs": 0,
+  "numOutputs": 2,
+  "category": "Synth",
+  "file32": "VST/lgn-haze-arm32.so",
+  "file64": "VST/lgn-haze-arm64.so",
+  "description": "Hard-hitting 808 and bass synth: morphing oscillators, ten filters, bass-keeping dirt, pitch envelope, glide, arp and 16-step sequencer, sub booster and effects.",
+  "license": "Proprietary (private)"
+}

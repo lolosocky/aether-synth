@@ -1,0 +1,15 @@
+{
+  "name": "LGN Fret",
+  "manufacturer": "LGN",
+  "version": "1.0.0",
+  "format": "vst2",
+  "kind": "instrument",
+  "uid": "Fret",
+  "numInputs": 0,
+  "numOutputs": 2,
+  "category": "Instrument",
+  "file32": "VST/lgn-fret-arm32.so",
+  "file64": "VST/lgn-fret-arm64.so",
+  "description": "Physically modelled guitar played like a keyboard: every key sounds. Acoustic, nylon, 12-string and electric, with strum, pickups, amp, cabinet and effects.",
+  "license": "Proprietary (private)"
+}

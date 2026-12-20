@@ -1,0 +1,986 @@
+{
+ "kit": "lime",
+ "qlinkGroups": "columns",
+ "pages": [
+  {
+   "name": "808",
+   "controls": [
+    {
+     "param": "Amp Decay",
+     "widget": "knob"
+    },
+    {
+     "param": "Cutoff",
+     "widget": "knob"
+    },
+    {
+     "param": "Dirt",
+     "widget": "knob"
+    },
+    {
+     "param": "Sub Boost",
+     "widget": "knob"
+    },
+    {
+     "param": "Pitch Env",
+     "widget": "knob"
+    },
+    {
+     "param": "Resonance",
+     "widget": "knob"
+    },
+    {
+     "param": "Dirt Type",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Harmonics",
+     "widget": "knob"
+    },
+    {
+     "param": "Pitch Time",
+     "widget": "knob"
+    },
+    {
+     "param": "Filter Env",
+     "widget": "knob"
+    },
+    {
+     "param": "Bass Keep",
+     "widget": "knob"
+    },
+    {
+     "param": "Glide Mode",
+     "widget": "switch"
+    },
+    {
+     "param": "Glide",
+     "widget": "knob"
+    },
+    {
+     "param": "Filter Type",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Clipper",
+     "widget": "knob"
+    },
+    {
+     "param": "Volume",
+     "widget": "fader"
+    }
+   ]
+  },
+  {
+   "name": "OSC",
+   "controls": [
+    {
+     "param": "Osc1 Wave",
+     "widget": "knob"
+    },
+    {
+     "param": "Osc2 Wave",
+     "widget": "knob"
+    },
+    {
+     "param": "Osc1 Fine",
+     "widget": "knob"
+    },
+    {
+     "param": "Sub Level",
+     "widget": "fader"
+    },
+    {
+     "param": "Osc1 Octave",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Osc2 Octave",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Osc2 Fine",
+     "widget": "knob"
+    },
+    {
+     "param": "Sub Wave",
+     "widget": "switch"
+    },
+    {
+     "param": "Osc1 Semi",
+     "widget": "knob"
+    },
+    {
+     "param": "Osc2 Semi",
+     "widget": "knob"
+    },
+    {
+     "param": "FM",
+     "widget": "knob"
+    },
+    {
+     "param": "Sub Octave",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Osc1 Level",
+     "widget": "fader"
+    },
+    {
+     "param": "Osc2 Level",
+     "widget": "fader"
+    },
+    {
+     "param": "Osc2 Sync",
+     "widget": "switch"
+    },
+    {
+     "param": "Noise",
+     "widget": "knob"
+    }
+   ]
+  },
+  {
+   "name": "UNISON",
+   "controls": [
+    {
+     "param": "Osc1 Voices",
+     "widget": "knob"
+    },
+    {
+     "param": "Osc2 Voices",
+     "widget": "knob"
+    },
+    {
+     "param": "Drift",
+     "widget": "knob"
+    },
+    "empty",
+    {
+     "param": "Osc1 Detune",
+     "widget": "knob"
+    },
+    {
+     "param": "Osc2 Detune",
+     "widget": "knob"
+    },
+    {
+     "param": "Phase Reset",
+     "widget": "switch"
+    },
+    "empty",
+    {
+     "param": "Osc1 Spread",
+     "widget": "knob"
+    },
+    {
+     "param": "Osc2 Spread",
+     "widget": "knob"
+    },
+    {
+     "param": "Noise Type",
+     "widget": "switch"
+    },
+    "empty",
+    {
+     "param": "Osc1 PW",
+     "widget": "knob"
+    },
+    {
+     "param": "Osc2 PW",
+     "widget": "knob"
+    },
+    {
+     "param": "Sub Post Filt",
+     "widget": "switch"
+    }
+   ]
+  },
+  {
+   "name": "FILTER",
+   "controls": [
+    {
+     "param": "Cutoff",
+     "widget": "knob"
+    },
+    {
+     "param": "Filter Type",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Filt Attack",
+     "widget": "knob"
+    },
+    {
+     "param": "Dirt Type",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Resonance",
+     "widget": "knob"
+    },
+    {
+     "param": "Filter Env",
+     "widget": "knob"
+    },
+    {
+     "param": "Filt Decay",
+     "widget": "knob"
+    },
+    {
+     "param": "Dirt",
+     "widget": "knob"
+    },
+    {
+     "param": "Filter Drive",
+     "widget": "knob"
+    },
+    {
+     "param": "Filter Vel",
+     "widget": "knob"
+    },
+    {
+     "param": "Filt Sustain",
+     "widget": "knob"
+    },
+    {
+     "param": "Dirt Tone",
+     "widget": "knob"
+    },
+    {
+     "param": "Key Track",
+     "widget": "knob"
+    },
+    {
+     "param": "Low Keep",
+     "widget": "knob"
+    },
+    {
+     "param": "Filt Release",
+     "widget": "knob"
+    },
+    {
+     "param": "Dirt Mix",
+     "widget": "fader"
+    }
+   ]
+  },
+  {
+   "name": "AMP",
+   "controls": [
+    {
+     "param": "Amp Attack",
+     "widget": "knob"
+    },
+    {
+     "param": "Mod Attack",
+     "widget": "knob"
+    },
+    {
+     "param": "Velocity",
+     "widget": "knob"
+    },
+    {
+     "param": "Glide",
+     "widget": "knob"
+    },
+    {
+     "param": "Amp Decay",
+     "widget": "knob"
+    },
+    {
+     "param": "Mod Decay",
+     "widget": "knob"
+    },
+    {
+     "param": "Pitch Env",
+     "widget": "knob"
+    },
+    {
+     "param": "Glide Mode",
+     "widget": "switch"
+    },
+    {
+     "param": "Amp Sustain",
+     "widget": "knob"
+    },
+    {
+     "param": "Mod Sustain",
+     "widget": "knob"
+    },
+    {
+     "param": "Pitch Time",
+     "widget": "knob"
+    },
+    {
+     "param": "Glide Shape",
+     "widget": "switch"
+    },
+    {
+     "param": "Amp Release",
+     "widget": "knob"
+    },
+    {
+     "param": "Mod Release",
+     "widget": "knob"
+    },
+    {
+     "param": "Bass Keep",
+     "widget": "knob"
+    },
+    {
+     "param": "Trigger",
+     "widget": "switch"
+    }
+   ]
+  },
+  {
+   "name": "LFO",
+   "controls": [
+    {
+     "param": "LFO1 Shape",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "LFO2 Shape",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "LFO1 Retrig",
+     "widget": "switch"
+    },
+    "empty",
+    {
+     "param": "LFO1 Sync",
+     "widget": "switch"
+    },
+    {
+     "param": "LFO2 Sync",
+     "widget": "switch"
+    },
+    {
+     "param": "LFO2 Retrig",
+     "widget": "switch"
+    },
+    "empty",
+    {
+     "param": "LFO1 Rate",
+     "widget": "knob",
+     "visibleWhen": {
+      "index": 0,
+      "param": "LFO1 Sync"
+     }
+    },
+    {
+     "param": "LFO2 Rate",
+     "widget": "knob",
+     "visibleWhen": {
+      "index": 0,
+      "param": "LFO2 Sync"
+     }
+    },
+    {
+     "param": "Priority",
+     "widget": "switch"
+    },
+    "empty",
+    {
+     "param": "LFO1 Div",
+     "widget": "knob",
+     "overlay": "menu",
+     "visibleWhen": {
+      "index": 1,
+      "param": "LFO1 Sync"
+     }
+    },
+    {
+     "param": "LFO2 Div",
+     "widget": "knob",
+     "overlay": "menu",
+     "visibleWhen": {
+      "index": 1,
+      "param": "LFO2 Sync"
+     }
+    },
+    {
+     "param": "Bend Range",
+     "widget": "knob"
+    }
+   ]
+  },
+  {
+   "name": "MOD 1-4",
+   "controls": [
+    {
+     "param": "Mod1 Source",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Mod2 Source",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Mod3 Source",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Mod4 Source",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Mod1 Dest",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Mod2 Dest",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Mod3 Dest",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Mod4 Dest",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Mod1 Amount",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "Mod2 Amount",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "Mod3 Amount",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "Mod4 Amount",
+     "widget": "knob",
+     "polarity": "bipolar"
+    }
+   ]
+  },
+  {
+   "name": "MOD 5-8",
+   "controls": [
+    {
+     "param": "Mod5 Source",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Mod6 Source",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Mod7 Source",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Mod8 Source",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Mod5 Dest",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Mod6 Dest",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Mod7 Dest",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Mod8 Dest",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Mod5 Amount",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "Mod6 Amount",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "Mod7 Amount",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "Mod8 Amount",
+     "widget": "knob",
+     "polarity": "bipolar"
+    }
+   ]
+  },
+  {
+   "name": "PATTERN",
+   "controls": [
+    {
+     "param": "Pattern",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Steps",
+     "widget": "knob"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "Pattern Rate",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Gate",
+     "widget": "knob"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "Arp Dir",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Swing",
+     "widget": "knob"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "Arp Octaves",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Accent",
+     "widget": "knob"
+    }
+   ]
+  },
+  {
+   "name": "SEQ 1-4",
+   "controls": [
+    {
+     "param": "Step1 On",
+     "widget": "switch"
+    },
+    {
+     "param": "Step2 On",
+     "widget": "switch"
+    },
+    {
+     "param": "Step3 On",
+     "widget": "switch"
+    },
+    {
+     "param": "Step4 On",
+     "widget": "switch"
+    },
+    {
+     "param": "Step1 Pitch",
+     "widget": "knob"
+    },
+    {
+     "param": "Step2 Pitch",
+     "widget": "knob"
+    },
+    {
+     "param": "Step3 Pitch",
+     "widget": "knob"
+    },
+    {
+     "param": "Step4 Pitch",
+     "widget": "knob"
+    },
+    {
+     "param": "Step1 Accent",
+     "widget": "switch"
+    },
+    {
+     "param": "Step2 Accent",
+     "widget": "switch"
+    },
+    {
+     "param": "Step3 Accent",
+     "widget": "switch"
+    },
+    {
+     "param": "Step4 Accent",
+     "widget": "switch"
+    },
+    {
+     "param": "Step1 Slide",
+     "widget": "switch"
+    },
+    {
+     "param": "Step2 Slide",
+     "widget": "switch"
+    },
+    {
+     "param": "Step3 Slide",
+     "widget": "switch"
+    },
+    {
+     "param": "Step4 Slide",
+     "widget": "switch"
+    }
+   ]
+  },
+  {
+   "name": "SEQ 5-8",
+   "controls": [
+    {
+     "param": "Step5 On",
+     "widget": "switch"
+    },
+    {
+     "param": "Step6 On",
+     "widget": "switch"
+    },
+    {
+     "param": "Step7 On",
+     "widget": "switch"
+    },
+    {
+     "param": "Step8 On",
+     "widget": "switch"
+    },
+    {
+     "param": "Step5 Pitch",
+     "widget": "knob"
+    },
+    {
+     "param": "Step6 Pitch",
+     "widget": "knob"
+    },
+    {
+     "param": "Step7 Pitch",
+     "widget": "knob"
+    },
+    {
+     "param": "Step8 Pitch",
+     "widget": "knob"
+    },
+    {
+     "param": "Step5 Accent",
+     "widget": "switch"
+    },
+    {
+     "param": "Step6 Accent",
+     "widget": "switch"
+    },
+    {
+     "param": "Step7 Accent",
+     "widget": "switch"
+    },
+    {
+     "param": "Step8 Accent",
+     "widget": "switch"
+    },
+    {
+     "param": "Step5 Slide",
+     "widget": "switch"
+    },
+    {
+     "param": "Step6 Slide",
+     "widget": "switch"
+    },
+    {
+     "param": "Step7 Slide",
+     "widget": "switch"
+    },
+    {
+     "param": "Step8 Slide",
+     "widget": "switch"
+    }
+   ]
+  },
+  {
+   "name": "SEQ 9-12",
+   "controls": [
+    {
+     "param": "Step9 On",
+     "widget": "switch"
+    },
+    {
+     "param": "Step10 On",
+     "widget": "switch"
+    },
+    {
+     "param": "Step11 On",
+     "widget": "switch"
+    },
+    {
+     "param": "Step12 On",
+     "widget": "switch"
+    },
+    {
+     "param": "Step9 Pitch",
+     "widget": "knob"
+    },
+    {
+     "param": "Step10 Pitch",
+     "widget": "knob"
+    },
+    {
+     "param": "Step11 Pitch",
+     "widget": "knob"
+    },
+    {
+     "param": "Step12 Pitch",
+     "widget": "knob"
+    },
+    {
+     "param": "Step9 Accent",
+     "widget": "switch"
+    },
+    {
+     "param": "Step10 Accent",
+     "widget": "switch"
+    },
+    {
+     "param": "Step11 Accent",
+     "widget": "switch"
+    },
+    {
+     "param": "Step12 Accent",
+     "widget": "switch"
+    },
+    {
+     "param": "Step9 Slide",
+     "widget": "switch"
+    },
+    {
+     "param": "Step10 Slide",
+     "widget": "switch"
+    },
+    {
+     "param": "Step11 Slide",
+     "widget": "switch"
+    },
+    {
+     "param": "Step12 Slide",
+     "widget": "switch"
+    }
+   ]
+  },
+  {
+   "name": "SEQ13-16",
+   "controls": [
+    {
+     "param": "Step13 On",
+     "widget": "switch"
+    },
+    {
+     "param": "Step14 On",
+     "widget": "switch"
+    },
+    {
+     "param": "Step15 On",
+     "widget": "switch"
+    },
+    {
+     "param": "Step16 On",
+     "widget": "switch"
+    },
+    {
+     "param": "Step13 Pitch",
+     "widget": "knob"
+    },
+    {
+     "param": "Step14 Pitch",
+     "widget": "knob"
+    },
+    {
+     "param": "Step15 Pitch",
+     "widget": "knob"
+    },
+    {
+     "param": "Step16 Pitch",
+     "widget": "knob"
+    },
+    {
+     "param": "Step13 Accent",
+     "widget": "switch"
+    },
+    {
+     "param": "Step14 Accent",
+     "widget": "switch"
+    },
+    {
+     "param": "Step15 Accent",
+     "widget": "switch"
+    },
+    {
+     "param": "Step16 Accent",
+     "widget": "switch"
+    },
+    {
+     "param": "Step13 Slide",
+     "widget": "switch"
+    },
+    {
+     "param": "Step14 Slide",
+     "widget": "switch"
+    },
+    {
+     "param": "Step15 Slide",
+     "widget": "switch"
+    },
+    {
+     "param": "Step16 Slide",
+     "widget": "switch"
+    }
+   ]
+  },
+  {
+   "name": "TONE",
+   "controls": [
+    {
+     "param": "EQ Low",
+     "widget": "knob"
+    },
+    {
+     "param": "EQ High",
+     "widget": "knob"
+    },
+    {
+     "param": "Harmonics",
+     "widget": "knob"
+    },
+    {
+     "param": "Clipper",
+     "widget": "knob"
+    },
+    {
+     "param": "Low Freq",
+     "widget": "knob"
+    },
+    {
+     "param": "High Freq",
+     "widget": "knob"
+    },
+    {
+     "param": "Comp",
+     "widget": "knob"
+    },
+    {
+     "param": "Limiter",
+     "widget": "switch"
+    },
+    {
+     "param": "EQ Mid",
+     "widget": "knob"
+    },
+    {
+     "param": "Sub Boost",
+     "widget": "knob"
+    },
+    {
+     "param": "Mono Below",
+     "widget": "knob"
+    },
+    {
+     "param": "Volume",
+     "widget": "fader"
+    },
+    {
+     "param": "Mid Freq",
+     "widget": "knob"
+    },
+    {
+     "param": "Boost Freq",
+     "widget": "knob"
+    },
+    {
+     "param": "Width",
+     "widget": "knob"
+    }
+   ]
+  },
+  {
+   "name": "FX",
+   "controls": [
+    {
+     "param": "Chorus",
+     "widget": "knob"
+    },
+    {
+     "param": "Delay",
+     "widget": "fader"
+    },
+    {
+     "param": "Reverb",
+     "widget": "fader"
+    },
+    "empty",
+    {
+     "param": "Chorus Rate",
+     "widget": "knob"
+    },
+    {
+     "param": "Delay Fdbk",
+     "widget": "knob"
+    },
+    {
+     "param": "Reverb Size",
+     "widget": "knob"
+    },
+    "empty",
+    {
+     "param": "Chorus Depth",
+     "widget": "knob"
+    },
+    {
+     "param": "Delay Time",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    "empty",
+    "empty",
+    "empty",
+    {
+     "param": "Ping-Pong",
+     "widget": "switch"
+    }
+   ]
+  }
+ ]
+}

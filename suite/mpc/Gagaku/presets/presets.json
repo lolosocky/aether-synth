@@ -1,0 +1,94 @@
+{
+ "presets": [
+  {
+   "name": "Init",
+   "number": 0
+  },
+  {
+   "name": "Imperial Court Hall",
+   "folder": "Hall"
+  },
+  {
+   "name": "Distant Shrine",
+   "folder": "Hall",
+   "values": {
+    "air": 22.0,
+    "buzz": 45.0,
+    "speak": 89.999992,
+    "roll": 80.0,
+    "hall": 62.0,
+    "distance": 78.0
+   }
+  },
+  {
+   "name": "Close and Dry",
+   "folder": "Close",
+   "values": {
+    "air": 42.0,
+    "buzz": 60.0,
+    "hall": 8.0,
+    "distance": 5.0
+   }
+  },
+  {
+   "name": "Tight Chords (no roll)",
+   "folder": "Close",
+   "values": {
+    "speak": 29.999994,
+    "roll": 0.0,
+    "hall": 20.0,
+    "distance": 20.0
+   }
+  },
+  {
+   "name": "Breath Forward",
+   "folder": "Close",
+   "values": {
+    "air": 75.0,
+    "buzz": 50.0,
+    "speak": 70.0,
+    "hall": 20.0,
+    "distance": 15.0
+   }
+  },
+  {
+   "name": "Bright Reeds",
+   "folder": "Colour",
+   "values": {
+    "air": 25.0,
+    "buzz": 85.0,
+    "speak": 28.000002,
+    "roll": 35.0,
+    "hall": 30.0,
+    "distance": 25.0
+   }
+  },
+  {
+   "name": "Soft Glow",
+   "folder": "Colour",
+   "values": {
+    "air": 18.0,
+    "buzz": 25.0,
+    "speak": 119.999969,
+    "roll": 90.0,
+    "hall": 45.0,
+    "distance": 50.0
+   }
+  },
+  {
+   "name": "Concert Pitch 440",
+   "folder": "Tuning",
+   "values": {
+    "tune": 440.0,
+    "pure": false
+   }
+  },
+  {
+   "name": "Equal Temperament 430",
+   "folder": "Tuning",
+   "values": {
+    "pure": false
+   }
+  }
+ ]
+}

@@ -1,0 +1,247 @@
+{
+ "kit": "violet",
+ "qlinkGroups": "columns",
+ "pages": [
+  {
+   "name": "OSC",
+   "controls": [
+    {
+     "param": "Osc1 Shape",
+     "widget": "knob"
+    },
+    {
+     "param": "Osc2 Octave",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Unison",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    "empty",
+    {
+     "param": "Osc2 Shape",
+     "widget": "knob"
+    },
+    {
+     "param": "Osc2 Semi",
+     "widget": "knob"
+    },
+    {
+     "param": "Spread",
+     "widget": "knob"
+    },
+    "empty",
+    {
+     "param": "Pulse Width",
+     "widget": "knob"
+    },
+    {
+     "param": "Osc2 Detune",
+     "widget": "knob"
+    },
+    {
+     "param": "Drift",
+     "widget": "knob"
+    },
+    "empty",
+    {
+     "param": "Osc2 Level",
+     "widget": "fader"
+    },
+    {
+     "param": "Sub",
+     "widget": "knob"
+    },
+    {
+     "param": "Noise",
+     "widget": "knob"
+    }
+   ]
+  },
+  {
+   "name": "FILTER",
+   "controls": [
+    {
+     "param": "Cutoff",
+     "widget": "knob"
+    },
+    {
+     "param": "Key Track",
+     "widget": "knob"
+    },
+    {
+     "param": "Filt Attack",
+     "widget": "knob"
+    },
+    "empty",
+    {
+     "param": "Resonance",
+     "widget": "knob"
+    },
+    {
+     "param": "Vel>Filter",
+     "widget": "knob"
+    },
+    {
+     "param": "Filt Decay",
+     "widget": "knob"
+    },
+    "empty",
+    {
+     "param": "Filter Env",
+     "widget": "knob"
+    },
+    {
+     "param": "Filter Drive",
+     "widget": "knob"
+    },
+    {
+     "param": "Filt Sustain",
+     "widget": "knob"
+    },
+    "empty",
+    {
+     "param": "Filter Type",
+     "widget": "switch"
+    },
+    "empty",
+    {
+     "param": "Filt Release",
+     "widget": "knob"
+    }
+   ]
+  },
+  {
+   "name": "AMP",
+   "controls": [
+    {
+     "param": "Attack",
+     "widget": "knob"
+    },
+    {
+     "param": "Vel>Level",
+     "widget": "fader"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "Decay",
+     "widget": "knob"
+    },
+    {
+     "param": "Play Mode",
+     "widget": "switch"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "Sustain",
+     "widget": "knob"
+    },
+    {
+     "param": "Glide",
+     "widget": "knob"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "Release",
+     "widget": "knob"
+    },
+    {
+     "param": "Voices",
+     "widget": "knob"
+    }
+   ]
+  },
+  {
+   "name": "LFO",
+   "controls": [
+    {
+     "param": "LFO Shape",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Vibrato",
+     "widget": "knob"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "LFO Rate",
+     "widget": "knob"
+    },
+    {
+     "param": "LFO>Filter",
+     "widget": "knob"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "LFO Delay",
+     "widget": "knob"
+    },
+    {
+     "param": "LFO>PWM",
+     "widget": "knob"
+    },
+    "empty",
+    "empty",
+    "empty",
+    {
+     "param": "LFO>Level",
+     "widget": "fader"
+    }
+   ]
+  },
+  {
+   "name": "FX",
+   "controls": [
+    {
+     "param": "Chorus",
+     "widget": "switch"
+    },
+    {
+     "param": "Delay",
+     "widget": "fader"
+    },
+    {
+     "param": "Reverb",
+     "widget": "fader"
+    },
+    "empty",
+    {
+     "param": "Drive",
+     "widget": "knob"
+    },
+    {
+     "param": "Delay Time",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Reverb Size",
+     "widget": "knob"
+    },
+    "empty",
+    {
+     "param": "Width",
+     "widget": "knob"
+    },
+    {
+     "param": "Delay Fdbk",
+     "widget": "knob"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "Volume",
+     "widget": "fader"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,217 @@
+{
+ "kit": "amber",
+ "qlinkGroups": "columns",
+ "pages": [
+  {
+   "name": "PLAY",
+   "controls": [
+    {
+     "param": "Play Mode",
+     "widget": "switch"
+    },
+    {
+     "param": "Glide",
+     "widget": "knob"
+    },
+    {
+     "param": "Tuning",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Pick Noise",
+     "widget": "knob"
+    },
+    {
+     "param": "Strum",
+     "widget": "knob"
+    },
+    {
+     "param": "Bend Range",
+     "widget": "knob"
+    },
+    {
+     "param": "Pluck",
+     "widget": "switch"
+    },
+    {
+     "param": "Velocity",
+     "widget": "knob"
+    },
+    {
+     "param": "Strum Dir",
+     "widget": "switch"
+    },
+    {
+     "param": "Vibrato",
+     "widget": "knob"
+    },
+    {
+     "param": "Attack",
+     "widget": "knob"
+    },
+    {
+     "param": "Release",
+     "widget": "knob"
+    },
+    {
+     "param": "Humanize",
+     "widget": "knob"
+    },
+    {
+     "param": "Vib Rate",
+     "widget": "knob"
+    },
+    {
+     "param": "Pick Pos",
+     "widget": "knob"
+    },
+    {
+     "param": "Volume",
+     "widget": "fader"
+    }
+   ]
+  },
+  {
+   "name": "STRING",
+   "controls": [
+    {
+     "param": "Brightness",
+     "widget": "knob"
+    },
+    {
+     "param": "Strings",
+     "widget": "switch"
+    },
+    {
+     "param": "Body",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Pickup",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Sustain",
+     "widget": "knob"
+    },
+    {
+     "param": "Detune",
+     "widget": "knob"
+    },
+    {
+     "param": "Body Amount",
+     "widget": "knob"
+    },
+    {
+     "param": "Pickup Pos",
+     "widget": "knob"
+    },
+    {
+     "param": "Stiffness",
+     "widget": "knob"
+    },
+    "empty",
+    {
+     "param": "Body Size",
+     "widget": "knob"
+    },
+    "empty",
+    {
+     "param": "Palm Mute",
+     "widget": "knob"
+    }
+   ]
+  },
+  {
+   "name": "AMP",
+   "controls": [
+    {
+     "param": "Amp",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Bass",
+     "widget": "knob"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "Drive",
+     "widget": "knob"
+    },
+    {
+     "param": "Mid",
+     "widget": "knob"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "Amp Volume",
+     "widget": "fader"
+    },
+    {
+     "param": "Treble",
+     "widget": "knob"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "Cabinet",
+     "widget": "switch"
+    }
+   ]
+  },
+  {
+   "name": "FX",
+   "controls": [
+    {
+     "param": "Chorus",
+     "widget": "knob"
+    },
+    {
+     "param": "Delay",
+     "widget": "fader"
+    },
+    {
+     "param": "Reverb",
+     "widget": "fader"
+    },
+    "empty",
+    {
+     "param": "Chorus Rate",
+     "widget": "knob"
+    },
+    {
+     "param": "Delay Time",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Room Size",
+     "widget": "knob"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "Delay Fdbk",
+     "widget": "knob"
+    },
+    {
+     "param": "Age",
+     "widget": "knob"
+    },
+    "empty",
+    "empty",
+    "empty",
+    {
+     "param": "Width",
+     "widget": "knob"
+    }
+   ]
+  }
+ ]
+}

@@ -9,6 +9,7 @@
 // (built by tools/brass_samples.py) and load in the background, shared by every instance.
 #include "../common/Suite.h"
 #include "../dsp/Brass.h"
+#include "BrassPlayers.h"
 
 namespace {
 #include "Presets.inc"
@@ -18,22 +19,6 @@ using station::ink; using station::dim; using station::faint; using station::hai
 const juce::Colour kAccent{ 0xffe8b04a };   // polished brass
 const char* kPackName = "LGN Brass Samples.bin";
 
-// ------------------------------------------------------------------ players: one instrument or a section
-struct Player { const char* name; const char* line; std::vector<BrassMember> members; };
-const std::vector<Player>& players() {
-    using namespace brass;
-    static const std::vector<Player> p = {
-        { "Trumpet", "Solo trumpet", { { Trumpet, 0, 0, 0 } } },
-        { "Trombone", "1950s Olds trombone", { { Trombone, 0, 0, 0 } } },
-        { "French Horn", "Solo horn", { { Horn, 0, 0, 0 } } },
-        { "Tuba", "Solo tuba", { { Tuba, 0, 0, 0 } } },
-        { "Tenor Sax", "Solo tenor sax", { { Sax, 0, 0, 0 } } },
-        { "Soul Horns", "Trumpet, sax and trombone an octave down", { { Trumpet, 0, -2, -0.35, 0, 3 }, { Sax, -1, -3, 0.35, 6, -4 }, { Trombone, -1, -3, 0.05, 11, 2 } } },
-        { "Brass Section", "Trumpet, horn, trombone, tuba", { { Trumpet, 0, -3, -0.3, 0, 2 }, { Horn, -1, -4, 0.4, 9, -3 }, { Trombone, -1, -4, -0.1, 5, 4 }, { Tuba, -2, -5, 0.1, 13, -2 } } },
-        { "Low Brass", "Trombone with tuba an octave down", { { Trombone, 0, -1, -0.2, 0, 0 }, { Tuba, -1, -2, 0.2, 8, -3 } } },
-    };
-    return p;
-}
 juce::StringArray playerNames() { juce::StringArray a; for (auto& p : players()) a.add(p.name); return a; }
 juce::StringArray artNames() { juce::StringArray a; for (int i = 0; i < brass::numArts; i++) a.add(brass::artName(i)); return a; }
 constexpr int kKeyswitchLow = 24;   // C1 in FL Studio's naming: C1..F#1 pick the seven articulations

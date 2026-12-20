@@ -1,0 +1,985 @@
+{
+ "presets": [
+  {
+   "name": "Init",
+   "number": 0,
+   "values": {
+    "ar": 600.000305
+   }
+  },
+  {
+   "name": "Warm Analog Pad",
+   "folder": "Pads",
+   "values": {
+    "volume": 3.899998,
+    "cutoff": 1400.0,
+    "res": 10.0,
+    "envamt": 20.0,
+    "fa": 900.000122,
+    "fd": 1499.999634,
+    "fs": 60.0,
+    "aa": 699.999817,
+    "ad": 1000.000183,
+    "as": 90.0,
+    "ar": 1599.999512,
+    "chorus": 2,
+    "verbmix": 35.0,
+    "verbsize": 70.0
+   }
+  },
+  {
+   "name": "Juno Strings Pad",
+   "folder": "Pads",
+   "values": {
+    "volume": 3.899998,
+    "wave2": 3.0,
+    "pw": 40.0,
+    "unison": 0,
+    "cutoff": 3200.000244,
+    "envamt": 10.0,
+    "aa": 500.000061,
+    "ar": 1400.000366,
+    "lforate": 0.8,
+    "lfopwm": 40.0,
+    "chorus": 2,
+    "verbmix": 30.0
+   }
+  },
+  {
+   "name": "Velvet Pad",
+   "folder": "Pads",
+   "values": {
+    "volume": 7.399998,
+    "wave1": 1.6,
+    "mix2": 40.0,
+    "unison": 2,
+    "spread": 30.0,
+    "cutoff": 1100.000122,
+    "res": 12.0,
+    "envamt": 15.0,
+    "fa": 1500.0,
+    "aa": 1199.999878,
+    "as": 90.0,
+    "ar": 2200.000488,
+    "verbmix": 40.0,
+    "verbsize": 75.0
+   }
+  },
+  {
+   "name": "Soul Choir Pad",
+   "folder": "Pads",
+   "values": {
+    "volume": 10.799999,
+    "wave1": 2.4,
+    "wave2": 1.0,
+    "mix2": 35.0,
+    "unison": 2,
+    "cutoff": 1600.0,
+    "res": 25.0,
+    "envamt": 10.0,
+    "aa": 600.0,
+    "ar": 1800.000244,
+    "lfodelay": 799.999939,
+    "vib": 8.0,
+    "chorus": 2,
+    "verbmix": 40.0,
+    "verbsize": 70.0
+   }
+  },
+  {
+   "name": "Dusty Tape Pad",
+   "folder": "Pads",
+   "values": {
+    "volume": 5.399998,
+    "detune2": 14.0,
+    "drift": 80.0,
+    "cutoff": 900.0,
+    "res": 8.0,
+    "envamt": 10.0,
+    "aa": 799.999939,
+    "ar": 1800.000244,
+    "chorus": 3,
+    "drive": 25.0,
+    "verbmix": 30.0,
+    "width": 80.0
+   }
+  },
+  {
+   "name": "Dream Pad",
+   "folder": "Pads",
+   "values": {
+    "volume": 7.0,
+    "wave1": 0.8,
+    "mix2": 45.0,
+    "unison": 3,
+    "spread": 50.0,
+    "cutoff": 2200.000244,
+    "envamt": 25.0,
+    "fa": 2500.000244,
+    "fd": 3000.000244,
+    "fs": 30.0,
+    "aa": 1599.999756,
+    "ar": 3000.000488,
+    "chorus": 2,
+    "delaymix": 20.0,
+    "delaydiv": 4,
+    "verbmix": 50.0,
+    "verbsize": 90.0
+   }
+  },
+  {
+   "name": "Dark Cinematic Pad",
+   "folder": "Pads",
+   "values": {
+    "volume": 6.299999,
+    "oct2": 1,
+    "mix2": 45.0,
+    "sub": 40.0,
+    "unison": 2,
+    "cutoff": 599.999878,
+    "res": 20.0,
+    "envamt": 25.0,
+    "fa": 3000.0,
+    "aa": 1800.0,
+    "ar": 3000.000488,
+    "verbmix": 45.0,
+    "verbsize": 85.0
+   }
+  },
+  {
+   "name": "Glass Pad",
+   "folder": "Pads",
+   "values": {
+    "volume": 1.799999,
+    "wave1": 3.0,
+    "wave2": 0.5,
+    "pw": 25.0,
+    "oct2": 3,
+    "mix2": 35.0,
+    "unison": 2,
+    "cutoff": 4499.999512,
+    "res": 30.0,
+    "envamt": -20.0,
+    "aa": 600.0,
+    "ar": 2000.0,
+    "lforate": 0.5,
+    "lfopwm": 30.0,
+    "chorus": 2,
+    "verbmix": 45.0
+   }
+  },
+  {
+   "name": "Supersaw Wash",
+   "folder": "Pads",
+   "values": {
+    "volume": 5.200001,
+    "unison": 3,
+    "spread": 70.0,
+    "cutoff": 4999.999512,
+    "envamt": 10.0,
+    "aa": 900.000122,
+    "ar": 2500.000244,
+    "chorus": 3,
+    "verbmix": 45.0,
+    "verbsize": 80.0
+   }
+  },
+  {
+   "name": "Slow Sweep Pad",
+   "folder": "Pads",
+   "values": {
+    "volume": 5.899998,
+    "unison": 2,
+    "cutoff": 499.999878,
+    "res": 35.0,
+    "envamt": 0.0,
+    "aa": 799.999939,
+    "ar": 2000.0,
+    "lfoshape": 1,
+    "lforate": 0.12,
+    "lfodelay": 0.0,
+    "lfofilter": 45.0,
+    "chorus": 2,
+    "verbmix": 35.0
+   }
+  },
+  {
+   "name": "Neo Soul Pad",
+   "folder": "Pads",
+   "values": {
+    "volume": 6.700001,
+    "wave1": 1.3,
+    "mix2": 40.0,
+    "drift": 45.0,
+    "cutoff": 1299.999756,
+    "envamt": 15.0,
+    "aa": 349.999969,
+    "ar": 1199.999756,
+    "chorus": 2,
+    "verbmix": 25.0
+   }
+  },
+  {
+   "name": "Ambient Shimmer",
+   "folder": "Pads",
+   "values": {
+    "volume": 3.299999,
+    "wave1": 0.5,
+    "wave2": 1.0,
+    "oct2": 3,
+    "unison": 2,
+    "cutoff": 6000.0,
+    "envamt": 0.0,
+    "aa": 2500.000244,
+    "ar": 4000.000244,
+    "lforate": 6.0,
+    "lfoamp": 15.0,
+    "chorus": 3,
+    "delaymix": 35.0,
+    "delaydiv": 4,
+    "delayfb": 55.0,
+    "verbmix": 60.0,
+    "verbsize": 95.0
+   }
+  },
+  {
+   "name": "Soul Chords",
+   "folder": "Chords",
+   "values": {
+    "volume": 3.5,
+    "wave2": 3.0,
+    "pw": 45.0,
+    "cutoff": 1800.000122,
+    "res": 12.0,
+    "envamt": 35.0,
+    "fd": 800.000244,
+    "fs": 30.0,
+    "aa": 7.999998,
+    "ad": 900.000061,
+    "as": 60.0,
+    "ar": 499.999908,
+    "chorus": 2,
+    "verbmix": 20.0
+   }
+  },
+  {
+   "name": "Poly Keys",
+   "folder": "Chords",
+   "values": {
+    "volume": 12.0,
+    "wave1": 1.5,
+    "mix2": 30.0,
+    "cutoff": 2200.000244,
+    "envamt": 40.0,
+    "fd": 500.0,
+    "fs": 20.0,
+    "aa": 3.0,
+    "ad": 1200.000244,
+    "as": 30.0,
+    "ar": 399.999939,
+    "verbmix": 20.0
+   }
+  },
+  {
+   "name": "Prophet Chords",
+   "folder": "Chords",
+   "values": {
+    "volume": -0.200001,
+    "wave2": 3.0,
+    "pw": 35.0,
+    "detune2": 9.0,
+    "drift": 40.0,
+    "cutoff": 1499.999878,
+    "res": 28.0,
+    "envamt": 45.0,
+    "fd": 699.999939,
+    "fs": 35.0,
+    "aa": 5.000001,
+    "ad": 800.000244,
+    "as": 70.0,
+    "ar": 449.999939,
+    "chorus": 0,
+    "verbmix": 18.0
+   }
+  },
+  {
+   "name": "Lo Fi Chords",
+   "folder": "Chords",
+   "values": {
+    "volume": 8.099998,
+    "wave1": 1.2,
+    "drift": 70.0,
+    "cutoff": 1100.000122,
+    "res": 10.0,
+    "envamt": 25.0,
+    "fs": 30.0,
+    "aa": 15.000009,
+    "ad": 900.000061,
+    "as": 60.0,
+    "ar": 600.000305,
+    "chorus": 3,
+    "drive": 25.0,
+    "verbmix": 25.0,
+    "width": 75.0
+   }
+  },
+  {
+   "name": "Boom Bap Chord Stack",
+   "folder": "Chords",
+   "values": {
+    "volume": 6.0,
+    "detune2": 12.0,
+    "cutoff": 1299.999756,
+    "aa": 5.000001,
+    "ad": 600.0,
+    "as": 55.0,
+    "ar": 349.999908,
+    "chorus": 2,
+    "drive": 20.0
+   }
+  },
+  {
+   "name": "Trap Chords",
+   "folder": "Chords",
+   "values": {
+    "volume": 2.5,
+    "wave2": 3.0,
+    "unison": 2,
+    "spread": 40.0,
+    "cutoff": 2600.000244,
+    "res": 10.0,
+    "envamt": 20.0,
+    "ar": 700.000061,
+    "chorus": 2,
+    "delaymix": 18.0,
+    "verbmix": 30.0
+   }
+  },
+  {
+   "name": "Detuned Chords",
+   "folder": "Chords",
+   "values": {
+    "volume": 4.299999,
+    "detune2": 25.0,
+    "drift": 60.0,
+    "cutoff": 2000.000122,
+    "envamt": 20.0,
+    "ar": 600.000305,
+    "verbmix": 20.0
+   }
+  },
+  {
+   "name": "Wobble Chords",
+   "folder": "Chords",
+   "values": {
+    "volume": 4.899998,
+    "cutoff": 900.0,
+    "res": 30.0,
+    "envamt": 10.0,
+    "aa": 5.000001,
+    "ar": 399.999939,
+    "lforate": 4.0,
+    "lfodelay": 0.0,
+    "lfofilter": 40.0
+   }
+  },
+  {
+   "name": "Gospel Synth Chords",
+   "folder": "Chords",
+   "values": {
+    "volume": 4.200001,
+    "wave1": 2.5,
+    "wave2": 1.0,
+    "oct2": 3,
+    "mix2": 30.0,
+    "cutoff": 2399.999756,
+    "res": 10.0,
+    "envamt": 20.0,
+    "aa": 15.000009,
+    "ar": 700.000061,
+    "lfodelay": 599.999939,
+    "vib": 6.0,
+    "chorus": 2,
+    "verbmix": 30.0
+   }
+  },
+  {
+   "name": "Pluck Chords",
+   "folder": "Chords",
+   "values": {
+    "volume": 11.5,
+    "wave2": 3.0,
+    "cutoff": 700.000061,
+    "res": 25.0,
+    "envamt": 70.0,
+    "fd": 250.0,
+    "fs": 0.0,
+    "fr": 249.999969,
+    "aa": 2.0,
+    "ad": 600.0,
+    "as": 0.0,
+    "ar": 399.999939,
+    "chorus": 2,
+    "delaymix": 15.0,
+    "verbmix": 25.0
+   }
+  },
+  {
+   "name": "Synth Brass Stab",
+   "folder": "Stabs",
+   "values": {
+    "volume": 4.899998,
+    "detune2": 10.0,
+    "cutoff": 599.999878,
+    "res": 10.0,
+    "envamt": 55.0,
+    "fa": 59.999996,
+    "fd": 300.0,
+    "aa": 19.999996,
+    "ad": 300.0,
+    "as": 80.0,
+    "ar": 199.999985
+   }
+  },
+  {
+   "name": "Juno Stab",
+   "folder": "Stabs",
+   "values": {
+    "volume": 9.0,
+    "wave2": 3.0,
+    "pw": 30.0,
+    "cutoff": 900.0,
+    "res": 20.0,
+    "envamt": 60.0,
+    "fd": 219.999985,
+    "fs": 10.0,
+    "aa": 2.0,
+    "ad": 350.000031,
+    "as": 30.0,
+    "ar": 179.999969,
+    "chorus": 2,
+    "verbmix": 20.0
+   }
+  },
+  {
+   "name": "House Organ Stab",
+   "folder": "Stabs",
+   "values": {
+    "volume": 6.200001,
+    "wave1": 3.0,
+    "wave2": 0.0,
+    "oct2": 3,
+    "mix2": 40.0,
+    "cutoff": 2600.000244,
+    "res": 10.0,
+    "envamt": 20.0,
+    "aa": 2.0,
+    "ad": 300.0,
+    "as": 40.0,
+    "ar": 149.999924
+   }
+  },
+  {
+   "name": "Hard Saw Stab",
+   "folder": "Stabs",
+   "values": {
+    "volume": 9.700001,
+    "unison": 2,
+    "spread": 50.0,
+    "cutoff": 1499.999878,
+    "res": 25.0,
+    "envamt": 55.0,
+    "fd": 200.0,
+    "fs": 15.0,
+    "aa": 1.0,
+    "ad": 250.0,
+    "as": 20.0,
+    "ar": 149.999924,
+    "chorus": 0,
+    "drive": 35.0,
+    "verbmix": 12.0
+   }
+  },
+  {
+   "name": "Funk Brass",
+   "folder": "Stabs",
+   "values": {
+    "volume": 5.899998,
+    "oct2": 1,
+    "mix2": 30.0,
+    "cutoff": 499.999878,
+    "envamt": 60.0,
+    "fa": 40.0,
+    "fd": 250.0,
+    "fs": 45.0,
+    "aa": 15.000009,
+    "ad": 250.0,
+    "as": 80.0,
+    "ar": 149.999924,
+    "lfodelay": 299.999908,
+    "vib": 10.0
+   }
+  },
+  {
+   "name": "Rave Stab",
+   "folder": "Stabs",
+   "values": {
+    "volume": 12.0,
+    "wave2": 3.0,
+    "semi2": 7,
+    "mix2": 45.0,
+    "cutoff": 1800.000122,
+    "res": 35.0,
+    "envamt": 40.0,
+    "fd": 179.999985,
+    "fs": 10.0,
+    "aa": 1.0,
+    "ad": 280.000031,
+    "as": 10.0,
+    "ar": 199.999985,
+    "chorus": 3,
+    "verbmix": 25.0
+   }
+  },
+  {
+   "name": "Detroit Stab",
+   "folder": "Stabs",
+   "values": {
+    "volume": 12.0,
+    "semi2": -5,
+    "mix2": 45.0,
+    "cutoff": 1299.999756,
+    "res": 20.0,
+    "envamt": 45.0,
+    "fd": 259.999969,
+    "fs": 15.0,
+    "aa": 2.0,
+    "ad": 300.0,
+    "as": 25.0,
+    "ar": 249.999969,
+    "chorus": 2,
+    "delaymix": 22.0,
+    "verbmix": 25.0
+   }
+  },
+  {
+   "name": "Short Pluck Stab",
+   "folder": "Stabs",
+   "values": {
+    "volume": 12.0,
+    "cutoff": 499.999878,
+    "res": 40.0,
+    "envamt": 75.0,
+    "fd": 149.999969,
+    "fs": 0.0,
+    "fr": 149.999924,
+    "aa": 1.0,
+    "ad": 219.999985,
+    "as": 0.0,
+    "ar": 149.999924,
+    "verbmix": 18.0
+   }
+  },
+  {
+   "name": "Solina Strings",
+   "folder": "String Machine",
+   "values": {
+    "volume": 1.0,
+    "oct2": 3,
+    "detune2": 5.0,
+    "mix2": 40.0,
+    "cutoff": 4499.999512,
+    "res": 5.0,
+    "envamt": 0.0,
+    "aa": 400.000153,
+    "ar": 1199.999756,
+    "chorus": 3,
+    "verbmix": 30.0
+   }
+  },
+  {
+   "name": "70s Ensemble",
+   "folder": "String Machine",
+   "values": {
+    "volume": 1.199999,
+    "wave1": 3.0,
+    "wave2": 3.0,
+    "pw": 20.0,
+    "oct2": 3,
+    "mix2": 35.0,
+    "cutoff": 3499.999023,
+    "envamt": 0.0,
+    "aa": 300.0,
+    "ar": 1000.000122,
+    "lforate": 0.7,
+    "lfopwm": 50.0,
+    "chorus": 3,
+    "verbmix": 25.0
+   }
+  },
+  {
+   "name": "Disco Strings",
+   "folder": "String Machine",
+   "values": {
+    "volume": 4.200001,
+    "cutoff": 3200.000244,
+    "res": 10.0,
+    "envamt": 15.0,
+    "aa": 150.0,
+    "ar": 700.000061,
+    "vib": 8.0,
+    "chorus": 2,
+    "verbmix": 25.0
+   }
+  },
+  {
+   "name": "Soft String Bed",
+   "folder": "String Machine",
+   "values": {
+    "volume": 6.599998,
+    "wave2": 1.0,
+    "mix2": 40.0,
+    "cutoff": 1800.000122,
+    "envamt": 0.0,
+    "aa": 900.000122,
+    "ar": 1800.000244,
+    "chorus": 3,
+    "verbmix": 35.0
+   }
+  },
+  {
+   "name": "Low Strings Swell",
+   "folder": "String Machine",
+   "values": {
+    "volume": 5.299999,
+    "oct2": 1,
+    "mix2": 45.0,
+    "cutoff": 900.0,
+    "res": 10.0,
+    "envamt": 35.0,
+    "fa": 1500.0,
+    "aa": 1199.999878,
+    "ar": 1500.0,
+    "chorus": 2,
+    "verbmix": 30.0
+   }
+  },
+  {
+   "name": "Warbly Keys",
+   "folder": "Lo Fi",
+   "values": {
+    "volume": 9.899998,
+    "wave1": 1.0,
+    "mix2": 25.0,
+    "drift": 90.0,
+    "cutoff": 1499.999878,
+    "fd": 500.0,
+    "fs": 20.0,
+    "aa": 5.000001,
+    "ad": 1200.000244,
+    "as": 30.0,
+    "ar": 499.999908,
+    "lforate": 0.6,
+    "lfodelay": 0.0,
+    "vib": 6.0,
+    "chorus": 3,
+    "drive": 20.0,
+    "verbmix": 25.0,
+    "width": 70.0
+   }
+  },
+  {
+   "name": "Cassette Pad",
+   "folder": "Lo Fi",
+   "values": {
+    "volume": 7.099998,
+    "wave1": 1.5,
+    "drift": 100.0,
+    "cutoff": 900.0,
+    "envamt": 10.0,
+    "aa": 900.000122,
+    "ar": 1800.000244,
+    "lforate": 0.5,
+    "lfodelay": 0.0,
+    "vib": 5.0,
+    "chorus": 3,
+    "drive": 30.0,
+    "verbmix": 30.0,
+    "width": 70.0
+   }
+  },
+  {
+   "name": "Dusty Bell Chords",
+   "folder": "Lo Fi",
+   "values": {
+    "volume": 8.099998,
+    "wave1": 0.0,
+    "wave2": 1.0,
+    "oct2": 3,
+    "mix2": 45.0,
+    "drift": 60.0,
+    "cutoff": 3000.0,
+    "envamt": 10.0,
+    "aa": 2.0,
+    "ad": 1499.999634,
+    "as": 0.0,
+    "ar": 900.0,
+    "chorus": 2,
+    "drive": 15.0,
+    "verbmix": 35.0
+   }
+  },
+  {
+   "name": "Sleepy Saw",
+   "folder": "Lo Fi",
+   "values": {
+    "volume": 5.0,
+    "drift": 70.0,
+    "cutoff": 700.000061,
+    "res": 10.0,
+    "envamt": 15.0,
+    "aa": 59.999996,
+    "ar": 900.0,
+    "chorus": 3,
+    "drive": 20.0,
+    "verbmix": 30.0
+   }
+  },
+  {
+   "name": "Bedroom Keys",
+   "folder": "Lo Fi",
+   "values": {
+    "volume": 8.5,
+    "wave1": 1.3,
+    "wave2": 0.0,
+    "oct2": 3,
+    "mix2": 20.0,
+    "drift": 50.0,
+    "cutoff": 1299.999756,
+    "envamt": 25.0,
+    "aa": 3.0,
+    "ad": 1000.000183,
+    "as": 35.0,
+    "ar": 600.000305,
+    "chorus": 2,
+    "verbmix": 30.0
+   }
+  },
+  {
+   "name": "Vinyl Choir",
+   "folder": "Lo Fi",
+   "values": {
+    "volume": 8.799999,
+    "wave1": 2.2,
+    "wave2": 1.0,
+    "mix2": 40.0,
+    "noise": 6.0,
+    "drift": 60.0,
+    "cutoff": 1199.999878,
+    "res": 30.0,
+    "envamt": 0.0,
+    "aa": 699.999817,
+    "ar": 1599.999512,
+    "lforate": 0.3,
+    "lfodelay": 0.0,
+    "lfofilter": 10.0,
+    "chorus": 2,
+    "verbmix": 40.0,
+    "width": 80.0
+   }
+  },
+  {
+   "name": "Synth Bell",
+   "folder": "Bells",
+   "values": {
+    "volume": 8.200001,
+    "wave1": 0.0,
+    "wave2": 1.0,
+    "oct2": 4,
+    "mix2": 40.0,
+    "cutoff": 6000.0,
+    "envamt": 0.0,
+    "aa": 1.0,
+    "ad": 1799.999756,
+    "as": 0.0,
+    "ar": 1500.0,
+    "verbmix": 35.0
+   }
+  },
+  {
+   "name": "Glass Bell",
+   "folder": "Bells",
+   "values": {
+    "volume": 6.599998,
+    "wave1": 0.0,
+    "wave2": 0.0,
+    "oct2": 3,
+    "semi2": 7,
+    "mix2": 35.0,
+    "cutoff": 7999.999023,
+    "aa": 1.0,
+    "ad": 2500.0,
+    "as": 0.0,
+    "ar": 2000.0,
+    "chorus": 2,
+    "delaymix": 20.0,
+    "delaydiv": 4,
+    "verbmix": 40.0
+   }
+  },
+  {
+   "name": "Music Box Synth",
+   "folder": "Bells",
+   "values": {
+    "volume": 12.0,
+    "wave1": 1.0,
+    "wave2": 0.0,
+    "oct2": 4,
+    "mix2": 30.0,
+    "cutoff": 4999.999512,
+    "aa": 1.0,
+    "ad": 900.000061,
+    "as": 0.0,
+    "ar": 700.000061,
+    "verbmix": 35.0
+   }
+  },
+  {
+   "name": "Pluck",
+   "folder": "Bells",
+   "values": {
+    "volume": 12.0,
+    "cutoff": 599.999878,
+    "res": 30.0,
+    "envamt": 70.0,
+    "fd": 200.0,
+    "fs": 0.0,
+    "fr": 199.999985,
+    "aa": 1.0,
+    "as": 0.0,
+    "ar": 300.000031,
+    "verbmix": 20.0
+   }
+  },
+  {
+   "name": "Arp Pluck",
+   "folder": "Bells",
+   "values": {
+    "volume": 11.200001,
+    "wave1": 3.0,
+    "pw": 30.0,
+    "cutoff": 900.0,
+    "res": 35.0,
+    "envamt": 60.0,
+    "fd": 179.999985,
+    "fs": 0.0,
+    "aa": 1.0,
+    "ad": 300.0,
+    "as": 0.0,
+    "ar": 199.999985,
+    "chorus": 2,
+    "delaymix": 25.0,
+    "verbmix": 25.0
+   }
+  },
+  {
+   "name": "Marimba Synth",
+   "folder": "Bells",
+   "values": {
+    "volume": 9.099998,
+    "wave1": 0.0,
+    "wave2": 1.0,
+    "oct2": 4,
+    "mix2": 20.0,
+    "envamt": 0.0,
+    "aa": 1.0,
+    "ad": 450.0,
+    "as": 0.0,
+    "ar": 349.999908,
+    "chorus": 0,
+    "verbmix": 20.0
+   }
+  },
+  {
+   "name": "Soft Saw Lead",
+   "folder": "Leads",
+   "values": {
+    "volume": 1.599998,
+    "cutoff": 2600.000244,
+    "envamt": 25.0,
+    "aa": 5.000001,
+    "ar": 300.000031,
+    "vib": 12.0,
+    "mode": 2,
+    "glide": 60.0,
+    "delaymix": 15.0,
+    "verbmix": 20.0
+   }
+  },
+  {
+   "name": "Square Lead",
+   "folder": "Leads",
+   "values": {
+    "volume": -4.700001,
+    "wave1": 3.0,
+    "wave2": 3.0,
+    "oct2": 1,
+    "mix2": 30.0,
+    "cutoff": 3000.0,
+    "envamt": 20.0,
+    "aa": 3.0,
+    "ar": 249.999969,
+    "lfodelay": 299.999908,
+    "vib": 15.0,
+    "mode": 2,
+    "glide": 49.999996,
+    "chorus": 0
+   }
+  },
+  {
+   "name": "G Funk Whistle",
+   "folder": "Leads",
+   "values": {
+    "volume": 0.699999,
+    "wave1": 0.0,
+    "wave2": 1.0,
+    "mix2": 25.0,
+    "cutoff": 4999.999512,
+    "envamt": 0.0,
+    "aa": 15.000009,
+    "ar": 300.000031,
+    "lforate": 5.5,
+    "lfodelay": 199.999985,
+    "vib": 30.0,
+    "mode": 2,
+    "glide": 89.999992,
+    "delaymix": 15.0,
+    "verbmix": 20.0
+   }
+  },
+  {
+   "name": "Mono Synth Bass",
+   "folder": "Leads",
+   "values": {
+    "volume": 1.199999,
+    "wave2": 3.0,
+    "oct2": 1,
+    "mix2": 40.0,
+    "sub": 40.0,
+    "cutoff": 499.999878,
+    "res": 25.0,
+    "envamt": 50.0,
+    "fd": 300.0,
+    "fs": 20.0,
+    "aa": 1.0,
+    "as": 70.0,
+    "ar": 149.999924,
+    "mode": 1,
+    "glide": 30.000006,
+    "chorus": 0,
+    "verbmix": 0.0,
+    "width": 30.0
+   }
+  }
+ ]
+}

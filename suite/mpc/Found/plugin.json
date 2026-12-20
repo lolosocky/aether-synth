@@ -1,0 +1,15 @@
+{
+  "name": "LGN Found",
+  "manufacturer": "LGN",
+  "version": "1.0.0",
+  "format": "vst2",
+  "kind": "instrument",
+  "uid": "LgFd",
+  "numInputs": 0,
+  "numOutputs": 2,
+  "category": "Drums",
+  "file32": "VST/lgn-found-arm32.so",
+  "file64": "VST/lgn-found-arm64.so",
+  "description": "100 real-world recordings, no instruments (all public domain or CC0). Kit: one sound per key from note 24. Melodic: the chosen sound across the keyboard.",
+  "license": "Proprietary (private)"
+}

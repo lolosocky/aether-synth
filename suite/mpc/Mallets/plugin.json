@@ -1,0 +1,15 @@
+{
+  "name": "LGN Mallets",
+  "manufacturer": "LGN",
+  "version": "1.0.0",
+  "format": "vst2",
+  "kind": "instrument",
+  "uid": "LgMa",
+  "numInputs": 0,
+  "numOutputs": 2,
+  "category": "Instrument",
+  "file32": "VST/lgn-mallets-arm32.so",
+  "file64": "VST/lgn-mallets-arm64.so",
+  "description": "Vibraphone, marimba, glockenspiel, xylophone, tubular bells, kalimba, hand chimes, music box and celesta.",
+  "license": "Proprietary (private)"
+}

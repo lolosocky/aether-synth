@@ -1,0 +1,231 @@
+{
+ "presets": [
+  {
+   "name": "Init",
+   "number": 0
+  },
+  {
+   "name": "Motor Vibes",
+   "folder": "Soul",
+   "values": {
+    "volume": 6.099998,
+    "release": 2500.000244,
+    "tremolo": 55.0,
+    "tremrate": 5.0,
+    "room": 30.0
+   }
+  },
+  {
+   "name": "Soft Jazz Vibes",
+   "folder": "Soul",
+   "values": {
+    "volume": 6.099998,
+    "player": 1,
+    "release": 2200.0,
+    "tremolo": 30.0,
+    "tremrate": 4.0,
+    "room": 30.0,
+    "tone": 45.0
+   }
+  },
+  {
+   "name": "Dusty Vibes",
+   "folder": "Soul",
+   "values": {
+    "volume": 6.0,
+    "player": 1,
+    "release": 1800.000122,
+    "tremolo": 20.0,
+    "drive": 30.0,
+    "room": 20.0,
+    "tone": 30.0,
+    "width": 70.0
+   }
+  },
+  {
+   "name": "Dry Vibes",
+   "folder": "Soul",
+   "values": {
+    "volume": 3.799999,
+    "release": 399.999939,
+    "room": 10.0
+   }
+  },
+  {
+   "name": "Lo Fi Kalimba",
+   "folder": "Lo Fi",
+   "values": {
+    "volume": 6.399998,
+    "player": 6,
+    "drive": 20.0,
+    "room": 25.0,
+    "tone": 35.0
+   }
+  },
+  {
+   "name": "Music Box Memories",
+   "folder": "Lo Fi",
+   "values": {
+    "volume": 4.399998,
+    "player": 8,
+    "release": 3000.0,
+    "room": 45.0,
+    "tone": 45.0
+   }
+  },
+  {
+   "name": "Warped Music Box",
+   "folder": "Lo Fi",
+   "values": {
+    "volume": 4.299999,
+    "player": 8,
+    "release": 2500.000244,
+    "drive": 25.0,
+    "room": 35.0,
+    "humanize": 60.0,
+    "tone": 30.0,
+    "tune": -15
+   }
+  },
+  {
+   "name": "Celesta Lullaby",
+   "folder": "Lo Fi",
+   "values": {
+    "volume": 6.799999,
+    "player": 11,
+    "release": 3000.0,
+    "room": 50.0
+   }
+  },
+  {
+   "name": "Soft Celesta",
+   "folder": "Lo Fi",
+   "values": {
+    "volume": 2.599998,
+    "player": 9,
+    "release": 2200.0,
+    "room": 35.0,
+    "tone": 40.0
+   }
+  },
+  {
+   "name": "Glockenspiel Sparkle",
+   "folder": "Bright",
+   "values": {
+    "volume": 4.5,
+    "player": 3,
+    "release": 2500.000244,
+    "room": 40.0
+   }
+  },
+  {
+   "name": "Vibes & Glock",
+   "folder": "Bright",
+   "values": {
+    "volume": 8.599998,
+    "player": 10,
+    "release": 2500.000244,
+    "tremolo": 25.0,
+    "room": 35.0
+   }
+  },
+  {
+   "name": "Xylophone Bounce",
+   "folder": "Bright",
+   "values": {
+    "volume": 3.799999,
+    "player": 4,
+    "release": 800.0,
+    "room": 20.0
+   }
+  },
+  {
+   "name": "Hand Chime Bed",
+   "folder": "Bright",
+   "values": {
+    "volume": 3.5,
+    "player": 7,
+    "release": 3999.999756,
+    "room": 55.0
+   }
+  },
+  {
+   "name": "Celesta Hook",
+   "folder": "Bright",
+   "values": {
+    "volume": 2.599998,
+    "player": 9,
+    "room": 30.0,
+    "tone": 60.0
+   }
+  },
+  {
+   "name": "Marimba",
+   "folder": "Wood",
+   "values": {
+    "volume": 2.299999,
+    "player": 2,
+    "release": 1199.999878,
+    "room": 25.0
+   }
+  },
+  {
+   "name": "Muted Marimba",
+   "folder": "Wood",
+   "values": {
+    "volume": 2.799999,
+    "player": 2,
+    "release": 199.999954,
+    "room": 10.0,
+    "tone": 40.0
+   }
+  },
+  {
+   "name": "Marimba Drill Bounce",
+   "folder": "Wood",
+   "values": {
+    "volume": 2.0,
+    "player": 2,
+    "release": 699.999878,
+    "drive": 15.0,
+    "room": 20.0,
+    "tone": 55.0
+   }
+  },
+  {
+   "name": "Tubular Bells",
+   "folder": "Bells",
+   "values": {
+    "volume": 6.099998,
+    "player": 5,
+    "release": 3999.999756,
+    "room": 45.0
+   }
+  },
+  {
+   "name": "Church Bells Dark",
+   "folder": "Bells",
+   "values": {
+    "volume": 7.0,
+    "player": 5,
+    "octave": 1,
+    "release": 4500.0,
+    "room": 65.0,
+    "tone": 35.0
+   }
+  },
+  {
+   "name": "Horror Music Box",
+   "folder": "Bells",
+   "values": {
+    "volume": 5.200001,
+    "player": 8,
+    "octave": 1,
+    "release": 3999.999756,
+    "room": 60.0,
+    "tone": 35.0,
+    "tune": -30
+   }
+  }
+ ]
+}

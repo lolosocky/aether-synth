@@ -1,0 +1,104 @@
+{
+ "presets": [
+  {
+   "name": "Init",
+   "number": 0
+  },
+  {
+   "name": "Every Key a Sound",
+   "folder": "Kit"
+  },
+  {
+   "name": "Lo Fi Found",
+   "folder": "Kit",
+   "values": {
+    "tone": -30,
+    "crush": 35.0
+   }
+  },
+  {
+   "name": "Backwards World",
+   "folder": "Kit",
+   "values": {
+    "attack": 40.0,
+    "reverse": true
+   }
+  },
+  {
+   "name": "Coin Chimes",
+   "folder": "Melodic",
+   "values": {
+    "mode": 1,
+    "sound": 2,
+    "release": 299.999969
+   }
+  },
+  {
+   "name": "Glass Keys",
+   "folder": "Melodic",
+   "values": {
+    "mode": 1,
+    "sound": 21,
+    "release": 399.999939
+   }
+  },
+  {
+   "name": "Anvil Bells",
+   "folder": "Melodic",
+   "values": {
+    "volume": -6.0,
+    "mode": 1,
+    "sound": 86,
+    "pitch": -12,
+    "release": 899.999817
+   }
+  },
+  {
+   "name": "Ocean Liner Pad",
+   "folder": "Melodic",
+   "values": {
+    "volume": -3.0,
+    "mode": 1,
+    "sound": 67,
+    "attack": 249.999939,
+    "release": 1500.0,
+    "gate": true
+   }
+  },
+  {
+   "name": "Sonar Pluck",
+   "folder": "Melodic",
+   "values": {
+    "volume": -8.0,
+    "mode": 1,
+    "sound": 93,
+    "length": 30.0,
+    "release": 199.999954
+   }
+  },
+  {
+   "name": "Kettle Lead",
+   "folder": "Melodic",
+   "values": {
+    "mode": 1,
+    "sound": 28,
+    "start": 30.0,
+    "release": 119.999977,
+    "gate": true
+   }
+  },
+  {
+   "name": "Dusty Rain Bed",
+   "folder": "Melodic",
+   "values": {
+    "volume": 8.0,
+    "mode": 1,
+    "sound": 38,
+    "attack": 399.999969,
+    "release": 1999.999878,
+    "tone": -45,
+    "crush": 20.0
+   }
+  }
+ ]
+}

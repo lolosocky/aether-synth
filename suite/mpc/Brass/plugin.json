@@ -1,0 +1,15 @@
+{
+  "name": "LGN Brass",
+  "manufacturer": "LGN",
+  "version": "1.0.0",
+  "format": "vst2",
+  "kind": "instrument",
+  "uid": "LgBr",
+  "numInputs": 0,
+  "numOutputs": 2,
+  "category": "Instrument",
+  "file32": "VST/lgn-brass-arm32.so",
+  "file64": "VST/lgn-brass-arm64.so",
+  "description": "Real recorded brass: trumpet, trombone, French horn, tuba, tenor sax and sections; seven articulations with keyswitches C1 to F#1.",
+  "license": "Proprietary (private)"
+}

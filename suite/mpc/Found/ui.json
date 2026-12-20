@@ -1,0 +1,68 @@
+{
+ "kit": "lime",
+ "qlinkGroups": "columns",
+ "pages": [
+  {
+   "name": "PLAY",
+   "controls": [
+    {
+     "param": "Mode",
+     "widget": "switch"
+    },
+    {
+     "param": "Start",
+     "widget": "knob"
+    },
+    {
+     "param": "Tone",
+     "widget": "knob"
+    },
+    {
+     "param": "Velocity",
+     "widget": "knob"
+    },
+    {
+     "param": "Sound",
+     "widget": "knob"
+    },
+    {
+     "param": "Length",
+     "widget": "knob"
+    },
+    {
+     "param": "Crush",
+     "widget": "knob"
+    },
+    {
+     "param": "Volume",
+     "widget": "fader"
+    },
+    {
+     "param": "Pitch",
+     "widget": "knob"
+    },
+    {
+     "param": "Attack",
+     "widget": "knob"
+    },
+    {
+     "param": "Reverse",
+     "widget": "switch"
+    },
+    "empty",
+    {
+     "param": "Fine",
+     "widget": "knob"
+    },
+    {
+     "param": "Release",
+     "widget": "knob"
+    },
+    {
+     "param": "Gate",
+     "widget": "switch"
+    }
+   ]
+  }
+ ]
+}

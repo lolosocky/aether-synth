@@ -1,6 +1,7 @@
 // LGN Strike: a synthesized drum machine, eight pads, 25 drum models, vintage and modern machine characters.
 #include "../common/Suite.h"
 #include "../dsp/Strike.h"
+#include "StrikeMap.h"
 #include "../dsp/Theory.h"
 #include <deque>
 
@@ -60,13 +61,7 @@ public:
     }
     static juce::StringArray fromC(const char* const* n, int c) { juce::StringArray a; for (int i = 0; i < c; i++) a.add(n[i]); return a; }
     float pv(int pad, const char* key) const { return p(pid(pad, key).toRawUTF8()); }
-    PadParams padParams(int i) const {
-        PadParams pp;
-        padSet(pp, "model", pv(i, "model"));
-        for (auto& pk : padKeys()) padSet(pp, pk.key, pv(i, pk.key));
-        pp.choke = juce::roundToInt(pv(i, "choke")); pp.note = juce::roundToInt(pv(i, "note"));
-        return pp;
-    }
+    PadParams padParams(int i) const { return strikePadFrom(*this, i); }
     bool isBusesLayoutSupported(const BusesLayout& b) const override {
         const auto out = b.getMainOutputChannelSet();
         return b.inputBuses.isEmpty() && (out == juce::AudioChannelSet::mono() || out == juce::AudioChannelSet::stereo());
@@ -78,12 +73,7 @@ public:
         for (int i = 0; i < kPads; i++) dsp.setPad(i, padParams(i));
         dsp.setGlobal(globals());
     }
-    StrikeGlobal globals() const {
-        StrikeGlobal g; g.character = juce::roundToInt(p("character")); g.amount = p("amount") / 100.0; g.glue = p("glue") / 100.0; g.clip = p("clip") / 100.0;
-        g.verbMix = p("vmix") / 100.0; g.verbSize = p("vsize") / 100.0; g.humanize = p("humanize") / 100.0; g.width = p("width") / 100.0; g.volumeDb = p("volume");
-        g.melodicPad = juce::roundToInt(p("melodic")) - 1;
-        return g;
-    }
+    StrikeGlobal globals() const { return strikeGlobalFrom(*this); }
     void processBlock(juce::AudioBuffer<float>& buf, juce::MidiBuffer& midi) override {
         juce::ScopedNoDenormals nd;
         const int n = buf.getNumSamples();

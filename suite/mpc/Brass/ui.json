@@ -1,0 +1,101 @@
+{
+ "kit": "amber",
+ "qlinkGroups": "columns",
+ "pages": [
+  {
+   "name": "PLAY",
+   "controls": [
+    {
+     "param": "Player",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Attack",
+     "widget": "knob"
+    },
+    {
+     "param": "Tone",
+     "widget": "knob"
+    },
+    "empty",
+    {
+     "param": "Articulation",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Release",
+     "widget": "knob"
+    },
+    {
+     "param": "Width",
+     "widget": "knob"
+    },
+    "empty",
+    {
+     "param": "Octave",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Velocity",
+     "widget": "knob"
+    },
+    {
+     "param": "Tune",
+     "widget": "knob"
+    },
+    "empty",
+    {
+     "param": "Volume",
+     "widget": "fader"
+    },
+    {
+     "param": "Humanize",
+     "widget": "knob"
+    },
+    {
+     "param": "Vibrato",
+     "widget": "knob"
+    }
+   ]
+  },
+  {
+   "name": "MORE",
+   "controls": [
+    {
+     "param": "Legato",
+     "widget": "switch"
+    },
+    {
+     "param": "Keyswitches",
+     "widget": "switch"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "Glide",
+     "widget": "knob"
+    },
+    {
+     "param": "Wheel Dyn",
+     "widget": "switch"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "Scoop",
+     "widget": "knob"
+    },
+    "empty",
+    "empty",
+    "empty",
+    {
+     "param": "Fall",
+     "widget": "knob"
+    }
+   ]
+  }
+ ]
+}

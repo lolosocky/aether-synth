@@ -1,0 +1,302 @@
+{
+ "kit": "cyan",
+ "qlinkGroups": "columns",
+ "pages": [
+  {
+   "name": "CHANNEL",
+   "controls": [
+    {
+     "param": "A Wave",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "B Wave",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "A Level",
+     "widget": "fader"
+    },
+    {
+     "param": "A Duty",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "A Octave",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "B Octave",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "B Level",
+     "widget": "fader"
+    },
+    {
+     "param": "B Duty",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "A Semi",
+     "widget": "knob"
+    },
+    {
+     "param": "B Semi",
+     "widget": "knob"
+    },
+    {
+     "param": "Split",
+     "widget": "knob"
+    },
+    {
+     "param": "Duty Speed",
+     "widget": "knob"
+    },
+    {
+     "param": "A Fine",
+     "widget": "knob"
+    },
+    {
+     "param": "B Fine",
+     "widget": "knob"
+    },
+    {
+     "param": "Volume",
+     "widget": "fader"
+    }
+   ]
+  },
+  {
+   "name": "SHAPE",
+   "controls": [
+    {
+     "param": "Attack",
+     "widget": "knob"
+    },
+    {
+     "param": "4-Bit Vol",
+     "widget": "switch"
+    },
+    {
+     "param": "Pitch Sweep",
+     "widget": "knob"
+    },
+    {
+     "param": "Vibrato",
+     "widget": "knob"
+    },
+    {
+     "param": "Decay",
+     "widget": "knob"
+    },
+    {
+     "param": "Velocity",
+     "widget": "knob"
+    },
+    {
+     "param": "Sweep Time",
+     "widget": "knob"
+    },
+    {
+     "param": "Vib Rate",
+     "widget": "knob"
+    },
+    {
+     "param": "Sustain",
+     "widget": "knob"
+    },
+    {
+     "param": "Frame Clock",
+     "widget": "switch"
+    },
+    {
+     "param": "Voice Mode",
+     "widget": "switch"
+    },
+    {
+     "param": "Vib Delay",
+     "widget": "knob"
+    },
+    {
+     "param": "Release",
+     "widget": "knob"
+    },
+    {
+     "param": "Frame Steps",
+     "widget": "switch"
+    },
+    {
+     "param": "Glide",
+     "widget": "knob"
+    },
+    {
+     "param": "Bend Range",
+     "widget": "knob"
+    }
+   ]
+  },
+  {
+   "name": "PLAY",
+   "controls": [
+    {
+     "param": "Chord Lock",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Arp",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Arp Swing",
+     "widget": "knob"
+    },
+    "empty",
+    {
+     "param": "Key",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Arp Rate",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Chip Arp",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    "empty",
+    {
+     "param": "Scale",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Arp Octaves",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Chip Speed",
+     "widget": "knob"
+    },
+    "empty",
+    {
+     "param": "Voicing",
+     "widget": "switch"
+    },
+    {
+     "param": "Arp Gate",
+     "widget": "knob"
+    },
+    {
+     "param": "Chip Dir",
+     "widget": "switch"
+    }
+   ]
+  },
+  {
+   "name": "CONSOLE",
+   "controls": [
+    {
+     "param": "Console",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Filter",
+     "widget": "switch"
+    },
+    {
+     "param": "Twin",
+     "widget": "knob"
+    },
+    "empty",
+    {
+     "param": "Bits",
+     "widget": "knob"
+    },
+    {
+     "param": "Cutoff",
+     "widget": "knob"
+    },
+    {
+     "param": "Twin Detune",
+     "widget": "knob"
+    },
+    "empty",
+    {
+     "param": "Sample Rate",
+     "widget": "knob"
+    },
+    {
+     "param": "Resonance",
+     "widget": "knob"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "Drive",
+     "widget": "knob"
+    }
+   ]
+  },
+  {
+   "name": "FX",
+   "controls": [
+    {
+     "param": "Echo",
+     "widget": "knob"
+    },
+    {
+     "param": "Ping-Pong",
+     "widget": "switch"
+    },
+    {
+     "param": "Limiter",
+     "widget": "switch"
+    },
+    "empty",
+    {
+     "param": "Echo Fdbk",
+     "widget": "knob"
+    },
+    {
+     "param": "Reverb",
+     "widget": "knob"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "Echo Time",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Reverb Size",
+     "widget": "knob"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "Chip Echo",
+     "widget": "switch"
+    },
+    {
+     "param": "Width",
+     "widget": "knob"
+    }
+   ]
+  }
+ ]
+}

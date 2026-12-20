@@ -1,0 +1,15 @@
+{
+  "name": "LGN Woodwinds",
+  "manufacturer": "LGN",
+  "version": "1.0.0",
+  "format": "vst2",
+  "kind": "instrument",
+  "uid": "LgWw",
+  "numInputs": 0,
+  "numOutputs": 2,
+  "category": "Instrument",
+  "file32": "VST/lgn-woodwinds-arm32.so",
+  "file64": "VST/lgn-woodwinds-arm64.so",
+  "description": "Real recorded woodwinds: flute, piccolo, clarinet, oboe, bassoon, recorder, ocarina, harmonica and sections.",
+  "license": "Proprietary (private)"
+}

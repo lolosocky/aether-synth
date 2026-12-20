@@ -1,0 +1,178 @@
+{
+ "presets": [
+  {
+   "name": "Init",
+   "number": 0
+  },
+  {
+   "name": "Soul Finger Bass",
+   "folder": "Soul",
+   "values": {
+    "volume": 6.099998,
+    "release": 199.999954,
+    "room": 5.0,
+    "tone": 32.0,
+    "width": 30.0
+   }
+  },
+  {
+   "name": "Motown Bass",
+   "folder": "Soul",
+   "values": {
+    "volume": 6.0,
+    "release": 150.000046,
+    "drive": 20.0,
+    "tone": 28.0,
+    "width": 20.0
+   }
+  },
+  {
+   "name": "Warm Upright",
+   "folder": "Soul",
+   "values": {
+    "volume": 7.099998,
+    "player": 2,
+    "room": 10.0,
+    "tone": 45.0,
+    "width": 40.0
+   }
+  },
+  {
+   "name": "Fretless Slides",
+   "folder": "Soul",
+   "values": {
+    "volume": 6.099998,
+    "legato": true,
+    "glide": 110.0,
+    "tone": 32.0,
+    "width": 30.0
+   }
+  },
+  {
+   "name": "Dusty Jazz Bass",
+   "folder": "Boom Bap",
+   "values": {
+    "volume": 6.099998,
+    "release": 180.0,
+    "drive": 35.0,
+    "tone": 22.0,
+    "width": 20.0
+   }
+  },
+  {
+   "name": "Boom Bap Upright",
+   "folder": "Boom Bap",
+   "values": {
+    "volume": 6.700001,
+    "player": 2,
+    "release": 199.999954,
+    "drive": 20.0,
+    "tone": 40.0,
+    "width": 30.0
+   }
+  },
+  {
+   "name": "Short Thumpy Bass",
+   "folder": "Boom Bap",
+   "values": {
+    "volume": 5.099998,
+    "art": 1,
+    "release": 120.000046,
+    "drive": 25.0,
+    "tone": 35.0,
+    "width": 20.0
+   }
+  },
+  {
+   "name": "Layered Bass",
+   "folder": "Boom Bap",
+   "values": {
+    "volume": 8.700001,
+    "player": 4,
+    "release": 199.999954,
+    "tone": 40.0,
+    "width": 40.0
+   }
+  },
+  {
+   "name": "Funk Finger",
+   "folder": "Funk",
+   "values": {
+    "volume": 3.799999,
+    "art": 1,
+    "release": 120.000046,
+    "drive": 15.0,
+    "tone": 60.0,
+    "width": 30.0
+   }
+  },
+  {
+   "name": "Picked Bass",
+   "folder": "Funk",
+   "values": {
+    "volume": 5.200001,
+    "player": 1,
+    "release": 180.0,
+    "tone": 55.0,
+    "width": 30.0
+   }
+  },
+  {
+   "name": "Octave Funk",
+   "folder": "Funk",
+   "values": {
+    "volume": 7.700001,
+    "player": 5,
+    "art": 1,
+    "release": 120.000046,
+    "tone": 55.0,
+    "width": 40.0
+   }
+  },
+  {
+   "name": "Gritty Pick",
+   "folder": "Funk",
+   "values": {
+    "volume": 4.0,
+    "player": 1,
+    "release": 150.000046,
+    "drive": 45.0,
+    "width": 20.0
+   }
+  },
+  {
+   "name": "Bowed Bass Line",
+   "folder": "Bowed",
+   "values": {
+    "volume": 6.700001,
+    "player": 3,
+    "release": 499.999969,
+    "legato": true,
+    "room": 20.0,
+    "tone": 45.0
+   }
+  },
+  {
+   "name": "Bowed Bass Spiccato",
+   "folder": "Bowed",
+   "values": {
+    "volume": 3.399998,
+    "player": 3,
+    "art": 1,
+    "room": 20.0
+   }
+  },
+  {
+   "name": "Dark Drone",
+   "folder": "Bowed",
+   "values": {
+    "volume": 7.299999,
+    "player": 3,
+    "attack": 199.999985,
+    "release": 1500.000122,
+    "room": 40.0,
+    "tone": 35.0
+   }
+  }
+ ]
+}

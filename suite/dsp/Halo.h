@@ -180,6 +180,15 @@ private:
         const double o2 = 12 * p.oct2 + p.semi2 + p.detune2 / 100.0;
         const double l1 = std::sqrt(1 - clampv(p.mix2, 0.0, 1.0)), l2 = std::sqrt(clampv(p.mix2, 0.0, 1.0));
         const double panL = std::cos((v.pan * p.width + 1) * kPi / 4) * std::sqrt(2.0), panR = std::sin((v.pan * p.width + 1) * kPi / 4) * std::sqrt(2.0);
+        // per block: each unison voice's pitch ratios (spread, osc 2 offset), the filter's drive makeup and damping
+        std::array<double, kUni> ra{}, rb{};
+        for (int u = 0; u < U; u++) {
+            const double off = U == 1 ? 0.0 : (2.0 * u / (U - 1) - 1);
+            const double cents = off * p.spread * 30;
+            ra[(size_t)u] = std::exp2(cents / 1200.0); rb[(size_t)u] = std::exp2((o2 + cents / 100.0) / 12.0);
+        }
+        const double drv = 1 + 2.5 * p.fDrive, drvOut = 1.6 / std::sqrt(drv);
+        const double svfK = 2.0 - 1.9 * std::pow(p.res, 0.6);
         for (int i = 0; i < n; i++) {
             // pitch: glide, bend, vibrato (fading in after the LFO delay), drift
             if (v.glideT < 1) { v.glideT = std::min(1.0, v.glideT + glideRate); }
@@ -199,8 +208,7 @@ private:
             double sL = 0, sR = 0;
             for (int u = 0; u < U; u++) {
                 const double off = U == 1 ? 0.0 : (2.0 * u / (U - 1) - 1);   // -1..1
-                const double cents = off * p.spread * 30;
-                const double fa = f1 * std::exp2(cents / 1200.0), fb = f1 * std::exp2((o2 + cents / 100.0) / 12.0);
+                const double fa = f1 * ra[(size_t)u], fb = f1 * rb[(size_t)u];
                 const double da = std::min(0.45, fa / sr), db = std::min(0.45, fb / sr);
                 double& pa = v.ph1[(size_t)u]; double& pb = v.ph2[(size_t)u];
                 pa += da; if (pa >= 1) pa -= 1;
@@ -223,14 +231,13 @@ private:
                 v.gTarget = std::tan(kPi * fc / sr);
             }
             v.g += (v.gTarget - v.g) * 0.3;
-            const double drv = 1 + 2.5 * p.fDrive;
             double yL, yR;
             if (p.fType <= 1) {
                 const double G = v.g / (1 + v.g);
-                yL = v.lad[0].process(sL * 0.5 * drv, G, p.res * 4.0, 0.5, p.fType == 1) * 1.6 / std::sqrt(drv);
-                yR = v.lad[1].process(sR * 0.5 * drv, G, p.res * 4.0, 0.5, p.fType == 1) * 1.6 / std::sqrt(drv);
+                yL = v.lad[0].process(sL * 0.5 * drv, G, p.res * 4.0, 0.5, p.fType == 1) * drvOut;
+                yR = v.lad[1].process(sR * 0.5 * drv, G, p.res * 4.0, 0.5, p.fType == 1) * drvOut;
             } else {
-                const double k = 2.0 - 1.9 * std::pow(p.res, 0.6);
+                const double k = svfK;
                 double lp, bp, hp;
                 v.svf[0].tick(sL, v.g, k, lp, bp, hp); yL = p.fType == 2 ? hp : bp * 1.4;
                 v.svf[1].tick(sR, v.g, k, lp, bp, hp); yR = p.fType == 2 ? hp : bp * 1.4;

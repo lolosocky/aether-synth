@@ -1,0 +1,220 @@
+{
+ "presets": [
+  {
+   "name": "Init",
+   "number": 0
+  },
+  {
+   "name": "Soul Horn Stabs",
+   "folder": "Soul",
+   "values": {
+    "player": 5,
+    "art": 2,
+    "humanize": 40.0,
+    "tone": 55.0
+   }
+  },
+  {
+   "name": "Memphis Section",
+   "folder": "Soul",
+   "values": {
+    "player": 5,
+    "attack": 25.000006,
+    "release": 1400.000122,
+    "scoop": 15.0,
+    "humanize": 45.0
+   }
+  },
+  {
+   "name": "Hook Horns",
+   "folder": "Soul",
+   "values": {
+    "player": 5,
+    "scoop": 40.0,
+    "humanize": 45.0,
+    "tone": 55.0
+   }
+  },
+  {
+   "name": "Soul Horns Fall Off",
+   "folder": "Soul",
+   "values": {
+    "player": 5,
+    "release": 899.999939,
+    "fall": 60.0
+   }
+  },
+  {
+   "name": "Sample Flip Horns",
+   "folder": "Soul",
+   "values": {
+    "player": 5,
+    "art": 2,
+    "humanize": 55.0,
+    "tone": 35.0,
+    "width": 70.0
+   }
+  },
+  {
+   "name": "Dusty Trumpet Line",
+   "folder": "Boom Bap",
+   "values": {
+    "volume": 2.0,
+    "release": 899.999939,
+    "legato": true,
+    "glide": 70.0,
+    "tone": 35.0
+   }
+  },
+  {
+   "name": "Late Night Harmon",
+   "folder": "Boom Bap",
+   "values": {
+    "volume": 3.0,
+    "art": 4,
+    "release": 899.999939,
+    "legato": true,
+    "glide": 80.0,
+    "tone": 45.0
+   }
+  },
+  {
+   "name": "Muted Trumpet Stabs",
+   "folder": "Boom Bap",
+   "values": {
+    "art": 3,
+    "release": 300.0,
+    "tone": 45.0
+   }
+  },
+  {
+   "name": "Trombone Growl Hits",
+   "folder": "Boom Bap",
+   "values": {
+    "player": 1,
+    "art": 6,
+    "release": 400.000031
+   }
+  },
+  {
+   "name": "Tuba Bass",
+   "folder": "Boom Bap",
+   "values": {
+    "volume": -4.0,
+    "player": 3,
+    "attack": 4.0,
+    "release": 500.000061,
+    "humanize": 10.0,
+    "tone": 40.0
+   }
+  },
+  {
+   "name": "Brass Section Stabs",
+   "folder": "Big",
+   "values": {
+    "player": 6,
+    "art": 2,
+    "humanize": 40.0,
+    "tone": 60.0
+   }
+  },
+  {
+   "name": "Big Brass Swell",
+   "folder": "Big",
+   "values": {
+    "player": 6,
+    "attack": 260.0,
+    "release": 2200.0,
+    "humanize": 40.0
+   }
+  },
+  {
+   "name": "Victory Brass",
+   "folder": "Big",
+   "values": {
+    "player": 6,
+    "release": 1600.000122,
+    "scoop": 10.0,
+    "tone": 65.0
+   }
+  },
+  {
+   "name": "Horn Choir",
+   "folder": "Big",
+   "values": {
+    "volume": -3.0,
+    "player": 2,
+    "attack": 119.999992,
+    "release": 2500.000244,
+    "tone": 45.0
+   }
+  },
+  {
+   "name": "Low Brass Drone",
+   "folder": "Big",
+   "values": {
+    "player": 7,
+    "attack": 199.999985,
+    "release": 2400.000244,
+    "tone": 40.0
+   }
+  },
+  {
+   "name": "Trumpet Lead",
+   "folder": "Solo",
+   "values": {
+    "art": 1,
+    "legato": true,
+    "glide": 60.000004
+   }
+  },
+  {
+   "name": "Smooth Tenor Sax",
+   "folder": "Solo",
+   "values": {
+    "player": 4,
+    "legato": true,
+    "glide": 70.0,
+    "tone": 45.0
+   }
+  },
+  {
+   "name": "Tenor Sax Vibrato",
+   "folder": "Solo",
+   "values": {
+    "player": 4,
+    "art": 1,
+    "legato": true,
+    "glide": 60.000004
+   }
+  },
+  {
+   "name": "Trombone Slides",
+   "folder": "Solo",
+   "values": {
+    "player": 1,
+    "legato": true,
+    "glide": 180.0
+   }
+  },
+  {
+   "name": "Trombone Falls",
+   "folder": "Solo",
+   "values": {
+    "volume": -3.0,
+    "player": 1,
+    "art": 5
+   }
+  },
+  {
+   "name": "French Horn Stabs",
+   "folder": "Solo",
+   "values": {
+    "volume": -5.0,
+    "player": 2,
+    "art": 2,
+    "tone": 55.0
+   }
+  }
+ ]
+}

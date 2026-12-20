@@ -1,0 +1,250 @@
+{
+ "presets": [
+  {
+   "name": "Init",
+   "number": 0
+  },
+  {
+   "name": "Soul Flute",
+   "folder": "Soul",
+   "values": {
+    "volume": 7.799999,
+    "art": 1,
+    "release": 600.000061,
+    "legato": true,
+    "glide": 70.0,
+    "room": 30.0
+   }
+  },
+  {
+   "name": "Doubled Soul Flutes",
+   "folder": "Soul",
+   "values": {
+    "volume": 8.799999,
+    "player": 8,
+    "art": 1,
+    "release": 800.0,
+    "room": 35.0,
+    "tone": 45.0
+   }
+  },
+  {
+   "name": "Dusty Flute Sample",
+   "folder": "Soul",
+   "values": {
+    "volume": 8.0,
+    "art": 1,
+    "drive": 30.0,
+    "room": 20.0,
+    "tone": 30.0,
+    "width": 70.0
+   }
+  },
+  {
+   "name": "Flute & Clarinet Hook",
+   "folder": "Soul",
+   "values": {
+    "volume": 12.0,
+    "player": 9,
+    "attack": 19.999998,
+    "release": 800.0,
+    "room": 30.0
+   }
+  },
+  {
+   "name": "Drill Flute",
+   "folder": "Drill",
+   "values": {
+    "volume": 7.700001,
+    "art": 1,
+    "release": 499.999969,
+    "legato": true,
+    "glide": 60.000004,
+    "room": 25.0,
+    "tone": 55.0
+   }
+  },
+  {
+   "name": "Dark Drill Flute",
+   "folder": "Drill",
+   "values": {
+    "volume": 12.0,
+    "release": 600.000061,
+    "legato": true,
+    "glide": 80.0,
+    "room": 35.0,
+    "tone": 38.0
+   }
+  },
+  {
+   "name": "Piccolo Melody",
+   "folder": "Drill",
+   "values": {
+    "volume": 6.099998,
+    "player": 1,
+    "release": 399.999939,
+    "legato": true,
+    "glide": 49.999996,
+    "room": 30.0
+   }
+  },
+  {
+   "name": "Flute Stabs",
+   "folder": "Drill",
+   "values": {
+    "volume": 3.299999,
+    "art": 2,
+    "release": 900.000061,
+    "room": 25.0,
+    "tone": 55.0
+   }
+  },
+  {
+   "name": "Jazz Clarinet",
+   "folder": "Boom Bap",
+   "values": {
+    "volume": 9.299999,
+    "player": 2,
+    "release": 600.000061,
+    "legato": true,
+    "scoop": 20.0,
+    "room": 25.0
+   }
+  },
+  {
+   "name": "Late Night Oboe",
+   "folder": "Boom Bap",
+   "values": {
+    "volume": 4.599998,
+    "player": 3,
+    "art": 1,
+    "legato": true,
+    "glide": 80.0,
+    "room": 30.0,
+    "tone": 45.0
+   }
+  },
+  {
+   "name": "Bassoon Bass",
+   "folder": "Boom Bap",
+   "values": {
+    "volume": 4.599998,
+    "player": 4,
+    "art": 2,
+    "release": 249.999939,
+    "room": 10.0,
+    "tone": 40.0
+   }
+  },
+  {
+   "name": "Blues Harmonica",
+   "folder": "Boom Bap",
+   "values": {
+    "volume": 6.0,
+    "player": 7,
+    "release": 399.999939,
+    "legato": true,
+    "glide": 60.000004,
+    "scoop": 35.0,
+    "drive": 20.0,
+    "room": 20.0,
+    "tone": 32.0
+   }
+  },
+  {
+   "name": "Recorder Melody",
+   "folder": "Lo Fi",
+   "values": {
+    "volume": 5.700001,
+    "player": 5,
+    "release": 499.999969,
+    "drive": 15.0,
+    "room": 30.0,
+    "tone": 40.0
+   }
+  },
+  {
+   "name": "Ocarina Dream",
+   "folder": "Lo Fi",
+   "values": {
+    "volume": 5.0,
+    "player": 6,
+    "release": 900.000061,
+    "legato": true,
+    "room": 55.0,
+    "tone": 45.0
+   }
+  },
+  {
+   "name": "Warm Woodwind Pad",
+   "folder": "Lo Fi",
+   "values": {
+    "volume": 12.0,
+    "player": 10,
+    "attack": 179.999969,
+    "release": 1600.0,
+    "room": 50.0,
+    "tone": 40.0
+   }
+  },
+  {
+   "name": "Low Reed Swell",
+   "folder": "Lo Fi",
+   "values": {
+    "volume": 12.0,
+    "player": 11,
+    "attack": 250.0,
+    "release": 1400.0,
+    "room": 40.0,
+    "tone": 40.0
+   }
+  },
+  {
+   "name": "Woodwind Section",
+   "folder": "Orchestral",
+   "values": {
+    "volume": 12.0,
+    "player": 10,
+    "attack": 39.999996,
+    "release": 999.999939,
+    "room": 45.0
+   }
+  },
+  {
+   "name": "Section Staccato",
+   "folder": "Orchestral",
+   "values": {
+    "volume": 7.5,
+    "player": 10,
+    "art": 2,
+    "release": 900.000061,
+    "room": 40.0
+   }
+  },
+  {
+   "name": "Expressive Oboe",
+   "folder": "Orchestral",
+   "values": {
+    "volume": 4.299999,
+    "player": 3,
+    "art": 1,
+    "release": 900.000061,
+    "legato": true,
+    "glide": 99.999992,
+    "vibrato": 20.0,
+    "room": 45.0
+   }
+  },
+  {
+   "name": "Bassoon Line",
+   "folder": "Orchestral",
+   "values": {
+    "volume": 5.299999,
+    "player": 4,
+    "art": 1,
+    "legato": true,
+    "room": 35.0
+   }
+  }
+ ]
+}

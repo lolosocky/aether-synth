@@ -1,0 +1,107 @@
+{
+ "kit": "amber",
+ "qlinkGroups": "columns",
+ "pages": [
+  {
+   "name": "PLAY",
+   "controls": [
+    {
+     "param": "Instrument",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Chord Roll",
+     "widget": "knob"
+    },
+    {
+     "param": "Temple Hall",
+     "widget": "knob"
+    },
+    "empty",
+    {
+     "param": "Air",
+     "widget": "knob"
+    },
+    {
+     "param": "Turn Breath",
+     "widget": "switch"
+    },
+    {
+     "param": "Distance",
+     "widget": "knob"
+    },
+    "empty",
+    {
+     "param": "Reed Buzz",
+     "widget": "knob"
+    },
+    {
+     "param": "Pure Tuning",
+     "widget": "switch"
+    },
+    {
+     "param": "Level",
+     "widget": "fader"
+    },
+    "empty",
+    {
+     "param": "Speak",
+     "widget": "knob"
+    },
+    {
+     "param": "Tuning",
+     "widget": "knob"
+    }
+   ]
+  },
+  {
+   "name": "VOICE",
+   "controls": [
+    {
+     "param": "Flute Swell",
+     "widget": "knob"
+    },
+    {
+     "param": "Embai",
+     "widget": "knob"
+    },
+    {
+     "param": "String Ring",
+     "widget": "knob"
+    },
+    {
+     "param": "Drum Tone",
+     "widget": "knob"
+    },
+    {
+     "param": "Flute Slide",
+     "widget": "knob"
+    },
+    "empty",
+    {
+     "param": "Pluck Tone",
+     "widget": "knob"
+    },
+    {
+     "param": "Roll Speed",
+     "widget": "knob"
+    },
+    {
+     "param": "Wander",
+     "widget": "knob"
+    },
+    "empty",
+    {
+     "param": "Pick Click",
+     "widget": "knob"
+    },
+    "empty",
+    {
+     "param": "Vibrato",
+     "widget": "knob"
+    }
+   ]
+  }
+ ]
+}

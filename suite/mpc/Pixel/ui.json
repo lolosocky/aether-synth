@@ -1,7 +1,69 @@
 {
- "kit": "cyan",
+ "kit": {
+  "theme": "mono",
+  "accent": "ffff3fae"
+ },
  "qlinkGroups": "columns",
  "pages": [
+  {
+   "name": "SCREEN",
+   "controls": [
+    {
+     "param": "A Wave",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Echo",
+     "widget": "knob"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "A Duty",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Bits",
+     "widget": "knob"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "Chord Lock",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Cutoff",
+     "widget": "knob"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "Arp",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Volume",
+     "widget": "knob"
+    }
+   ],
+   "background": "lgn_bg_1.png",
+   "art": [
+    {
+     "image": "lgn_disp_1.png",
+     "x": 666,
+     "y": 145,
+     "w": 592,
+     "h": 360,
+     "param": "A Wave",
+     "frames": 13
+    }
+   ]
+  },
   {
    "name": "CHANNEL",
    "controls": [
@@ -17,7 +79,7 @@
     },
     {
      "param": "A Level",
-     "widget": "fader"
+     "widget": "knob"
     },
     {
      "param": "A Duty",
@@ -36,7 +98,7 @@
     },
     {
      "param": "B Level",
-     "widget": "fader"
+     "widget": "knob"
     },
     {
      "param": "B Duty",
@@ -45,15 +107,18 @@
     },
     {
      "param": "A Semi",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "B Semi",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "Split",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "Duty Speed",
@@ -61,17 +126,20 @@
     },
     {
      "param": "A Fine",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "B Fine",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "Volume",
-     "widget": "fader"
+     "widget": "knob"
     }
-   ]
+   ],
+   "background": "lgn_bg_2.png"
   },
   {
    "name": "SHAPE",
@@ -86,7 +154,8 @@
     },
     {
      "param": "Pitch Sweep",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "Vibrato",
@@ -140,7 +209,8 @@
      "param": "Bend Range",
      "widget": "knob"
     }
-   ]
+   ],
+   "background": "lgn_bg_3.png"
   },
   {
    "name": "PLAY",
@@ -203,7 +273,8 @@
      "param": "Chip Dir",
      "widget": "switch"
     }
-   ]
+   ],
+   "background": "lgn_bg_4.png"
   },
   {
    "name": "CONSOLE",
@@ -249,7 +320,8 @@
      "param": "Drive",
      "widget": "knob"
     }
-   ]
+   ],
+   "background": "lgn_bg_5.png"
   },
   {
    "name": "FX",
@@ -296,7 +368,14 @@
      "param": "Width",
      "widget": "knob"
     }
-   ]
+   ],
+   "background": "lgn_bg_6.png"
   }
- ]
+ ],
+ "style": {
+  "background": "ff17181b",
+  "text": "ffefede6",
+  "muted": "ffa6a49c",
+  "accent": "ffff3fae"
+ }
 }

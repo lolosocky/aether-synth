@@ -1,0 +1,204 @@
+{
+ "kit": {
+  "theme": "mono",
+  "accent": "ffff5b1a"
+ },
+ "qlinkGroups": "columns",
+ "pages": [
+  {
+   "name": "HOME",
+   "controls": [
+    {
+     "param": "Category",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Macro 1",
+     "widget": "knob"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "Preset",
+     "widget": "knob"
+    },
+    {
+     "param": "Macro 2",
+     "widget": "knob"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "Volume",
+     "widget": "knob"
+    },
+    {
+     "param": "Macro 3",
+     "widget": "knob"
+    },
+    "empty",
+    "empty",
+    "empty",
+    {
+     "param": "Macro 4",
+     "widget": "knob"
+    }
+   ],
+   "background": "lgn_bg_1.png",
+   "art": [
+    {
+     "image": "lgn_disp_1.png",
+     "x": 666,
+     "y": 48,
+     "w": 592,
+     "h": 160,
+     "param": "Category",
+     "frames": 30
+    }
+   ]
+  },
+  {
+   "name": "PLAY",
+   "controls": [
+    {
+     "param": "Category",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Macro 1",
+     "widget": "knob"
+    },
+    {
+     "param": "Orb X",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "Reverb",
+     "widget": "knob"
+    },
+    {
+     "param": "Preset",
+     "widget": "knob"
+    },
+    {
+     "param": "Macro 2",
+     "widget": "knob"
+    },
+    {
+     "param": "Orb Y",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "Delay",
+     "widget": "knob"
+    },
+    {
+     "param": "Volume",
+     "widget": "knob"
+    },
+    {
+     "param": "Macro 3",
+     "widget": "knob"
+    },
+    "empty",
+    "empty",
+    "empty",
+    {
+     "param": "Macro 4",
+     "widget": "knob"
+    }
+   ],
+   "background": "lgn_bg_2.png"
+  },
+  {
+   "name": "SHAPE",
+   "controls": [
+    {
+     "param": "Cutoff",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "Layer A",
+     "widget": "knob"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "Resonance",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "Layer B",
+     "widget": "knob"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "Attack",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "Layer C",
+     "widget": "knob"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "Release",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "Layer D",
+     "widget": "knob"
+    }
+   ],
+   "background": "lgn_bg_3.png"
+  },
+  {
+   "name": "SECTIONS",
+   "controls": [
+    {
+     "param": "Song Sections",
+     "widget": "switch"
+    },
+    "empty",
+    "empty",
+    "empty",
+    {
+     "param": "Section",
+     "widget": "knob"
+    },
+    "empty",
+    "empty",
+    "empty",
+    {
+     "param": "Follow Song",
+     "widget": "switch"
+    },
+    "empty",
+    "empty",
+    "empty",
+    {
+     "param": "Section Morph",
+     "widget": "knob",
+     "overlay": "menu"
+    }
+   ],
+   "background": "lgn_bg_4.png"
+  }
+ ],
+ "style": {
+  "background": "ffeceef2",
+  "text": "ff1c1e22",
+  "muted": "ff5e626a",
+  "accent": "ffff5b1a"
+ }
+}

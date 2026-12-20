@@ -74,8 +74,10 @@ def build(key, sdk, native_only=False):
     spec = SPECS[key]
     proj = os.path.join(HERE, key)
     print(f'== {spec["name"]}')
-    gen.gen(key)
     py = sys.executable
+    if 'prebuild' in spec:   # data the plugin needs (Aether's library, its parameter list)
+        run([py, os.path.join(HERE, spec['prebuild'])])
+    gen.gen(key)
     if 'pack' in spec:   # the samples, decoded for the MPC (regenerated when the desktop pack changes)
         src = os.path.normpath(os.path.join(HERE, spec['pack']))
         dst = os.path.join(proj, 'Content', spec['name'] + '.lgnpk')
@@ -91,6 +93,16 @@ def build(key, sdk, native_only=False):
     run([py, os.path.join(sdk, 'tools', 'gen_ui.py'), '--params', os.path.join(proj, 'build', 'params.json'),
          '--ui', os.path.join(proj, 'ui.json'), '--out', tmp, '--kit-cache', os.path.join(proj, 'build')])
     group_tabs(tmp, fn_keys(spec))
+    # the desktop look: page backgrounds and the suite's knobs in place of the SDK kit's
+    assets = os.path.join(proj, 'assets')
+    if os.path.isdir(assets):
+        for f in os.listdir(assets):
+            if f.startswith(('lgn_bg_', 'lgn_disp_')):
+                shutil.copy(os.path.join(assets, f), os.path.join(tmp, f))
+        for name in ('knob_uni', 'knob_bi', 'knob_small_uni', 'knob_small_bi'):
+            src = os.path.join(assets, 'lgn_' + name.replace('knob', 'knob') + '.png')
+            if os.path.exists(os.path.join(tmp, name + '.png')) and os.path.exists(src):
+                shutil.copy(src, os.path.join(tmp, name + '.png'))
     skins = os.path.join(proj, 'skins')
     shutil.rmtree(skins, ignore_errors=True)
     shutil.copytree(tmp, skins)

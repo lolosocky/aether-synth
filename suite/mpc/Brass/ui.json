@@ -1,7 +1,68 @@
 {
- "kit": "amber",
+ "kit": {
+  "theme": "mono",
+  "accent": "ffe8b04a"
+ },
  "qlinkGroups": "columns",
  "pages": [
+  {
+   "name": "PLAYER",
+   "controls": [
+    {
+     "param": "Player",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Attack",
+     "widget": "knob"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "Articulation",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Release",
+     "widget": "knob"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "Octave",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Tone",
+     "widget": "knob"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "Volume",
+     "widget": "knob"
+    },
+    {
+     "param": "Width",
+     "widget": "knob"
+    }
+   ],
+   "background": "lgn_bg_1.png",
+   "art": [
+    {
+     "image": "lgn_disp_1.png",
+     "x": 666,
+     "y": 48,
+     "w": 592,
+     "h": 170,
+     "param": "Player",
+     "frames": 8
+    }
+   ]
+  },
   {
    "name": "PLAY",
    "controls": [
@@ -44,12 +105,13 @@
     },
     {
      "param": "Tune",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     "empty",
     {
      "param": "Volume",
-     "widget": "fader"
+     "widget": "knob"
     },
     {
      "param": "Humanize",
@@ -59,7 +121,8 @@
      "param": "Vibrato",
      "widget": "knob"
     }
-   ]
+   ],
+   "background": "lgn_bg_2.png"
   },
   {
    "name": "MORE",
@@ -95,7 +158,14 @@
      "param": "Fall",
      "widget": "knob"
     }
-   ]
+   ],
+   "background": "lgn_bg_3.png"
   }
- ]
+ ],
+ "style": {
+  "background": "ff17181b",
+  "text": "ffefede6",
+  "muted": "ffa6a49c",
+  "accent": "ffe8b04a"
+ }
 }

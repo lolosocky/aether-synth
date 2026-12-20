@@ -1,0 +1,15 @@
+{
+  "name": "LGN Aether",
+  "manufacturer": "LGN",
+  "version": "1.0.0",
+  "format": "vst2",
+  "kind": "instrument",
+  "uid": "Aeth",
+  "numInputs": 0,
+  "numOutputs": 2,
+  "category": "Synth",
+  "file32": "VST/lgn-aether-arm32.so",
+  "file64": "VST/lgn-aether-arm64.so",
+  "description": "Layered synthesis engine: four layers (analog, wavetable, pluck, modal, formant, noise, granular, sample), macros, the Orb, Song Sections and Crate Mode, with the whole factory library in 30 categories.",
+  "license": "Proprietary (private)"
+}

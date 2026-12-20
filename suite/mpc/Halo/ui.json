@@ -1,7 +1,66 @@
 {
- "kit": "violet",
+ "kit": {
+  "theme": "mono",
+  "accent": "ffb59cf0"
+ },
  "qlinkGroups": "columns",
  "pages": [
+  {
+   "name": "SCREEN",
+   "controls": [
+    {
+     "param": "Osc1 Shape",
+     "widget": "knob"
+    },
+    {
+     "param": "Attack",
+     "widget": "knob"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "Cutoff",
+     "widget": "knob"
+    },
+    {
+     "param": "Release",
+     "widget": "knob"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "Resonance",
+     "widget": "knob"
+    },
+    {
+     "param": "Chorus",
+     "widget": "switch"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "Filter Env",
+     "widget": "knob",
+     "polarity": "bipolar"
+    },
+    {
+     "param": "Volume",
+     "widget": "knob"
+    }
+   ],
+   "background": "lgn_bg_1.png",
+   "art": [
+    {
+     "image": "lgn_disp_1.png",
+     "x": 666,
+     "y": 135,
+     "w": 592,
+     "h": 380,
+     "param": "Cutoff",
+     "frames": 12
+    }
+   ]
+  },
   {
    "name": "OSC",
    "controls": [
@@ -26,7 +85,8 @@
     },
     {
      "param": "Osc2 Semi",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "Spread",
@@ -48,7 +108,7 @@
     "empty",
     {
      "param": "Osc2 Level",
-     "widget": "fader"
+     "widget": "knob"
     },
     {
      "param": "Sub",
@@ -58,7 +118,8 @@
      "param": "Noise",
      "widget": "knob"
     }
-   ]
+   ],
+   "background": "lgn_bg_2.png"
   },
   {
    "name": "FILTER",
@@ -91,7 +152,8 @@
     "empty",
     {
      "param": "Filter Env",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "Filter Drive",
@@ -111,7 +173,8 @@
      "param": "Filt Release",
      "widget": "knob"
     }
-   ]
+   ],
+   "background": "lgn_bg_3.png"
   },
   {
    "name": "AMP",
@@ -122,7 +185,7 @@
     },
     {
      "param": "Vel>Level",
-     "widget": "fader"
+     "widget": "knob"
     },
     "empty",
     "empty",
@@ -154,7 +217,8 @@
      "param": "Voices",
      "widget": "knob"
     }
-   ]
+   ],
+   "background": "lgn_bg_4.png"
   },
   {
    "name": "LFO",
@@ -193,9 +257,10 @@
     "empty",
     {
      "param": "LFO>Level",
-     "widget": "fader"
+     "widget": "knob"
     }
-   ]
+   ],
+   "background": "lgn_bg_5.png"
   },
   {
    "name": "FX",
@@ -206,11 +271,11 @@
     },
     {
      "param": "Delay",
-     "widget": "fader"
+     "widget": "knob"
     },
     {
      "param": "Reverb",
-     "widget": "fader"
+     "widget": "knob"
     },
     "empty",
     {
@@ -239,9 +304,16 @@
     "empty",
     {
      "param": "Volume",
-     "widget": "fader"
+     "widget": "knob"
     }
-   ]
+   ],
+   "background": "lgn_bg_6.png"
   }
- ]
+ ],
+ "style": {
+  "background": "ff17181b",
+  "text": "ffefede6",
+  "muted": "ffa6a49c",
+  "accent": "ffb59cf0"
+ }
 }

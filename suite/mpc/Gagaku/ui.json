@@ -1,7 +1,62 @@
 {
- "kit": "amber",
+ "kit": {
+  "theme": "mono",
+  "accent": "ffd0a050"
+ },
  "qlinkGroups": "columns",
  "pages": [
+  {
+   "name": "STAGE",
+   "controls": [
+    {
+     "param": "Instrument",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Temple Hall",
+     "widget": "knob"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "Air",
+     "widget": "knob"
+    },
+    {
+     "param": "Distance",
+     "widget": "knob"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "Speak",
+     "widget": "knob"
+    },
+    {
+     "param": "Level",
+     "widget": "knob"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "Tuning",
+     "widget": "knob"
+    }
+   ],
+   "background": "lgn_bg_1.png",
+   "art": [
+    {
+     "image": "lgn_disp_1.png",
+     "x": 666,
+     "y": 48,
+     "w": 592,
+     "h": 170,
+     "param": "Instrument",
+     "frames": 12
+    }
+   ]
+  },
   {
    "name": "PLAY",
    "controls": [
@@ -42,7 +97,7 @@
     },
     {
      "param": "Level",
-     "widget": "fader"
+     "widget": "knob"
     },
     "empty",
     {
@@ -53,7 +108,8 @@
      "param": "Tuning",
      "widget": "knob"
     }
-   ]
+   ],
+   "background": "lgn_bg_2.png"
   },
   {
    "name": "VOICE",
@@ -72,7 +128,8 @@
     },
     {
      "param": "Drum Tone",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "Flute Slide",
@@ -81,7 +138,8 @@
     "empty",
     {
      "param": "Pluck Tone",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "Roll Speed",
@@ -101,7 +159,14 @@
      "param": "Vibrato",
      "widget": "knob"
     }
-   ]
+   ],
+   "background": "lgn_bg_3.png"
   }
- ]
+ ],
+ "style": {
+  "background": "ff120a05",
+  "text": "fff3ead6",
+  "muted": "ffc9b48e",
+  "accent": "ffd0a050"
+ }
 }

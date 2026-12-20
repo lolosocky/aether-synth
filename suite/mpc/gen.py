@@ -14,7 +14,8 @@ import json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from specs import SPECS  # noqa: E402
+from specs import SPECS, LOOK  # noqa: E402
+import skin  # noqa: E402
 
 
 def decimals_of(texts):
@@ -83,13 +84,13 @@ def widget_for(d, ctl):
         else:
             w['widget'] = 'knob'; w['overlay'] = 'menu'
     else:
-        idl = d['id'].lower()
-        fader = any(s in idl for s in ('level', 'volume', 'mix', 'vmix', 'dmix')) or d['name'].endswith(('Level', 'Volume', 'Mix'))
-        w['widget'] = 'fader' if fader else 'knob'
+        w['widget'] = 'knob'   # the desktop plugins use knobs throughout
+        if d['min'] < 0 < d['max'] and abs(d['min'] + d['max']) < 1e-6:
+            w['polarity'] = 'bipolar'   # -x .. +x: the arc grows from the centre
     return w
 
 
-def write_ui(defs, spec, path):
+def write_ui(defs, spec, path, key=None):
     by_id = {d['id']: d for d in defs}
     pages = []
     for pname, cols in spec['pages']:
@@ -121,8 +122,24 @@ def write_ui(defs, spec, path):
         assert len(controls) <= 16, (spec['name'], pname, len(controls))
         pages.append({'name': pname, 'controls': controls})
     ui = {'kit': spec.get('kit', 'mpc-red'), 'qlinkGroups': spec.get('qlinkGroups', 'columns'), 'pages': pages}
-    if 'style' in spec:
-        ui['style'] = spec['style']
+    look = LOOK.get(key)
+    if look:   # the desktop's colours; skin.py draws the page backgrounds and knobs (build.py)
+        th = skin.THEMES[look.get('theme', 'station')]
+        hexa = lambda c: f'{c:08x}'
+        ui['kit'] = {'theme': 'mono', 'accent': hexa(look['accent'])}
+        ui['style'] = {'background': hexa(th['hull']), 'text': hexa(th['ink']), 'muted': hexa(th['dim']), 'accent': hexa(look['accent'])}
+        disp = look.get('displays', {})
+        by_id = {d['id']: d for d in defs}
+        for i, p in enumerate(pages):
+            p['background'] = f'lgn_bg_{i + 1}.png'
+            dsp = disp.get(spec['pages'][i][0])
+            if dsp:
+                h = dsp.get('h', skin.SH)
+                y = skin.SY + ((skin.SH - h) // 2 if dsp.get('center') else 0)
+                art = {'image': f'lgn_disp_{i + 1}.png', 'x': skin.SX, 'y': y, 'w': skin.SW, 'h': h}
+                if dsp['frames'] > 1:
+                    art.update(param=by_id[dsp['param']]['name'], frames=dsp['frames'])
+                p['art'] = [art]
     json.dump(ui, open(path, 'w'), indent=1)
 
 
@@ -164,6 +181,32 @@ def write_presets(dump, defs, spec, path):
     json.dump({'presets': out}, open(path, 'w'), indent=1)
 
 
+def draw_look(key, spec, proj):
+    """assets/lgn_bg_<n>.png for every page and the knob film strips (lgn_knob_*.png), in the desktop's look."""
+    look = LOOK[key]
+    theme = look.get('theme', 'station')
+    assets = os.path.join(proj, 'assets')
+    os.makedirs(assets, exist_ok=True)
+    k = 1
+    for i, (pname, cols) in enumerate(spec['pages']):
+        cols = list(cols) + [[]] * (4 - len(cols))
+        used = [max((r + 1 for r, c in enumerate(col) if c is not None), default=0) for col in cols]
+        titles = look.get('titles', {}).get(pname, [pname.title()])
+        dsp = look.get('displays', {}).get(pname)
+        k = skin.page_background(os.path.join(assets, f'lgn_bg_{i + 1}.png'), theme, look['accent'], used, titles,
+                                 look['code'], k, seed=i + 1,
+                                 display=(dsp['title'], dsp.get('static')) if dsp else None)
+        if dsp:
+            skin.display_strip(os.path.join(assets, f'lgn_disp_{i + 1}.png'), theme, look['accent'], dsp['frames'], dsp['draw'], h=dsp.get('h'))
+    os.makedirs(os.path.join(proj, 'build'), exist_ok=True)
+    stamp = os.path.join(proj, 'build', f'lgn_knobs_{theme}_{look["accent"]:08x}.stamp')
+    if not os.path.exists(stamp) or not os.path.exists(os.path.join(assets, 'lgn_knob_uni.png')):
+        for bip in (False, True):
+            for size, small in ((90, ''), (56, '_small')):
+                skin.knob_strip(theme, look['accent'], bip, size, os.path.join(assets, f'lgn_knob{small}_{"bi" if bip else "uni"}.png'))
+        open(stamp, 'w').close()
+
+
 def gen(key):
     spec = SPECS[key]
     dump = json.load(open(os.path.join(HERE, 'dumps', key + '.json')))
@@ -178,7 +221,9 @@ def gen(key):
           'category': spec.get('category', 'Synth'), 'file32': f'VST/{slug}-arm32.so', 'file64': f'VST/{slug}-arm64.so',
           'description': spec['desc'], 'license': 'Proprietary (private)'}
     json.dump(pj, open(os.path.join(proj, 'plugin.json'), 'w'), indent=2)
-    write_ui(defs, spec, os.path.join(proj, 'ui.json'))
+    write_ui(defs, spec, os.path.join(proj, 'ui.json'), key)
+    if key in LOOK:
+        draw_look(key, spec, proj)
     if dump['presets']:
         write_presets(dump, defs, spec, os.path.join(proj, 'presets', 'presets.json'))
     print(f"{key}: {len(defs)} parameters, {len(dump['presets'])} presets, {len(spec['pages'])} pages")

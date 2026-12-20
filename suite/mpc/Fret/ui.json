@@ -1,7 +1,67 @@
 {
- "kit": "amber",
+ "kit": {
+  "theme": "mono",
+  "accent": "ff9b5b34"
+ },
  "qlinkGroups": "columns",
  "pages": [
+  {
+   "name": "SCREEN",
+   "controls": [
+    {
+     "param": "Play Mode",
+     "widget": "switch"
+    },
+    {
+     "param": "Amp",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "Tuning",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "Drive",
+     "widget": "knob"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "Pluck",
+     "widget": "switch"
+    },
+    {
+     "param": "Delay",
+     "widget": "knob"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "Strum",
+     "widget": "knob"
+    },
+    {
+     "param": "Volume",
+     "widget": "knob"
+    }
+   ],
+   "background": "lgn_bg_1.png",
+   "art": [
+    {
+     "image": "lgn_disp_1.png",
+     "x": 666,
+     "y": 48,
+     "w": 592,
+     "h": 554,
+     "param": "Tuning",
+     "frames": 6
+    }
+   ]
+  },
   {
    "name": "PLAY",
    "controls": [
@@ -68,9 +128,10 @@
     },
     {
      "param": "Volume",
-     "widget": "fader"
+     "widget": "knob"
     }
-   ]
+   ],
+   "background": "lgn_bg_2.png"
   },
   {
    "name": "STRING",
@@ -123,7 +184,8 @@
      "param": "Palm Mute",
      "widget": "knob"
     }
-   ]
+   ],
+   "background": "lgn_bg_3.png"
   },
   {
    "name": "AMP",
@@ -135,7 +197,8 @@
     },
     {
      "param": "Bass",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     "empty",
     "empty",
@@ -145,17 +208,20 @@
     },
     {
      "param": "Mid",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     "empty",
     "empty",
     {
      "param": "Amp Volume",
-     "widget": "fader"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "Treble",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     "empty",
     "empty",
@@ -163,7 +229,8 @@
      "param": "Cabinet",
      "widget": "switch"
     }
-   ]
+   ],
+   "background": "lgn_bg_4.png"
   },
   {
    "name": "FX",
@@ -174,11 +241,11 @@
     },
     {
      "param": "Delay",
-     "widget": "fader"
+     "widget": "knob"
     },
     {
      "param": "Reverb",
-     "widget": "fader"
+     "widget": "knob"
     },
     "empty",
     {
@@ -211,7 +278,14 @@
      "param": "Width",
      "widget": "knob"
     }
-   ]
+   ],
+   "background": "lgn_bg_5.png"
   }
- ]
+ ],
+ "style": {
+  "background": "ff17181b",
+  "text": "ffefede6",
+  "muted": "ffa6a49c",
+  "accent": "ff9b5b34"
+ }
 }

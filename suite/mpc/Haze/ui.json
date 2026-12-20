@@ -1,7 +1,65 @@
 {
- "kit": "lime",
+ "kit": {
+  "theme": "mono",
+  "accent": "ff72b31a"
+ },
  "qlinkGroups": "columns",
  "pages": [
+  {
+   "name": "SCOPE",
+   "controls": [
+    {
+     "param": "Osc1 Wave",
+     "widget": "knob"
+    },
+    {
+     "param": "Cutoff",
+     "widget": "knob"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "Osc2 Wave",
+     "widget": "knob"
+    },
+    {
+     "param": "Resonance",
+     "widget": "knob"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "Osc1 Level",
+     "widget": "knob"
+    },
+    {
+     "param": "Amp Decay",
+     "widget": "knob"
+    },
+    "empty",
+    "empty",
+    {
+     "param": "Osc2 Level",
+     "widget": "knob"
+    },
+    {
+     "param": "Volume",
+     "widget": "knob"
+    }
+   ],
+   "background": "lgn_bg_1.png",
+   "art": [
+    {
+     "image": "lgn_disp_1.png",
+     "x": 666,
+     "y": 145,
+     "w": 592,
+     "h": 360,
+     "param": "Osc1 Wave",
+     "frames": 13
+    }
+   ]
+  },
   {
    "name": "808",
    "controls": [
@@ -23,7 +81,8 @@
     },
     {
      "param": "Pitch Env",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "Resonance",
@@ -44,7 +103,8 @@
     },
     {
      "param": "Filter Env",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "Bass Keep",
@@ -69,9 +129,10 @@
     },
     {
      "param": "Volume",
-     "widget": "fader"
+     "widget": "knob"
     }
-   ]
+   ],
+   "background": "lgn_bg_2.png"
   },
   {
    "name": "OSC",
@@ -86,11 +147,12 @@
     },
     {
      "param": "Osc1 Fine",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "Sub Level",
-     "widget": "fader"
+     "widget": "knob"
     },
     {
      "param": "Osc1 Octave",
@@ -104,7 +166,8 @@
     },
     {
      "param": "Osc2 Fine",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "Sub Wave",
@@ -112,11 +175,13 @@
     },
     {
      "param": "Osc1 Semi",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "Osc2 Semi",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "FM",
@@ -129,11 +194,11 @@
     },
     {
      "param": "Osc1 Level",
-     "widget": "fader"
+     "widget": "knob"
     },
     {
      "param": "Osc2 Level",
-     "widget": "fader"
+     "widget": "knob"
     },
     {
      "param": "Osc2 Sync",
@@ -143,7 +208,8 @@
      "param": "Noise",
      "widget": "knob"
     }
-   ]
+   ],
+   "background": "lgn_bg_3.png"
   },
   {
    "name": "UNISON",
@@ -199,7 +265,8 @@
      "param": "Sub Post Filt",
      "widget": "switch"
     }
-   ]
+   ],
+   "background": "lgn_bg_4.png"
   },
   {
    "name": "FILTER",
@@ -228,7 +295,8 @@
     },
     {
      "param": "Filter Env",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "Filt Decay",
@@ -268,9 +336,10 @@
     },
     {
      "param": "Dirt Mix",
-     "widget": "fader"
+     "widget": "knob"
     }
-   ]
+   ],
+   "background": "lgn_bg_5.png"
   },
   {
    "name": "AMP",
@@ -301,7 +370,8 @@
     },
     {
      "param": "Pitch Env",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "Glide Mode",
@@ -339,7 +409,8 @@
      "param": "Trigger",
      "widget": "switch"
     }
-   ]
+   ],
+   "background": "lgn_bg_6.png"
   },
   {
    "name": "LFO",
@@ -415,7 +486,8 @@
      "param": "Bend Range",
      "widget": "knob"
     }
-   ]
+   ],
+   "background": "lgn_bg_7.png"
   },
   {
    "name": "MOD 1-4",
@@ -480,7 +552,8 @@
      "widget": "knob",
      "polarity": "bipolar"
     }
-   ]
+   ],
+   "background": "lgn_bg_8.png"
   },
   {
    "name": "MOD 5-8",
@@ -545,7 +618,8 @@
      "widget": "knob",
      "polarity": "bipolar"
     }
-   ]
+   ],
+   "background": "lgn_bg_9.png"
   },
   {
    "name": "PATTERN",
@@ -592,7 +666,8 @@
      "param": "Accent",
      "widget": "knob"
     }
-   ]
+   ],
+   "background": "lgn_bg_10.png"
   },
   {
    "name": "SEQ 1-4",
@@ -615,19 +690,23 @@
     },
     {
      "param": "Step1 Pitch",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "Step2 Pitch",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "Step3 Pitch",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "Step4 Pitch",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "Step1 Accent",
@@ -661,7 +740,8 @@
      "param": "Step4 Slide",
      "widget": "switch"
     }
-   ]
+   ],
+   "background": "lgn_bg_11.png"
   },
   {
    "name": "SEQ 5-8",
@@ -684,19 +764,23 @@
     },
     {
      "param": "Step5 Pitch",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "Step6 Pitch",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "Step7 Pitch",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "Step8 Pitch",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "Step5 Accent",
@@ -730,7 +814,8 @@
      "param": "Step8 Slide",
      "widget": "switch"
     }
-   ]
+   ],
+   "background": "lgn_bg_12.png"
   },
   {
    "name": "SEQ 9-12",
@@ -753,19 +838,23 @@
     },
     {
      "param": "Step9 Pitch",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "Step10 Pitch",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "Step11 Pitch",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "Step12 Pitch",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "Step9 Accent",
@@ -799,7 +888,8 @@
      "param": "Step12 Slide",
      "widget": "switch"
     }
-   ]
+   ],
+   "background": "lgn_bg_13.png"
   },
   {
    "name": "SEQ13-16",
@@ -822,19 +912,23 @@
     },
     {
      "param": "Step13 Pitch",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "Step14 Pitch",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "Step15 Pitch",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "Step16 Pitch",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "Step13 Accent",
@@ -868,18 +962,21 @@
      "param": "Step16 Slide",
      "widget": "switch"
     }
-   ]
+   ],
+   "background": "lgn_bg_14.png"
   },
   {
    "name": "TONE",
    "controls": [
     {
      "param": "EQ Low",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "EQ High",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "Harmonics",
@@ -907,7 +1004,8 @@
     },
     {
      "param": "EQ Mid",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "Sub Boost",
@@ -919,7 +1017,7 @@
     },
     {
      "param": "Volume",
-     "widget": "fader"
+     "widget": "knob"
     },
     {
      "param": "Mid Freq",
@@ -933,7 +1031,8 @@
      "param": "Width",
      "widget": "knob"
     }
-   ]
+   ],
+   "background": "lgn_bg_15.png"
   },
   {
    "name": "FX",
@@ -944,11 +1043,11 @@
     },
     {
      "param": "Delay",
-     "widget": "fader"
+     "widget": "knob"
     },
     {
      "param": "Reverb",
-     "widget": "fader"
+     "widget": "knob"
     },
     "empty",
     {
@@ -980,7 +1079,14 @@
      "param": "Ping-Pong",
      "widget": "switch"
     }
-   ]
+   ],
+   "background": "lgn_bg_16.png"
   }
- ]
+ ],
+ "style": {
+  "background": "ff17181b",
+  "text": "ffefede6",
+  "muted": "ffa6a49c",
+  "accent": "ff72b31a"
+ }
 }

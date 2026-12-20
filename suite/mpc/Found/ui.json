@@ -1,5 +1,8 @@
 {
- "kit": "lime",
+ "kit": {
+  "theme": "mono",
+  "accent": "ff7fc46a"
+ },
  "qlinkGroups": "columns",
  "pages": [
   {
@@ -15,7 +18,8 @@
     },
     {
      "param": "Tone",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "Velocity",
@@ -35,11 +39,12 @@
     },
     {
      "param": "Volume",
-     "widget": "fader"
+     "widget": "knob"
     },
     {
      "param": "Pitch",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "Attack",
@@ -52,7 +57,8 @@
     "empty",
     {
      "param": "Fine",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "Release",
@@ -62,7 +68,14 @@
      "param": "Gate",
      "widget": "switch"
     }
-   ]
+   ],
+   "background": "lgn_bg_1.png"
   }
- ]
+ ],
+ "style": {
+  "background": "ff17181b",
+  "text": "ffefede6",
+  "muted": "ffa6a49c",
+  "accent": "ff7fc46a"
+ }
 }

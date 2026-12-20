@@ -248,3 +248,144 @@ SPECS.update({
                       ['tone', 'crush', 'reverse', 'gate'], ['velsens', 'volume']]),
         ]),
 })
+
+
+# ---------------------------------------------------------------- the look (skin.py): theme, desktop accent, panel code,
+# and a title for each column's panel, page by page (like the desktop's panel headers)
+_SAMPLER_TITLES = {'PLAY': ['Player', 'Envelope', 'Tone + Space', 'Motion'], 'MORE': ['Phrasing', 'Character', 'Dynamics']}
+LOOK = {
+    'Haze': dict(accent=0xff72b31a, code='HZ', titles={
+        '808': ['Main', 'Filter', 'Dirt', 'Sub + Output'], 'OSC': ['Oscillator 1', 'Oscillator 2', 'Mod', 'Sub + Noise'],
+        'UNISON': ['Osc 1 Unison', 'Osc 2 Unison', 'Character'], 'FILTER': ['Filter', 'Filter Type', 'Filter Env', 'Dirt'],
+        'AMP': ['Amp', 'Mod Env', 'Pitch', 'Glide'], 'LFO': ['LFO 1', 'LFO 2', 'Options'],
+        'MOD 1-4': [f'Slot {i}' for i in range(1, 5)], 'MOD 5-8': [f'Slot {i}' for i in range(5, 9)],
+        'PATTERN': ['Pattern', 'Sequencer'], 'TONE': ['EQ', 'EQ High + Sub', 'Shape', 'Output'],
+        'FX': ['Chorus', 'Delay', 'Reverb'],
+        **{n: [f'Step {a + i}' for i in range(4)] for n, a in (('SEQ 1-4', 1), ('SEQ 5-8', 5), ('SEQ 9-12', 9), ('SEQ13-16', 13))}}),
+    'Strike': dict(accent=0xffe8a10c, code='ST', titles={
+        'KIT': ['Machine', 'Room', 'Pads'], 'NOTES 1': ['Notes 1-4', 'Notes 5-8', 'Notes 9-12', 'Notes 13-16'],
+        'CHOKES': ['Chokes 1-4', 'Chokes 5-8', 'Chokes 9-12', 'Chokes 13-16'],
+        **{f'PAD {i}': [f'Pad {i}', 'Sweep + Tone', 'Snap + Colour', 'Mix'] for i in range(1, 17)}}),
+    'Keys': dict(accent=0xffe0a36b, code='KY', titles=_SAMPLER_TITLES),
+    'Strings': dict(accent=0xffc9875a, code='SR', titles=_SAMPLER_TITLES),
+    'Woodwinds': dict(accent=0xff8fbf8a, code='WW', titles=_SAMPLER_TITLES),
+    'Mallets': dict(accent=0xff7fb4d8, code='ML', titles=_SAMPLER_TITLES),
+    'Bass': dict(accent=0xffd9b45a, code='BS', titles=_SAMPLER_TITLES),
+    'Brass': dict(accent=0xffe8b04a, code='BR', titles={'PLAY': ['Player', 'Envelope', 'Tone'], 'MORE': ['Phrasing', 'Control']}),
+    'Found': dict(accent=0xff7fc46a, code='FD', titles={'PLAY': ['Sound', 'Slice', 'Colour', 'Output']}),
+    'Halo': dict(accent=0xffb59cf0, code='HL', titles={
+        'OSC': ['Oscillators', 'Osc 2', 'Unison'], 'FILTER': ['Filter', 'Filter Mod', 'Filter Env'],
+        'AMP': ['Amp Env', 'Voicing'], 'LFO': ['LFO', 'LFO Routing'], 'FX': ['Output', 'Delay', 'Reverb']}),
+    'Fret': dict(accent=0xff9b5b34, code='FR', titles={
+        'PLAY': ['Playing', 'Expression', 'Pick', 'Output'], 'STRING': ['String', 'Course', 'Body', 'Pickup'],
+        'AMP': ['Amp', 'EQ'], 'FX': ['Chorus', 'Delay', 'Room + Age']}),
+    'Pixel': dict(accent=0xffff3fae, code='PX', titles={
+        'CHANNEL': ['Channel A', 'Channel B', 'Mix', 'Duty'], 'SHAPE': ['Envelope', 'Steps', 'Sweep', 'Vibrato'],
+        'PLAY': ['Chord Lock', 'Arpeggiator', 'Chip Arp'], 'CONSOLE': ['Console', 'Filter', 'Twin'],
+        'FX': ['Echo', 'Space', 'Limiter']}),
+    'Gagaku': dict(theme='gagaku', accent=0xffd0a050, code='GK', titles={
+        'PLAY': ['Instrument', 'Breath', 'Hall'], 'VOICE': ['Flutes', 'Hichiriki', 'Strings', 'Drums']}),
+}
+
+
+SPECS['Aether'] = dict(
+    name='LGN Aether', uid='Aeth', category='Synth', kit='mono', prebuild='aether_data.py',
+    desc='Layered synthesis engine: four layers (analog, wavetable, pluck, modal, formant, noise, granular, sample), '
+         'macros, the Orb, Song Sections and Crate Mode, with the whole factory library in 30 categories.',
+    rename={},
+    pages=[
+        ('PLAY', [[{'id': 'cat', 'widget': 'knob', 'overlay': 'menu'}, {'id': 'preset', 'widget': 'knob'}, 'volume'],
+                  ['mac1', 'mac2', 'mac3', 'mac4'], ['orbx', 'orby'], ['reverb', 'delay']]),
+        ('SHAPE', [['cutoff', 'reso', 'attack', 'release'], ['lvla', 'lvlb', 'lvlc', 'lvld']]),
+        ('SECTIONS', [['secon', {'id': 'section', 'widget': 'knob'}, 'follow', {'id': 'morph', 'widget': 'knob', 'overlay': 'menu'}]]),
+    ])
+LOOK['Aether'] = dict(theme='aether', accent=0xffff5b1a, code='AE', titles={
+    'PLAY': ['Library', 'Macros', 'Orb', 'Space'], 'SHAPE': ['Shape', 'Layers'], 'SECTIONS': ['Song Sections']})
+
+
+# ---------------------------------------------------------------- the display pages (like the desktop's centre screens):
+# two columns of the main controls beside a screen that follows one parameter (skin.py draws it)
+import skin as _skin  # noqa: E402
+
+
+def _front(key, page, cols, title, param, frames, draw, key_index=0, keys_insert=True):
+    spec = SPECS[key]
+    spec['pages'].insert(0, (page, cols))
+    if 'keys' in spec:
+        spec['keys'] = [key_index] + spec['keys']
+    LOOK[key].setdefault('displays', {})[page] = dict(title=title, param=param, frames=frames, draw=draw)
+    LOOK[key]['titles'].setdefault(page, [])
+
+
+_ROLES = ['Kick', 'Snare', 'Clap', 'Hat', 'Open Hat', 'Perc', 'Rim', 'Cymbal', 'Kick 2', 'Snare 2', 'Pedal Hat', 'Tom Low',
+          'Tom Mid', 'Tom High', 'Perc 2', 'Ride']
+_GM = [36, 38, 39, 42, 46, 45, 37, 49, 35, 40, 44, 41, 47, 50, 54, 51]
+_CLASSIC = [37, 36, 42, 82, 40, 38, 46, 44, 48, 47, 45, 43, 49, 55, 51, 53]
+_LAYOUTS = [('Pad Notes', [str(n) for n in _GM]), ('MPC Bank A', [str(36 + i) for i in range(16)]), ('MPC Classic', [str(n) for n in _CLASSIC])]
+
+
+def _choices(key, pid):
+    import json as _json, os as _os
+    d = _json.load(open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'dumps', key + '.json')))
+    return next(p for p in d['params'] if p['id'] == pid)['choices']
+
+
+# Haze: the scope follows Osc 1's wave
+_front('Haze', 'SCOPE', [['o1wave', 'o2wave', 'o1level', 'o2level'], ['cutoff', 'res', 'ad', 'volume']],
+       'Scope', 'o1wave', 13, _skin.draw_wave_scope(_skin.haze_shape))
+LOOK['Haze']['titles']['SCOPE'] = ['Oscillators', 'Main']
+# Strike: the pad map follows Pad Layout; the kit's machine beside it
+SPECS['Strike']['pages'][0] = ('KIT', [['character', 'amount', 'glue', 'clip'], ['vmix', 'vsize', 'width', 'volume']])
+SPECS['Strike']['pages'].append(('LAYOUT', [[{'id': 'padmap', 'widget': 'knob', 'overlay': 'menu'}, {'id': 'melodic', 'widget': 'knob', 'overlay': 'menu'}, 'humanize']]))
+SPECS['Strike']['keys'] = SPECS['Strike']['keys'] + [5]
+LOOK['Strike']['titles']['KIT'] = ['Machine', 'Room']
+LOOK['Strike']['titles']['LAYOUT'] = ['Pads']
+LOOK['Strike']['displays'] = {'KIT': dict(title='Bank A', param='padmap', frames=3, draw=_skin.draw_pad_map(_ROLES, _LAYOUTS))}
+# Halo: the filter curve follows Cutoff
+_front('Halo', 'SCREEN', [['wave1', 'cutoff', 'res', 'envamt'], ['aa', 'ar', 'chorus', 'volume']],
+       'Filter', 'cutoff', 12, _skin.draw_filter_curve(40, 18000))
+LOOK['Halo']['titles']['SCREEN'] = ['Sound', 'Shape']
+# Pixel: the console wave follows A Wave
+_front('Pixel', 'SCREEN', [['awave', 'aduty', 'chord', 'arp'], ['echo', 'bits', 'cutoff', 'volume']],
+       'Channel A', 'awave', 13, _skin.draw_pixel_wave(_choices('Pixel', 'awave')))
+LOOK['Pixel']['titles']['SCREEN'] = ['Sound', 'Console']
+# Gagaku: the instrument
+_front('Gagaku', 'STAGE', [[{'id': 'inst', 'widget': 'knob', 'overlay': 'menu'}, 'air', 'speak', 'tune'], ['hall', 'distance', 'level']],
+       'Instrument', 'inst', 12, _skin.draw_named(_choices('Gagaku', 'inst'), 'Now playing'))
+LOOK['Gagaku']['titles']['STAGE'] = ['Instrument', 'Hall']
+# Fret: the tuning
+_front('Fret', 'SCREEN', [['mode', 'tuning', 'pick', 'strum'], ['amp', 'drive', 'dmix', 'volume']],
+       'Tuning', 'tuning', 6, _skin.draw_named(_choices('Fret', 'tuning'), 'Tuning', ['E A D G B E', 'D A D G B E', 'Eb Ab Db Gb Bb Eb',
+                                                                                     'D A D F# A D', 'D A D G A D', 'D G D G B D']))
+LOOK['Fret']['titles']['SCREEN'] = ['Playing', 'Amp + Output']
+# the sampled instruments: Now playing follows the player
+for _k in ('Keys', 'Strings', 'Woodwinds', 'Mallets', 'Bass'):
+    _arts = SPECS[_k]['pages'][0][1][0][1] is not None
+    _front(_k, 'PLAYER', [[{'id': 'player', 'widget': 'knob', 'overlay': 'menu'},
+                           {'id': 'art', 'widget': 'knob', 'overlay': 'menu'} if _arts else 'octave',
+                           'octave' if _arts else 'velocity', 'volume'], ['attack', 'release', 'tone', 'room']],
+           'Now playing', 'player', len(_choices(_k, 'player')),
+           _skin.draw_named(_choices(_k, 'player'), 'Now playing', keyboard=_k in ('Keys', 'Mallets')))
+    LOOK[_k]['titles']['PLAYER'] = ['Player', 'Shape']
+_front('Brass', 'PLAYER', [[{'id': 'player', 'widget': 'knob', 'overlay': 'menu'}, {'id': 'art', 'widget': 'knob', 'overlay': 'menu'}, 'octave', 'volume'],
+                           ['attack', 'release', 'tone', 'width']],
+       'Now playing', 'player', len(_choices('Brass', 'player')), _skin.draw_named(_choices('Brass', 'player'), 'Now playing'))
+LOOK['Brass']['titles']['PLAYER'] = ['Player', 'Shape']
+# Aether: the category
+_front('Aether', 'HOME', [[{'id': 'cat', 'widget': 'knob', 'overlay': 'menu'}, {'id': 'preset', 'widget': 'knob'}, 'volume'], ['mac1', 'mac2', 'mac3', 'mac4']],
+       'Library', 'cat', 30, _skin.draw_named(_choices('Aether', 'cat'), 'Category', plain=True))
+LOOK['Aether']['displays']['HOME'].update(h=170, static='keyboard')
+LOOK['Aether']['titles']['HOME'] = ['Library', 'Macros']
+
+
+# keep every moving picture under the MPC's 12 MB: scopes in a band across the screen, names in a strip at the top
+# with the keyboard or level bars drawn once in the page underneath
+LOOK['Haze']['displays']['SCOPE'].update(h=360, center=True, static='grid')
+LOOK['Halo']['displays']['SCREEN'].update(h=380, center=True, static='grid')
+LOOK['Pixel']['displays']['SCREEN'].update(h=360, center=True, static='grid')
+for _k in ('Keys', 'Strings', 'Woodwinds', 'Mallets', 'Bass', 'Brass'):
+    _d = LOOK[_k]['displays']['PLAYER']
+    _d.update(h=170, static='keyboard' if _k in ('Keys', 'Mallets') else 'bars',
+              draw=_skin.draw_named(_choices(_k, 'player'), 'Now playing', plain=True))
+LOOK['Gagaku']['displays']['STAGE'].update(h=170, static='bars', draw=_skin.draw_named(_choices('Gagaku', 'inst'), 'Now playing', plain=True))
+LOOK['Aether']['displays']['HOME'].update(h=160)

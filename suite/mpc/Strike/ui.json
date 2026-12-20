@@ -1,5 +1,8 @@
 {
- "kit": "amber",
+ "kit": {
+  "theme": "mono",
+  "accent": "ffe8a10c"
+ },
  "qlinkGroups": "columns",
  "pages": [
   {
@@ -12,13 +15,9 @@
     },
     {
      "param": "Reverb",
-     "widget": "fader"
+     "widget": "knob"
     },
-    {
-     "param": "Pad Layout",
-     "widget": "knob",
-     "overlay": "menu"
-    },
+    "empty",
     "empty",
     {
      "param": "Machine Amt",
@@ -28,32 +27,37 @@
      "param": "Room Size",
      "widget": "knob"
     },
-    {
-     "param": "Melodic Pad",
-     "widget": "knob",
-     "overlay": "menu"
-    },
+    "empty",
     "empty",
     {
      "param": "Glue",
      "widget": "knob"
     },
     {
-     "param": "Humanize",
+     "param": "Width",
      "widget": "knob"
     },
-    {
-     "param": "Volume",
-     "widget": "fader"
-    },
+    "empty",
     "empty",
     {
      "param": "Clip",
      "widget": "knob"
     },
     {
-     "param": "Width",
+     "param": "Volume",
      "widget": "knob"
+    }
+   ],
+   "background": "lgn_bg_1.png",
+   "art": [
+    {
+     "image": "lgn_disp_1.png",
+     "x": 666,
+     "y": 48,
+     "w": 592,
+     "h": 554,
+     "param": "Pad Layout",
+     "frames": 3
     }
    ]
   },
@@ -79,7 +83,8 @@
     },
     {
      "param": "P1 Tune",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "P1 Sweep Time",
@@ -111,11 +116,12 @@
     },
     {
      "param": "P1 Level",
-     "widget": "fader"
+     "widget": "knob"
     },
     {
      "param": "P1 Pan",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "P1 Click",
@@ -125,7 +131,8 @@
      "param": "P1 Reverb Send",
      "widget": "knob"
     }
-   ]
+   ],
+   "background": "lgn_bg_2.png"
   },
   {
    "name": "PAD 2",
@@ -149,7 +156,8 @@
     },
     {
      "param": "P2 Tune",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "P2 Sweep Time",
@@ -181,11 +189,12 @@
     },
     {
      "param": "P2 Level",
-     "widget": "fader"
+     "widget": "knob"
     },
     {
      "param": "P2 Pan",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "P2 Click",
@@ -195,7 +204,8 @@
      "param": "P2 Reverb Send",
      "widget": "knob"
     }
-   ]
+   ],
+   "background": "lgn_bg_3.png"
   },
   {
    "name": "PAD 3",
@@ -219,7 +229,8 @@
     },
     {
      "param": "P3 Tune",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "P3 Sweep Time",
@@ -251,11 +262,12 @@
     },
     {
      "param": "P3 Level",
-     "widget": "fader"
+     "widget": "knob"
     },
     {
      "param": "P3 Pan",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "P3 Click",
@@ -265,7 +277,8 @@
      "param": "P3 Reverb Send",
      "widget": "knob"
     }
-   ]
+   ],
+   "background": "lgn_bg_4.png"
   },
   {
    "name": "PAD 4",
@@ -289,7 +302,8 @@
     },
     {
      "param": "P4 Tune",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "P4 Sweep Time",
@@ -321,11 +335,12 @@
     },
     {
      "param": "P4 Level",
-     "widget": "fader"
+     "widget": "knob"
     },
     {
      "param": "P4 Pan",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "P4 Click",
@@ -335,7 +350,8 @@
      "param": "P4 Reverb Send",
      "widget": "knob"
     }
-   ]
+   ],
+   "background": "lgn_bg_5.png"
   },
   {
    "name": "PAD 5",
@@ -359,7 +375,8 @@
     },
     {
      "param": "P5 Tune",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "P5 Sweep Time",
@@ -391,11 +408,12 @@
     },
     {
      "param": "P5 Level",
-     "widget": "fader"
+     "widget": "knob"
     },
     {
      "param": "P5 Pan",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "P5 Click",
@@ -405,7 +423,8 @@
      "param": "P5 Reverb Send",
      "widget": "knob"
     }
-   ]
+   ],
+   "background": "lgn_bg_6.png"
   },
   {
    "name": "PAD 6",
@@ -429,7 +448,8 @@
     },
     {
      "param": "P6 Tune",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "P6 Sweep Time",
@@ -461,11 +481,12 @@
     },
     {
      "param": "P6 Level",
-     "widget": "fader"
+     "widget": "knob"
     },
     {
      "param": "P6 Pan",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "P6 Click",
@@ -475,7 +496,8 @@
      "param": "P6 Reverb Send",
      "widget": "knob"
     }
-   ]
+   ],
+   "background": "lgn_bg_7.png"
   },
   {
    "name": "PAD 7",
@@ -499,7 +521,8 @@
     },
     {
      "param": "P7 Tune",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "P7 Sweep Time",
@@ -531,11 +554,12 @@
     },
     {
      "param": "P7 Level",
-     "widget": "fader"
+     "widget": "knob"
     },
     {
      "param": "P7 Pan",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "P7 Click",
@@ -545,7 +569,8 @@
      "param": "P7 Reverb Send",
      "widget": "knob"
     }
-   ]
+   ],
+   "background": "lgn_bg_8.png"
   },
   {
    "name": "PAD 8",
@@ -569,7 +594,8 @@
     },
     {
      "param": "P8 Tune",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "P8 Sweep Time",
@@ -601,11 +627,12 @@
     },
     {
      "param": "P8 Level",
-     "widget": "fader"
+     "widget": "knob"
     },
     {
      "param": "P8 Pan",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "P8 Click",
@@ -615,7 +642,8 @@
      "param": "P8 Reverb Send",
      "widget": "knob"
     }
-   ]
+   ],
+   "background": "lgn_bg_9.png"
   },
   {
    "name": "PAD 9",
@@ -639,7 +667,8 @@
     },
     {
      "param": "P9 Tune",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "P9 Sweep Time",
@@ -671,11 +700,12 @@
     },
     {
      "param": "P9 Level",
-     "widget": "fader"
+     "widget": "knob"
     },
     {
      "param": "P9 Pan",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "P9 Click",
@@ -685,7 +715,8 @@
      "param": "P9 Reverb Send",
      "widget": "knob"
     }
-   ]
+   ],
+   "background": "lgn_bg_10.png"
   },
   {
    "name": "PAD 10",
@@ -709,7 +740,8 @@
     },
     {
      "param": "P10 Tune",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "P10 Sweep Time",
@@ -741,11 +773,12 @@
     },
     {
      "param": "P10 Level",
-     "widget": "fader"
+     "widget": "knob"
     },
     {
      "param": "P10 Pan",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "P10 Click",
@@ -755,7 +788,8 @@
      "param": "P10 Reverb Send",
      "widget": "knob"
     }
-   ]
+   ],
+   "background": "lgn_bg_11.png"
   },
   {
    "name": "PAD 11",
@@ -779,7 +813,8 @@
     },
     {
      "param": "P11 Tune",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "P11 Sweep Time",
@@ -811,11 +846,12 @@
     },
     {
      "param": "P11 Level",
-     "widget": "fader"
+     "widget": "knob"
     },
     {
      "param": "P11 Pan",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "P11 Click",
@@ -825,7 +861,8 @@
      "param": "P11 Reverb Send",
      "widget": "knob"
     }
-   ]
+   ],
+   "background": "lgn_bg_12.png"
   },
   {
    "name": "PAD 12",
@@ -849,7 +886,8 @@
     },
     {
      "param": "P12 Tune",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "P12 Sweep Time",
@@ -881,11 +919,12 @@
     },
     {
      "param": "P12 Level",
-     "widget": "fader"
+     "widget": "knob"
     },
     {
      "param": "P12 Pan",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "P12 Click",
@@ -895,7 +934,8 @@
      "param": "P12 Reverb Send",
      "widget": "knob"
     }
-   ]
+   ],
+   "background": "lgn_bg_13.png"
   },
   {
    "name": "PAD 13",
@@ -919,7 +959,8 @@
     },
     {
      "param": "P13 Tune",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "P13 Sweep Time",
@@ -951,11 +992,12 @@
     },
     {
      "param": "P13 Level",
-     "widget": "fader"
+     "widget": "knob"
     },
     {
      "param": "P13 Pan",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "P13 Click",
@@ -965,7 +1007,8 @@
      "param": "P13 Reverb Send",
      "widget": "knob"
     }
-   ]
+   ],
+   "background": "lgn_bg_14.png"
   },
   {
    "name": "PAD 14",
@@ -989,7 +1032,8 @@
     },
     {
      "param": "P14 Tune",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "P14 Sweep Time",
@@ -1021,11 +1065,12 @@
     },
     {
      "param": "P14 Level",
-     "widget": "fader"
+     "widget": "knob"
     },
     {
      "param": "P14 Pan",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "P14 Click",
@@ -1035,7 +1080,8 @@
      "param": "P14 Reverb Send",
      "widget": "knob"
     }
-   ]
+   ],
+   "background": "lgn_bg_15.png"
   },
   {
    "name": "PAD 15",
@@ -1059,7 +1105,8 @@
     },
     {
      "param": "P15 Tune",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "P15 Sweep Time",
@@ -1091,11 +1138,12 @@
     },
     {
      "param": "P15 Level",
-     "widget": "fader"
+     "widget": "knob"
     },
     {
      "param": "P15 Pan",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "P15 Click",
@@ -1105,7 +1153,8 @@
      "param": "P15 Reverb Send",
      "widget": "knob"
     }
-   ]
+   ],
+   "background": "lgn_bg_16.png"
   },
   {
    "name": "PAD 16",
@@ -1129,7 +1178,8 @@
     },
     {
      "param": "P16 Tune",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "P16 Sweep Time",
@@ -1161,11 +1211,12 @@
     },
     {
      "param": "P16 Level",
-     "widget": "fader"
+     "widget": "knob"
     },
     {
      "param": "P16 Pan",
-     "widget": "knob"
+     "widget": "knob",
+     "polarity": "bipolar"
     },
     {
      "param": "P16 Click",
@@ -1175,7 +1226,8 @@
      "param": "P16 Reverb Send",
      "widget": "knob"
     }
-   ]
+   ],
+   "background": "lgn_bg_17.png"
   },
   {
    "name": "NOTES 1",
@@ -1244,7 +1296,8 @@
      "param": "P16 Note",
      "widget": "knob"
     }
-   ]
+   ],
+   "background": "lgn_bg_18.png"
   },
   {
    "name": "CHOKES",
@@ -1313,7 +1366,40 @@
      "param": "P16 Choke",
      "widget": "switch"
     }
-   ]
+   ],
+   "background": "lgn_bg_19.png"
+  },
+  {
+   "name": "LAYOUT",
+   "controls": [
+    {
+     "param": "Pad Layout",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    "empty",
+    "empty",
+    "empty",
+    {
+     "param": "Melodic Pad",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    "empty",
+    "empty",
+    "empty",
+    {
+     "param": "Humanize",
+     "widget": "knob"
+    }
+   ],
+   "background": "lgn_bg_20.png"
   }
- ]
+ ],
+ "style": {
+  "background": "ff17181b",
+  "text": "ffefede6",
+  "muted": "ffa6a49c",
+  "accent": "ffe8a10c"
+ }
 }

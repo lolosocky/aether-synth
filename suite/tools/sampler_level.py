@@ -6,7 +6,7 @@ import os, subprocess, sys, tempfile, importlib
 here = os.path.dirname(os.path.abspath(__file__)); suite = os.path.dirname(here)
 sys.path.insert(0, here)
 TARGET, PEAK_MAX = -15.0, -1.5   # LUFS; peaks stay under this (the output's soft ceiling starts at -3 dBFS)
-NAMES = {'strings': 'Strings', 'woodwinds': 'Woodwinds', 'mallets': 'Mallets', 'bass': 'Bass', 'keys': 'Keys'}
+NAMES = {'strings': 'Strings', 'woodwinds': 'Woodwinds', 'mallets': 'Mallets', 'bass': 'Bass', 'keys': 'Keys', 'halo': 'Halo'}
 build = sys.argv[1]
 plugins = sys.argv[2:] or ['strings', 'woodwinds', 'mallets', 'bass']
 

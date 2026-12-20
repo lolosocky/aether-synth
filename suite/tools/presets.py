@@ -523,6 +523,7 @@ from strike_presets import STRIKE
 from chop_presets import CHOP, KEEP as CHOP_KEEP
 from pixel_presets import PIXEL
 import sampler_presets as smp_presets
+from halo_presets import HALO
 
 # LGN Progression. Moods: 0 Soulful 1 Dark 2 Dreamy 3 Tense 4 Uplifting 5 Jazzy 6 Trap 7 Drill.
 # chords is the count minus 2; voicing 0 Close 1 Spread 2 Open 3 Drop 2; rhythm 0 Hold 1 Quarters 2 Eighths 3 Stabs 4 Pushed 5 Arp.
@@ -689,6 +690,7 @@ PLUGINS = {
     "mallets": (smp_presets.MALLETS, smp_presets.KEEP),
     "bass": (smp_presets.BASS, smp_presets.KEEP),
     "keys": (smp_presets.KEYS, smp_presets.KEEP),
+    "halo": (HALO, []),
 }
 
 def num(x):

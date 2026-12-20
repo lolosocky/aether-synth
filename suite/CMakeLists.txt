@@ -107,6 +107,10 @@ lgn_plugin(LGN_Chop       LgCh "LGN Chop"       chop      "Instrument|Sampler" c
 lgn_plugin(LGN_Pixel      LgPx "LGN Pixel"      pixel     "Instrument|Synth" pixel/PixelPlugin.cpp INSTRUMENT)
 lgn_plugin(LGN_Gagaku     LgGk "LGN Gagaku"     gagaku    "Instrument|Sampler" gagaku/GagakuPlugin.cpp INSTRUMENT)
 lgn_plugin(LGN_Found      LgFd "LGN Found"      found     "Instrument|Sampler" found/FoundPlugin.cpp INSTRUMENT)
+lgn_plugin(LGN_Strings    LgSr "LGN Strings"    strings   "Instrument|Sampler" strings/StringsPlugin.cpp INSTRUMENT)
+lgn_plugin(LGN_Woodwinds  LgWw "LGN Woodwinds"  woodwinds "Instrument|Sampler" woodwinds/WoodwindsPlugin.cpp INSTRUMENT)
+lgn_plugin(LGN_Mallets    LgMa "LGN Mallets"    mallets   "Instrument|Sampler" mallets/MalletsPlugin.cpp INSTRUMENT)
+lgn_plugin(LGN_Bass       LgBa "LGN Bass"       bass      "Instrument|Sampler" bass/BassPlugin.cpp INSTRUMENT)
 
 # LGN Gagaku's 3D stage: the rendered scene and its pipe map (gagaku/scene/*.py rebuilds them in Blender)
 juce_add_binary_data(GagakuData HEADER_NAME GagakuData.h NAMESPACE GagakuData SOURCES gagaku/assets/sho_scene.jpg gagaku/assets/sho_ids.png gagaku/assets/ryuteki_scene.jpg gagaku/assets/ryuteki_ids.png gagaku/assets/komabue_scene.jpg gagaku/assets/komabue_ids.png gagaku/assets/hichiriki_scene.jpg gagaku/assets/hichiriki_ids.png gagaku/assets/shakuhachi_scene.jpg gagaku/assets/shakuhachi_ids.png gagaku/assets/koto_scene.jpg gagaku/assets/koto_ids.png gagaku/assets/gakuso_scene.jpg gagaku/assets/gakuso_ids.png gagaku/assets/biwa_scene.jpg gagaku/assets/biwa_ids.png gagaku/assets/shamisen_scene.jpg gagaku/assets/shamisen_ids.png gagaku/assets/drums_scene.jpg gagaku/assets/drums_ids.png gagaku/assets/taiko_scene.jpg gagaku/assets/taiko_ids.png gagaku/assets/temple_scene.jpg gagaku/assets/temple_ids.png)

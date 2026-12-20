@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 env:
-  PLUGINS: LGN_EQ LGN_Compressor LGN_DeEsser LGN_Saturator LGN_Reverb LGN_Delay LGN_Limiter LGN_Gravity LGN_Duck LGN_Distance LGN_Era LGN_Swing LGN_Mood LGN_Flipside LGN_Fret LGN_Haze LGN_Strike LGN_Chop LGN_Clipper LGN_Freeze LGN_Snap LGN_Width LGN_Mod LGN_Meter LGN_Multiband LGN_Progression LGN_Bassline LGN_Melody LGN_Resonator LGN_Brass LGN_Pixel LGN_Gagaku LGN_Found
+  PLUGINS: LGN_EQ LGN_Compressor LGN_DeEsser LGN_Saturator LGN_Reverb LGN_Delay LGN_Limiter LGN_Gravity LGN_Duck LGN_Distance LGN_Era LGN_Swing LGN_Mood LGN_Flipside LGN_Fret LGN_Haze LGN_Strike LGN_Chop LGN_Clipper LGN_Freeze LGN_Snap LGN_Width LGN_Mod LGN_Meter LGN_Multiband LGN_Progression LGN_Bassline LGN_Melody LGN_Resonator LGN_Brass LGN_Pixel LGN_Gagaku LGN_Found LGN_Strings LGN_Woodwinds LGN_Mallets LGN_Bass
 
 jobs:
   test:
@@ -45,6 +45,8 @@ jobs:
           for b in "dist/LGN Brass.vst3" "dist/LGN Brass.component"; do mkdir -p "$b/Contents/Resources" && cp "suite/brass/samples/LGN Brass Samples.bin" "$b/Contents/Resources/"; done
           # LGN Found's 100 CC0 recordings and their credits ship inside its VST3 and AU
           for b in "dist/LGN Found.vst3" "dist/LGN Found.component"; do mkdir -p "$b/Contents/Resources" && cp "suite/found/samples/LGN Found Samples.bin" "suite/found/samples/LGN Found Credits.txt" "$b/Contents/Resources/"; done
+          # the sampled instruments' CC0 sample packs ship inside their VST3 and AU
+          for n in Strings Woodwinds Mallets Bass Keys; do for b in "dist/LGN $n.vst3" "dist/LGN $n.component"; do if [ -d "$b" ]; then mkdir -p "$b/Contents/Resources" && cp "suite/$(echo $n | tr A-Z a-z)/samples/LGN $n Samples.bin" "$b/Contents/Resources/"; fi; done; done
           for b in dist/*.vst3 dist/*.component; do codesign --force --deep --sign - "$b"; done
           ls dist
           cp suite/packaging/INSTALL-mac.txt dist/
@@ -98,6 +100,12 @@ jobs:
           New-Item -ItemType Directory -Force "dist/LGN Found.vst3/Contents/Resources" | Out-Null
           Copy-Item "suite/found/samples/LGN Found Samples.bin" "dist/LGN Found.vst3/Contents/Resources/"
           Copy-Item "suite/found/samples/LGN Found Credits.txt" "dist/LGN Found.vst3/Contents/Resources/"
+          foreach ($n in @('Strings', 'Woodwinds', 'Mallets', 'Bass', 'Keys')) {
+            if (Test-Path "dist/LGN $n.vst3") {
+              New-Item -ItemType Directory -Force "dist/LGN $n.vst3/Contents/Resources" | Out-Null
+              Copy-Item "suite/$($n.ToLower())/samples/LGN $n Samples.bin" "dist/LGN $n.vst3/Contents/Resources/"
+            }
+          }
           Copy-Item suite/packaging/INSTALL-windows.txt dist/
           Get-ChildItem dist
           Compress-Archive -Path dist/* -DestinationPath LGN-Suite-windows.zip

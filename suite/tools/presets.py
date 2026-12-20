@@ -522,6 +522,7 @@ import strike_presets
 from strike_presets import STRIKE
 from chop_presets import CHOP, KEEP as CHOP_KEEP
 from pixel_presets import PIXEL
+import sampler_presets as smp_presets
 
 # LGN Progression. Moods: 0 Soulful 1 Dark 2 Dreamy 3 Tense 4 Uplifting 5 Jazzy 6 Trap 7 Drill.
 # chords is the count minus 2; voicing 0 Close 1 Spread 2 Open 3 Drop 2; rhythm 0 Hold 1 Quarters 2 Eighths 3 Stabs 4 Pushed 5 Arp.
@@ -683,6 +684,10 @@ PLUGINS = {
     "resonator": (RESONATOR, ["source", "key", "chord", "output"]),
     "brass": (BRASS, ["keyswitch", "modwheel"]),
     "pixel": (PIXEL, []),
+    "strings": (smp_presets.STRINGS, smp_presets.KEEP),
+    "woodwinds": (smp_presets.WOODWINDS, smp_presets.KEEP),
+    "mallets": (smp_presets.MALLETS, smp_presets.KEEP),
+    "bass": (smp_presets.BASS, smp_presets.KEEP),
 }
 
 def num(x):

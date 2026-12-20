@@ -9,10 +9,29 @@
 #include "Suite.h"
 #include "../dsp/Sampler.h"
 #include "../dsp/Reverb.h"
+#include <functional>
+#include <map>
 
 namespace {
 using namespace lgn;
 using station::ink; using station::dim; using station::faint; using station::hairline;
+
+// Modelled instruments that play beside the recordings (LGN Keys' electric pianos and organs). Instruments numbered
+// from SamplerConfig::firstSynthInst up are sent here instead of to the sampler; the layer adds into the output.
+struct SynthLayer {
+    virtual ~SynthLayer() = default;
+    virtual void prepare(double sr, int maxBlock) = 0;
+    virtual void set(const std::function<float(const char*)>& p) = 0;
+    virtual void noteOn(int inst, int key, int note, double vel, double gainDb, double pan, double detuneCents) = 0;
+    virtual void noteOff(int key) = 0;
+    virtual void pedal(bool down) = 0;
+    virtual void bend(double semis) = 0;
+    virtual void controller(int cc, double v) = 0;
+    virtual void allOff() = 0;
+    virtual void process(float* L, float* R, int n) = 0;   // adds into L and R
+    virtual void sounding(std::array<float, 128>& keys) const = 0;   // max() into keys
+    virtual int activeVoices() const = 0;
+};
 
 struct SamplerPlayer { const char* name; const char* line; std::vector<SamplerMember> members; };
 struct SamplerConfig {
@@ -32,14 +51,18 @@ struct SamplerConfig {
     const char* credits = "";
     const char* code = "SM";                 // module codes: SM-01..
     std::function<void(SamplerSettings&, std::function<float(const char*)>)> tweak;   // plugin-specific settings
+    std::function<std::unique_ptr<SynthLayer>()> synth; int firstSynthInst = 1 << 20;
+    std::map<juce::String, juce::String> labels;   // dial label overrides
+    juce::String modwheelLabel = "Mod wheel = dynamics";
 };
 const SamplerConfig& samplerConfig();
 
 juce::String dialLabel(const juce::String& id) {
+    if (auto o = samplerConfig().labels.find(id); o != samplerConfig().labels.end()) return o->second;
     static const std::map<juce::String, juce::String> m = {
         { "attack", "Attack" }, { "release", "Release" }, { "glide", "Glide" }, { "scoop", "Scoop" }, { "fall", "Fall" },
         { "vibrato", "Vibrato" }, { "tremolo", "Tremolo" }, { "tremrate", "Trem Rate" }, { "drive", "Drive" }, { "room", "Room" },
-        { "humanize", "Humanize" }, { "velocity", "Velocity" }, { "tone", "Tone" }, { "width", "Width" }, { "tune", "Tune" }, { "volume", "Volume" } };
+        { "humanize", "Humanize" }, { "velocity", "Velocity" }, { "tone", "Tone" }, { "width", "Width" }, { "tune", "Tune" }, { "volume", "Volume" }, { "char1", "Character" }, { "char2", "Colour" } };
     auto it = m.find(id); return it != m.end() ? it->second : id;
 }
 
@@ -204,6 +227,8 @@ public:
         addPct(l, "width", "Width", 100);
         param::add(l, "tune", "Tune", { -50, 50, 1 }, 0, "ct", 0);
         addDb(l, "volume", "Volume", -30, 12, 0);
+        addPct(l, "char1", "Character", 50);
+        addPct(l, "char2", "Colour", 30);
         addBool(l, "fold", "Fold Into Range", c.foldDefault);
         addBool(l, "keyswitch", "Keyswitches", c.keyswitchDefault);
         addBool(l, "modwheel", "Mod Wheel Dynamics", false);
@@ -220,9 +245,11 @@ public:
         for (auto& f : tone) f.reset();
         exprS.setTime(sr, 0.02); exprS.reset(1);
         verb.prepare(sr);
+        if (samplerConfig().synth && !synthL) synthL = samplerConfig().synth();
+        if (synthL) synthL->prepare(sr, juce::jmax(maxBlock, 4096));
         scratch.assign((size_t)juce::jmax(maxBlock, 4096), 0.0f);
     }
-    void reset() override { engine.reset(); verb.reset(); }
+    void reset() override { engine.reset(); verb.reset(); if (synthL) synthL->allOff(); }
     int numArts() const { return (int)samplerConfig().arts.size(); }
     int articulation() const {
         const int panel = juce::roundToInt(p("art"));
@@ -264,7 +291,9 @@ public:
         if (scratch.size() < (size_t)n) scratch.resize((size_t)n);
         float* RR = R ? R : scratch.data();
         int pos = 0;
-        auto render = [&](int upto) { if (upto > pos) { engine.process(L + pos, RR + pos, upto - pos); pos = upto; } };
+        if (synthL) synthL->set([this](const char* id) { return p(id); });
+        auto render = [&](int upto) { if (upto > pos) { engine.process(L + pos, RR + pos, upto - pos); if (synthL) synthL->process(L + pos, RR + pos, upto - pos); pos = upto; } };
+        const int firstSynth = samplerConfig().firstSynthInst;
         for (const auto m : midi) {
             const auto msg = m.getMessage();
             render(juce::jlimit(0, n, m.samplePosition));
@@ -276,18 +305,24 @@ public:
                     continue;
                 }
                 engine.noteOn(note, msg.getFloatVelocity());
+                if (synthL) for (const auto& m : s.members) if (m.inst >= firstSynth) {
+                    const int nn = note + 12 * m.octave;
+                    if (nn >= 0 && nn < 128) synthL->noteOn(m.inst - firstSynth, note, nn, msg.getFloatVelocity(), m.gainDb, m.pan, m.detuneCents + s.tuneCents);
+                }
             } else if (msg.isNoteOff()) {
                 const int note = msg.getNoteNumber();
                 if (ks && isKeyswitch(note)) continue;
                 engine.noteOff(note);
-            } else if (msg.isPitchWheel()) engine.setBend((msg.getPitchWheelValue() - 8192) / 8192.0 * 2.0);
+                if (synthL) synthL->noteOff(note);
+            } else if (msg.isPitchWheel()) { engine.setBend((msg.getPitchWheelValue() - 8192) / 8192.0 * 2.0); if (synthL) synthL->bend((msg.getPitchWheelValue() - 8192) / 8192.0 * 2.0); }
             else if (msg.isController()) {
                 const int cc = msg.getControllerNumber(); const double v = msg.getControllerValue() / 127.0;
+                if (synthL) synthL->controller(cc, v);
                 if (cc == 1 && wheel) wheelValue = v;
                 else if (cc == 11) cc11 = v;
-                else if (cc == 64) engine.setPedal(v >= 0.5);
-                else if (cc == 120 || cc == 123) engine.allOff();
-            } else if (msg.isAllNotesOff() || msg.isAllSoundOff()) engine.allOff();
+                else if (cc == 64) { engine.setPedal(v >= 0.5); if (synthL) synthL->pedal(v >= 0.5); }
+                else if (cc == 120 || cc == 123) { engine.allOff(); if (synthL) synthL->allOff(); }
+            } else if (msg.isAllNotesOff() || msg.isAllSoundOff()) { engine.allOff(); if (synthL) synthL->allOff(); }
         }
         const double ex = (wheel ? wheelValue : 1.0) * cc11;
         engine.setExpression(exprS.next(ex));
@@ -310,7 +345,7 @@ public:
             verb.set(vp);
             float* ch[2] = { L, RR };
             verb.process(ch, 2, n);
-            verbOn = room > 0.005 || engine.activeVoices() > 0;
+            verbOn = room > 0.005 || engine.activeVoices() > 0 || (synthL && synthL->activeVoices() > 0);
         }
         const double w = p("width") / 100.0, vol = dbToGain(p("volume")) * sectionGain();
         for (int i = 0; i < n; i++) {
@@ -322,10 +357,11 @@ public:
         }
         if (!R) for (int i = 0; i < n; i++) L[i] = 0.5f * (L[i] + RR[i]);
         engine.sounding(keys);
+        if (synthL) synthL->sounding(keys);
         for (int kk = 0; kk < 128; kk++) uiKeys[(size_t)kk].store(keys[(size_t)kk], std::memory_order_relaxed);
         meterOutput(buf, n);
     }
-    uint64_t neededMask() const { uint64_t m = 0; for (auto& x : samplerConfig().players[(size_t)playerIndex()].members) m |= 1ull << x.inst; return m; }
+    uint64_t neededMask() const { uint64_t m = 0; for (auto& x : samplerConfig().players[(size_t)playerIndex()].members) if (x.inst < samplerConfig().firstSynthInst) m |= 1ull << x.inst; return m; }
     double sectionGain() const { return 1.0 / std::sqrt((double)samplerConfig().players[(size_t)playerIndex()].members.size()); }
 
     juce::AudioProcessorEditor* createEditor() override;
@@ -339,6 +375,7 @@ private:
     std::array<Svf, 2> tone{};
     Smooth exprS;
     VerbDsp verb; bool verbOn = false;
+    std::unique_ptr<SynthLayer> synthL;
     std::vector<float> scratch;
     std::array<float, 128> keys{};
 };
@@ -453,7 +490,7 @@ public:
         : Editor(p, samplerConfig().product, samplerConfig().subtitle, samplerConfig().accent, 1120, 880), sp(p),
           playerTiles(p.apvts, "player", samplerConfig().playerCols), artTiles(p.apvts, "art", juce::jmax(1, (int)samplerConfig().arts.size())), keys(p),
           octave(p.apvts, "octave"), legato(p.apvts, "legato", "Legato (one line, slides)"), fold(p.apvts, "fold", "Fold into range"),
-          keyswitch(p.apvts, "keyswitch", "Keyswitches"), modwheel(p.apvts, "modwheel", "Mod wheel = dynamics") {
+          keyswitch(p.apvts, "keyswitch", "Keyswitches"), modwheel(p.apvts, "modwheel", samplerConfig().modwheelLabel) {
         const auto& c = samplerConfig();
         for (auto* id : c.dials) dials.add(new Dial(p.apvts, id, dialLabel(id)));
         playerTiles.count = (int)c.players.size();
@@ -530,10 +567,11 @@ protected:
         g.setFont(juce::Font(station::sans(11.0f))); g.setColour(dim);
         juce::String info;
         if (err.isNotEmpty()) { g.setColour(juce::Colour(0xffff6b5b)); info = err; }
-        else if (!lib || !pack.ready(sp.neededMask())) info = "Loading samples... " + juce::String(juce::roundToInt(pack.progress() * 100)) + "%";
+        else if (sp.neededMask() != 0 && (!lib || !pack.ready(sp.neededMask()))) info = "Loading samples... " + juce::String(juce::roundToInt(pack.progress() * 100)) + "%";
         else {
             juce::StringArray lines;
             for (auto& m : pl.members) {
+                if (m.inst >= c.firstSynthInst) { lines.add(juce::String(c.insts[(size_t)m.inst]) + ": modelled" + (m.octave != 0 ? " (" + juce::String(m.octave > 0 ? "+" : "") + juce::String(m.octave) + " oct)" : juce::String())); continue; }
                 const int want = m.art >= 0 ? m.art : art;
                 const int used = lib->resolve(m.inst, want);
                 int lo, hi; lib->range(m.inst, lo, hi);

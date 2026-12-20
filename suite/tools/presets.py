@@ -688,6 +688,7 @@ PLUGINS = {
     "woodwinds": (smp_presets.WOODWINDS, smp_presets.KEEP),
     "mallets": (smp_presets.MALLETS, smp_presets.KEEP),
     "bass": (smp_presets.BASS, smp_presets.KEEP),
+    "keys": (smp_presets.KEYS, smp_presets.KEEP),
 }
 
 def num(x):

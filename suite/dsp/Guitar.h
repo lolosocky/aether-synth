@@ -85,7 +85,7 @@ public:
     void noteOn(int note, double velocity, int offset) { incoming.push_back({ playable(note), velocity, offset }); }
     void noteOff(int note, int offset) { events.push_back({ now + offset, Event::off, playable(note), 0, -1 }); }
     int playable(int n) const {
-        const int* open = openStrings(); const int lo = open[0], hi = open[kStrings - 1] + 20;
+        const int* open = openStrings(); const int lo = open[0], hi = open[kStrings - 1] + 24;
         while (n < lo) n += 12;
         while (n > hi) n -= 12;
         return n;
@@ -306,12 +306,12 @@ private:
             const int n = chord[k].note; int best = -1; double bestCost = 1e9;
             for (int s = 0; s < kStrings; s++) {
                 const int fret = n - open[s];
-                if (fret < 0 || fret > 22 || used[s]) continue;
+                if (fret < 0 || fret > 24 || used[s]) continue;
                 const double cost = cn > 1 ? fret + s * 0.01 : std::abs(fret - handFret) + 0.5 * (fret > 12);
                 if (cost < bestCost) { bestCost = cost; best = s; }
             }
             if (best < 0) {   // more notes than strings: share the nearest string that can play it (both keep ringing)
-                for (int s = 0; s < kStrings; s++) { const int fret = n - open[s]; if (fret < 0 || fret > 22) continue; const double cost = fret; if (cost < bestCost) { bestCost = cost; best = s; } }
+                for (int s = 0; s < kStrings; s++) { const int fret = n - open[s]; if (fret < 0 || fret > 24) continue; const double cost = fret; if (cost < bestCost) { bestCost = cost; best = s; } }
                 if (best < 0) best = n < open[0] ? 0 : kStrings - 1;
             }
             used[best] = true; out[k] = best;

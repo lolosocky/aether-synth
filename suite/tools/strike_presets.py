@@ -255,19 +255,93 @@ SOUND_BY_NAME = {n: (c, d) for c, n, d in SOUNDS}
 
 # ---------------------------------------------------------------- kits
 # pads: kick, snare, clap, closed hat, open hat, perc/tom, rim/perc, cymbal/fx. Notes C1 D1 D#1 F#1 A#1 A1 C#1 C#2.
-NOTES = [36, 38, 39, 42, 46, 45, 37, 49]
+# pads 9-16 (added later, so a kit lists eight and the rest are chosen to match it): kick 2, snare 2, pedal hat, low /
+# mid / high tom, perc 2, ride or crash. General MIDI notes 35 40 44 41 47 50 54 51. On an MPC the Pad Layout setting
+# puts pads 1-16 on bank A pads A01-A16 instead.
+NOTES = [36, 38, 39, 42, 46, 45, 37, 49, 35, 40, 44, 41, 47, 50, 54, 51]
 STRIKE = []
+
+
+def _family(name):
+    return name.split()[0]
+
+
+def _pick(cat, avoid, prefer_family=None, prefer_model=None, fallback=None):
+    cands = [n for c, n, d in SOUNDS if c == cat and n not in avoid]
+    if prefer_family:
+        f = [n for n in cands if _family(n) == prefer_family]
+        if f:
+            return f[0]
+    if prefer_model is not None:
+        m = [n for n in cands if SOUND_BY_NAME[n][1]['model'] == prefer_model]
+        if m:
+            return m[0]
+    if fallback and fallback not in avoid:
+        return fallback
+    return cands[0]
+
+
+def extra_pads(pads, char):
+    """Eight more sounds that belong with a kit's first eight: same machine family where the library has one."""
+    used = set(pads)
+    kick, snare = pads[0], pads[1]
+    out = []
+    k_cat = SOUND_BY_NAME[kick][0]
+    k2 = _pick('Kick', used, _family(kick), SOUND_BY_NAME[kick][1]['model'], '808 Kick Long') if k_cat == 'Kick' else \
+        _pick('Kick', used, None, 0, '808 Kick Classic')
+    used.add(k2); out.append(k2)
+    s_cat = SOUND_BY_NAME[snare][0]
+    s2 = _pick('Snare', used, _family(snare), SOUND_BY_NAME[snare][1]['model'] if s_cat == 'Snare' else None, '808 Snare Snappy')
+    used.add(s2); out.append(s2)
+    ph = 'Pedal Hat' if 'Pedal Hat' not in used else _pick('Open Hat', used, _family(pads[4]))
+    used.add(ph); out.append(ph)
+    fam = _family(kick)
+    vintage = char in (2, 3, 4, 5, 6) or fam in ('Acoustic', 'Funk', 'Jazz', 'Rock', 'Boom', 'Dusty', 'Lo-Fi')
+    if fam == '909' or _family(pads[5]) == '909':
+        toms = ['909 Tom Low', '909 Tom High', '909 Tom High']
+    elif any('Simmons' in p for p in pads) or fam == 'Synthwave':
+        toms = ['Simmons Tom Low', 'Simmons Tom Mid', 'Simmons Tom High']
+    elif vintage:
+        toms = ['Acoustic Tom Floor', 'Acoustic Tom Rack', 'Acoustic Tom Rack']
+    else:
+        toms = ['808 Tom Low', '808 Tom Mid', '808 Tom High']
+    out += toms
+    if vintage:
+        order = ['Tambourine', 'Shaker Soft', 'Cabasa', 'Bongo', 'Rim Wood']
+    elif char == 7 or fam in ('Trap', 'Drill', 'Rage', 'ATL', 'Phonk'):
+        order = ['Triplet Knock', 'ATL Rim', 'Bounce Perc', 'Rim High', 'Agogo Low']
+    else:
+        order = ['808 Clave', 'Woodblock', 'Rim High', 'Shaker', 'Agogo High']
+    perc = next((n for n in order if n not in used), _pick('Perc', used))
+    used.add(perc); out.append(perc)
+    last = SOUND_BY_NAME[pads[7]][0]
+    if pads[7] in ('Ride', 'Dark Ride', 'Ride Bell'):
+        cym = 'Crash'
+    else:
+        cym = 'Ride Bell' if vintage and 'Ride Bell' not in used else ('Ride' if 'Ride' not in used else 'Dark Ride')
+    if last != 'Cymbal' and cym not in used:
+        pass
+    out.append(cym if cym not in used else _pick('Cymbal', used))
+    return out
+
+
+# the same tom sound on two pads is tuned apart (low, mid, high)
+_TOM_TUNE = {('909 Tom High', 13): -3, ('Acoustic Tom Rack', 14): 4}
+
+
 def kit(cat, name, pads, char=0, amount=60, glue=20, clip=20, vmix=100, vsize=35, human=15, width=100, vol=0, melodic=0, levels=None, tunes=None):
     vals = dict(character=char, amount=amount, glue=glue, clip=clip, vmix=vmix, vsize=vsize, humanize=human, width=width, volume=vol, melodic=melodic)
     assert len(pads) == 8, name
+    pads = list(pads) + extra_pads(pads, char)
     for i, sname in enumerate(pads):
         c, d = SOUND_BY_NAME[sname]
         for k, v in d.items(): vals[f"p{i+1}{k}"] = v
         vals[f"p{i+1}note"] = NOTES[i]
-        vals[f"p{i+1}choke"] = 1 if i in (3, 4) else 0
+        vals[f"p{i+1}choke"] = 1 if i in (3, 4, 10) else 0
         vals[f"p{i+1}sound"] = sname
-        if levels and levels[i]: vals[f"p{i+1}level"] = vals.get(f"p{i+1}level", 0) + levels[i]
-        if tunes and tunes[i]: vals[f"p{i+1}tune"] = vals.get(f"p{i+1}tune", 0) + tunes[i]
+        if (sname, i + 1) in _TOM_TUNE: vals[f"p{i+1}tune"] = vals.get(f"p{i+1}tune", 0) + _TOM_TUNE[(sname, i + 1)]
+        if levels and i < len(levels) and levels[i]: vals[f"p{i+1}level"] = vals.get(f"p{i+1}level", 0) + levels[i]
+        if tunes and i < len(tunes) and tunes[i]: vals[f"p{i+1}tune"] = vals.get(f"p{i+1}tune", 0) + tunes[i]
     STRIKE.append((cat, name, vals))
 
 # classic machines
@@ -423,7 +497,7 @@ except ImportError:
     pass
 # apply the measured sound levels inside the kits too, and keep only parameter values (drop the sound name tag)
 for _c, _n, _v in STRIKE:
-    for i in range(1, 9):
+    for i in range(1, 17):
         sname = _v.pop(f"p{i}sound")
         _v[f"p{i}level"] = round(_v.get(f"p{i}level", 0.0) + STRIKE_SOUND_LEVEL.get(sname, 0.0), 1)
 

@@ -48,7 +48,8 @@ def param_defs(dump, spec):
         if name in names:
             raise SystemExit(f"{spec['name']}: two parameters are both named {name!r}; add a rename")
         names.add(name)
-        out.append(dict(id=p['id'], name=name, k=k, min=float(p['min']), max=float(p['max']), default=float(p['def']),
+        default = float(spec.get('defaults', {}).get(p['id'], p['def']))
+        out.append(dict(id=p['id'], name=name, k=k, min=float(p['min']), max=float(p['max']), default=default,
                         skew=float(p.get('skew', 1.0)), log=p.get('map') == 'log', unit=p.get('unit', ''),
                         dec=decimals_of(p.get('text')) if k == 'f' else 0, choices=p.get('choices', [])))
     return out

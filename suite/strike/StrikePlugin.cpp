@@ -18,8 +18,11 @@ using station::ink; using station::dim; using station::faint; using station::hai
 
 const juce::Colour kAccent{ 0xffe8a10c };   // amber
 constexpr int kPads = StrikeDsp::kPads;
-const int kDefaultNotes[kPads] = { 36, 38, 39, 42, 46, 45, 37, 49 };
-const char* const kDefaultSounds[kPads] = { "808 Kick Classic", "808 Snare Classic", "808 Clap", "808 Hat Closed", "808 Open Hat", "808 Cowbell", "808 Rim", "808 Cymbal" };
+// pads 1-8: kick, snare, clap, closed hat, open hat, perc, rim, cymbal; 9-16: kick 2, snare 2, pedal hat, low / mid /
+// high tom, perc 2, ride (General MIDI notes, so a keyboard plays the kit; on an MPC, Pad Layout follows bank A)
+const int kDefaultNotes[kPads] = { 36, 38, 39, 42, 46, 45, 37, 49, 35, 40, 44, 41, 47, 50, 54, 51 };
+const char* const kDefaultSounds[kPads] = { "808 Kick Classic", "808 Snare Classic", "808 Clap", "808 Hat Closed", "808 Open Hat", "808 Cowbell", "808 Rim", "808 Cymbal",
+                                            "808 Kick Long", "808 Snare Snappy", "Pedal Hat", "808 Tom Low", "808 Tom Mid", "808 Tom High", "808 Clave", "Ride" };
 
 const StrikeSound* findSound(const char* name) { for (auto& s : strikeSounds()) if (juce::String(s.name) == name) return &s; return nullptr; }
 juce::String pid(int pad, const char* key) { return "p" + juce::String(pad + 1) + key; }
@@ -36,7 +39,7 @@ public:
         auto K = [&](int pad, const char* key) { keep.push_back(("p" + std::to_string(pad + 1) + key)); return keep.back().c_str(); };
         auto N = [&](int pad, const char* name) { keep.push_back("Pad " + std::to_string(pad + 1) + " " + name); return keep.back().c_str(); };
         juce::StringArray models; for (int m = 0; m < (int)DrumModel::count; m++) models.add(drumModel(m).name);
-        for (int i = 0; i < kPads; i++) {
+        auto addPad = [&](int i) {
             const auto* snd = findSound(kDefaultSounds[i]);
             auto def = [&](const char* key, float fallback) { if (!snd) return fallback; for (int k = 0; k < kStrikeSoundKeys; k++) if (juce::String(strikeSoundKeys()[k]) == key) return snd->v[k]; return fallback; };
             addChoice(l, K(i, "model"), N(i, "Model"), models, (int)def("model", 0));
@@ -44,9 +47,10 @@ public:
                 const auto range = pk.skewMid > 0 ? skewRange(pk.lo, pk.hi, pk.skewMid) : juce::NormalisableRange<float>(pk.lo, pk.hi, 0.01f);
                 add(l, K(i, pk.key), N(i, pk.name), range, def(pk.key, pk.def), pk.unit, juce::String(pk.unit) == "dB" ? 1 : 0);
             }
-            addChoice(l, K(i, "choke"), N(i, "Choke Group"), { "Off", "1", "2", "3" }, (i == 3 || i == 4) ? 1 : 0);
+            addChoice(l, K(i, "choke"), N(i, "Choke Group"), { "Off", "1", "2", "3" }, (i == 3 || i == 4 || i == 10) ? 1 : 0);
             add(l, K(i, "note"), N(i, "Note"), { 0, 127, 1 }, (float)kDefaultNotes[i], "", 0);
-        }
+        };
+        for (int i = 0; i < 8; i++) addPad(i);   // pads 1-8 and the machine keep their original order (automation)
         addChoice(l, "character", "Machine", fromC(strikeCharacters(), 8), 1);
         addPct(l, "amount", "Machine Amount", 30);
         addPct(l, "glue", "Glue", 20);
@@ -56,7 +60,10 @@ public:
         addPct(l, "humanize", "Humanize", 15);
         add(l, "width", "Width", { 0, 200, 0.1f }, 100, "%", 0);
         addDb(l, "volume", "Volume", -24, 12, 0);
-        addChoice(l, "melodic", "Melodic Pad", { "Off", "Pad 1", "Pad 2", "Pad 3", "Pad 4", "Pad 5", "Pad 6", "Pad 7", "Pad 8" }, 0);
+        juce::StringArray mel{ "Off" }; for (int i = 1; i <= kPads; i++) mel.add("Pad " + juce::String(i));
+        addChoice(l, "melodic", "Melodic Pad", mel, 0);
+        for (int i = 8; i < kPads; i++) addPad(i);   // pads 9-16, added later
+        addChoice(l, "padmap", "Pad Layout", { "Pad Notes", "MPC Bank A", "MPC Classic" }, 0);
         return l;
     }
     static juce::StringArray fromC(const char* const* n, int c) { juce::StringArray a; for (int i = 0; i < c; i++) a.add(n[i]); return a; }

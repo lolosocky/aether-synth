@@ -10,6 +10,6 @@
   "category": "Drums",
   "file32": "VST/lgn-strike-arm32.so",
   "file64": "VST/lgn-strike-arm64.so",
-  "description": "Synthesized drum machine: eight pads, 25 drum models, vintage machine characters (MPC60, SP-1200, LinnDrum, cassette, vinyl).",
+  "description": "Synthesized drum machine: sixteen pads on bank A (A01-A16), 25 drum models, vintage machine characters (MPC60, SP-1200, LinnDrum, cassette, vinyl).",
   "license": "Proprietary (private)"
 }

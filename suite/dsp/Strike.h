@@ -362,12 +362,16 @@ private:
 struct StrikeGlobal {
     int character = 0; double amount = 0.6, glue = 0.2, clip = 0.2, verbMix = 1.0, verbSize = 0.35, humanize = 0.15, width = 1.0, volumeDb = 0;
     int melodicPad = -1;   // -1 off, else notes 48..84 play this pad chromatically (C3 = original pitch)
+    int padMap = 0;        // which notes play the pads: 0 each pad's own note, 1 MPC bank A chromatic from C1 (A01 = 36 ..
+                           // A16 = 51), 2 the classic MPC pad notes (A01 = 37, A02 = 36, A03 = 42 ...)
 };
+// Bank A pads 1-16 on the classic MPC note map
+inline const int* mpcClassicPadNotes() { static const int n[16] = { 37, 36, 42, 82, 40, 38, 46, 44, 48, 47, 45, 43, 49, 55, 51, 53 }; return n; }
 inline const char* const* strikeCharacters() { static const char* n[] = { "Clean", "Analog", "MPC60", "SP-1200", "LinnDrum", "Cassette", "Vinyl", "Modern" }; return n; }
 
 class StrikeDsp {
 public:
-    static constexpr int kPads = 8;
+    static constexpr int kPads = 16;
     void prepare(double rate) {
         sr = rate; for (auto& v : voices) for (auto& x : v) x = DrumVoice();
         CompParams cp; cp.style = CompDsp::glue; comp.prepare(sr); comp.set(cp);
@@ -453,7 +457,11 @@ public:
 private:
     struct Ev { int off, note; double vel; };
     void route(const Ev& e) {
+        // bank A (notes 36-51) stays on the pads; the melodic pad plays above it
+        if (glob.padMap == 1 && e.note >= 36 && e.note < 36 + kPads) { trigger(e.note - 36, e.vel); return; }
         if (glob.melodicPad >= 0 && e.note >= 48 && e.note <= 84) { trigger(glob.melodicPad, e.vel, e.note - 60); return; }
+        if (glob.padMap == 1) return;
+        if (glob.padMap == 2) { for (int k = 0; k < kPads; k++) if (mpcClassicPadNotes()[k] == e.note) trigger(k, e.vel); return; }
         for (int k = 0; k < kPads; k++) if (pads[(size_t)k].note == e.note) trigger(k, e.vel);
     }
     static double clipOut(double x, double k) { const double a = std::abs(x); return a <= k ? x : std::copysign(k + (0.99 - k) * std::tanh((a - k) / (0.99 - k)), x); }

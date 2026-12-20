@@ -19,5 +19,6 @@ template <typename Proc> inline lgn::StrikeGlobal strikeGlobalFrom(const Proc& p
     StrikeGlobal g; g.character = (int)std::lround(p("character")); g.amount = p("amount") / 100.0; g.glue = p("glue") / 100.0; g.clip = p("clip") / 100.0;
     g.verbMix = p("vmix") / 100.0; g.verbSize = p("vsize") / 100.0; g.humanize = p("humanize") / 100.0; g.width = p("width") / 100.0; g.volumeDb = p("volume");
     g.melodicPad = (int)std::lround(p("melodic")) - 1;
+    g.padMap = (int)std::lround(p("padmap"));
     return g;
 }

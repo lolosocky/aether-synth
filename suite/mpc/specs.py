@@ -9,7 +9,7 @@ overrides the widget: {'id': 'cutoff', 'widget': 'knob', 'polarity': 'bipolar'}.
 
 def _pad_pages():
     pages = []
-    for i in range(1, 9):
+    for i in range(1, 17):
         k = lambda s: f'p{i}{s}'
         pages.append((f'PAD {i}', [[k('model'), k('tune'), k('decay'), k('level')],
                                    [k('pitch'), k('pdecay'), k('tone'), k('pan')],
@@ -24,7 +24,7 @@ def _strike_rename():
              'tone': 'Tone', 'snap': 'Snap', 'ndecay': 'Snap Decay', 'color': 'Colour', 'drive': 'Drive',
              'click': 'Click', 'dust': 'Dust', 'level': 'Level', 'pan': 'Pan', 'vel': 'Velocity',
              'send': 'Reverb Send', 'choke': 'Choke', 'note': 'Note'}
-    for i in range(1, 9):
+    for i in range(1, 17):
         for s, n in short.items():
             r[f'p{i}{s}'] = f'P{i} {n}'
     return r
@@ -99,18 +99,21 @@ SPECS = {
         ]),
     'Strike': dict(
         name='LGN Strike', uid='LgSk', category='Drums', kit='amber',
-        # function keys: KIT | PAD 1-2 | PAD 3-4 | PAD 5-6 | PAD 7-8 | NOTES
-        keys=[0, 1, 1, 2, 2, 3, 3, 4, 4, 5],
-        desc='Synthesized drum machine: eight pads, 25 drum models, vintage machine characters (MPC60, SP-1200, '
-             'LinnDrum, cassette, vinyl).',
+        # function keys: KIT | PADS 1-4 | PADS 5-8 | PADS 9-12 | PADS 13-16 | NOTES (two pages)
+        keys=[0] + [1] * 4 + [2] * 4 + [3] * 4 + [4] * 4 + [5, 5],
+        defaults={'padmap': 1},   # on the MPC, pads 1-16 play from bank A pads A01-A16
+        desc='Synthesized drum machine: sixteen pads on bank A (A01-A16), 25 drum models, vintage machine characters '
+             '(MPC60, SP-1200, LinnDrum, cassette, vinyl).',
         rename=_strike_rename() | {'character': 'Machine', 'amount': 'Machine Amt', 'vsize': 'Room Size',
-                                   'melodic': 'Melodic Pad'},
+                                   'melodic': 'Melodic Pad', 'padmap': 'Pad Layout'},
         pages=[
             ('KIT', [['character', 'amount', 'glue', 'clip'], ['vmix', 'vsize', 'humanize', 'width'],
-                     ['melodic', 'volume']]),
+                     [{'id': 'padmap', 'widget': 'knob', 'overlay': 'menu'}, {'id': 'melodic', 'widget': 'knob', 'overlay': 'menu'}, 'volume']]),
             *_pad_pages(),
-            ('NOTES', [[f'p{i}note' for i in range(1, 5)], [f'p{i}note' for i in range(5, 9)],
-                       [f'p{i}choke' for i in range(1, 5)], [f'p{i}choke' for i in range(5, 9)]]),
+            ('NOTES 1', [[f'p{i}note' for i in range(1, 5)], [f'p{i}note' for i in range(5, 9)],
+                         [f'p{i}note' for i in range(9, 13)], [f'p{i}note' for i in range(13, 17)]]),
+            ('CHOKES', [[f'p{i}choke' for i in range(1, 5)], [f'p{i}choke' for i in range(5, 9)],
+                        [f'p{i}choke' for i in range(9, 13)], [f'p{i}choke' for i in range(13, 17)]]),
         ]),
 }
 

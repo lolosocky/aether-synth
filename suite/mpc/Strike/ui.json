@@ -15,7 +15,7 @@
      "widget": "fader"
     },
     {
-     "param": "Melodic Pad",
+     "param": "Pad Layout",
      "widget": "knob",
      "overlay": "menu"
     },
@@ -29,8 +29,9 @@
      "widget": "knob"
     },
     {
-     "param": "Volume",
-     "widget": "fader"
+     "param": "Melodic Pad",
+     "widget": "knob",
+     "overlay": "menu"
     },
     "empty",
     {
@@ -41,7 +42,10 @@
      "param": "Humanize",
      "widget": "knob"
     },
-    "empty",
+    {
+     "param": "Volume",
+     "widget": "fader"
+    },
     "empty",
     {
      "param": "Clip",
@@ -614,7 +618,567 @@
    ]
   },
   {
-   "name": "NOTES",
+   "name": "PAD 9",
+   "controls": [
+    {
+     "param": "P9 Model",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "P9 Sweep",
+     "widget": "knob"
+    },
+    {
+     "param": "P9 Snap",
+     "widget": "knob"
+    },
+    {
+     "param": "P9 Drive",
+     "widget": "knob"
+    },
+    {
+     "param": "P9 Tune",
+     "widget": "knob"
+    },
+    {
+     "param": "P9 Sweep Time",
+     "widget": "knob"
+    },
+    {
+     "param": "P9 Snap Decay",
+     "widget": "knob"
+    },
+    {
+     "param": "P9 Dust",
+     "widget": "knob"
+    },
+    {
+     "param": "P9 Decay",
+     "widget": "knob"
+    },
+    {
+     "param": "P9 Tone",
+     "widget": "knob"
+    },
+    {
+     "param": "P9 Colour",
+     "widget": "knob"
+    },
+    {
+     "param": "P9 Velocity",
+     "widget": "knob"
+    },
+    {
+     "param": "P9 Level",
+     "widget": "fader"
+    },
+    {
+     "param": "P9 Pan",
+     "widget": "knob"
+    },
+    {
+     "param": "P9 Click",
+     "widget": "knob"
+    },
+    {
+     "param": "P9 Reverb Send",
+     "widget": "knob"
+    }
+   ]
+  },
+  {
+   "name": "PAD 10",
+   "controls": [
+    {
+     "param": "P10 Model",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "P10 Sweep",
+     "widget": "knob"
+    },
+    {
+     "param": "P10 Snap",
+     "widget": "knob"
+    },
+    {
+     "param": "P10 Drive",
+     "widget": "knob"
+    },
+    {
+     "param": "P10 Tune",
+     "widget": "knob"
+    },
+    {
+     "param": "P10 Sweep Time",
+     "widget": "knob"
+    },
+    {
+     "param": "P10 Snap Decay",
+     "widget": "knob"
+    },
+    {
+     "param": "P10 Dust",
+     "widget": "knob"
+    },
+    {
+     "param": "P10 Decay",
+     "widget": "knob"
+    },
+    {
+     "param": "P10 Tone",
+     "widget": "knob"
+    },
+    {
+     "param": "P10 Colour",
+     "widget": "knob"
+    },
+    {
+     "param": "P10 Velocity",
+     "widget": "knob"
+    },
+    {
+     "param": "P10 Level",
+     "widget": "fader"
+    },
+    {
+     "param": "P10 Pan",
+     "widget": "knob"
+    },
+    {
+     "param": "P10 Click",
+     "widget": "knob"
+    },
+    {
+     "param": "P10 Reverb Send",
+     "widget": "knob"
+    }
+   ]
+  },
+  {
+   "name": "PAD 11",
+   "controls": [
+    {
+     "param": "P11 Model",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "P11 Sweep",
+     "widget": "knob"
+    },
+    {
+     "param": "P11 Snap",
+     "widget": "knob"
+    },
+    {
+     "param": "P11 Drive",
+     "widget": "knob"
+    },
+    {
+     "param": "P11 Tune",
+     "widget": "knob"
+    },
+    {
+     "param": "P11 Sweep Time",
+     "widget": "knob"
+    },
+    {
+     "param": "P11 Snap Decay",
+     "widget": "knob"
+    },
+    {
+     "param": "P11 Dust",
+     "widget": "knob"
+    },
+    {
+     "param": "P11 Decay",
+     "widget": "knob"
+    },
+    {
+     "param": "P11 Tone",
+     "widget": "knob"
+    },
+    {
+     "param": "P11 Colour",
+     "widget": "knob"
+    },
+    {
+     "param": "P11 Velocity",
+     "widget": "knob"
+    },
+    {
+     "param": "P11 Level",
+     "widget": "fader"
+    },
+    {
+     "param": "P11 Pan",
+     "widget": "knob"
+    },
+    {
+     "param": "P11 Click",
+     "widget": "knob"
+    },
+    {
+     "param": "P11 Reverb Send",
+     "widget": "knob"
+    }
+   ]
+  },
+  {
+   "name": "PAD 12",
+   "controls": [
+    {
+     "param": "P12 Model",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "P12 Sweep",
+     "widget": "knob"
+    },
+    {
+     "param": "P12 Snap",
+     "widget": "knob"
+    },
+    {
+     "param": "P12 Drive",
+     "widget": "knob"
+    },
+    {
+     "param": "P12 Tune",
+     "widget": "knob"
+    },
+    {
+     "param": "P12 Sweep Time",
+     "widget": "knob"
+    },
+    {
+     "param": "P12 Snap Decay",
+     "widget": "knob"
+    },
+    {
+     "param": "P12 Dust",
+     "widget": "knob"
+    },
+    {
+     "param": "P12 Decay",
+     "widget": "knob"
+    },
+    {
+     "param": "P12 Tone",
+     "widget": "knob"
+    },
+    {
+     "param": "P12 Colour",
+     "widget": "knob"
+    },
+    {
+     "param": "P12 Velocity",
+     "widget": "knob"
+    },
+    {
+     "param": "P12 Level",
+     "widget": "fader"
+    },
+    {
+     "param": "P12 Pan",
+     "widget": "knob"
+    },
+    {
+     "param": "P12 Click",
+     "widget": "knob"
+    },
+    {
+     "param": "P12 Reverb Send",
+     "widget": "knob"
+    }
+   ]
+  },
+  {
+   "name": "PAD 13",
+   "controls": [
+    {
+     "param": "P13 Model",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "P13 Sweep",
+     "widget": "knob"
+    },
+    {
+     "param": "P13 Snap",
+     "widget": "knob"
+    },
+    {
+     "param": "P13 Drive",
+     "widget": "knob"
+    },
+    {
+     "param": "P13 Tune",
+     "widget": "knob"
+    },
+    {
+     "param": "P13 Sweep Time",
+     "widget": "knob"
+    },
+    {
+     "param": "P13 Snap Decay",
+     "widget": "knob"
+    },
+    {
+     "param": "P13 Dust",
+     "widget": "knob"
+    },
+    {
+     "param": "P13 Decay",
+     "widget": "knob"
+    },
+    {
+     "param": "P13 Tone",
+     "widget": "knob"
+    },
+    {
+     "param": "P13 Colour",
+     "widget": "knob"
+    },
+    {
+     "param": "P13 Velocity",
+     "widget": "knob"
+    },
+    {
+     "param": "P13 Level",
+     "widget": "fader"
+    },
+    {
+     "param": "P13 Pan",
+     "widget": "knob"
+    },
+    {
+     "param": "P13 Click",
+     "widget": "knob"
+    },
+    {
+     "param": "P13 Reverb Send",
+     "widget": "knob"
+    }
+   ]
+  },
+  {
+   "name": "PAD 14",
+   "controls": [
+    {
+     "param": "P14 Model",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "P14 Sweep",
+     "widget": "knob"
+    },
+    {
+     "param": "P14 Snap",
+     "widget": "knob"
+    },
+    {
+     "param": "P14 Drive",
+     "widget": "knob"
+    },
+    {
+     "param": "P14 Tune",
+     "widget": "knob"
+    },
+    {
+     "param": "P14 Sweep Time",
+     "widget": "knob"
+    },
+    {
+     "param": "P14 Snap Decay",
+     "widget": "knob"
+    },
+    {
+     "param": "P14 Dust",
+     "widget": "knob"
+    },
+    {
+     "param": "P14 Decay",
+     "widget": "knob"
+    },
+    {
+     "param": "P14 Tone",
+     "widget": "knob"
+    },
+    {
+     "param": "P14 Colour",
+     "widget": "knob"
+    },
+    {
+     "param": "P14 Velocity",
+     "widget": "knob"
+    },
+    {
+     "param": "P14 Level",
+     "widget": "fader"
+    },
+    {
+     "param": "P14 Pan",
+     "widget": "knob"
+    },
+    {
+     "param": "P14 Click",
+     "widget": "knob"
+    },
+    {
+     "param": "P14 Reverb Send",
+     "widget": "knob"
+    }
+   ]
+  },
+  {
+   "name": "PAD 15",
+   "controls": [
+    {
+     "param": "P15 Model",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "P15 Sweep",
+     "widget": "knob"
+    },
+    {
+     "param": "P15 Snap",
+     "widget": "knob"
+    },
+    {
+     "param": "P15 Drive",
+     "widget": "knob"
+    },
+    {
+     "param": "P15 Tune",
+     "widget": "knob"
+    },
+    {
+     "param": "P15 Sweep Time",
+     "widget": "knob"
+    },
+    {
+     "param": "P15 Snap Decay",
+     "widget": "knob"
+    },
+    {
+     "param": "P15 Dust",
+     "widget": "knob"
+    },
+    {
+     "param": "P15 Decay",
+     "widget": "knob"
+    },
+    {
+     "param": "P15 Tone",
+     "widget": "knob"
+    },
+    {
+     "param": "P15 Colour",
+     "widget": "knob"
+    },
+    {
+     "param": "P15 Velocity",
+     "widget": "knob"
+    },
+    {
+     "param": "P15 Level",
+     "widget": "fader"
+    },
+    {
+     "param": "P15 Pan",
+     "widget": "knob"
+    },
+    {
+     "param": "P15 Click",
+     "widget": "knob"
+    },
+    {
+     "param": "P15 Reverb Send",
+     "widget": "knob"
+    }
+   ]
+  },
+  {
+   "name": "PAD 16",
+   "controls": [
+    {
+     "param": "P16 Model",
+     "widget": "knob",
+     "overlay": "menu"
+    },
+    {
+     "param": "P16 Sweep",
+     "widget": "knob"
+    },
+    {
+     "param": "P16 Snap",
+     "widget": "knob"
+    },
+    {
+     "param": "P16 Drive",
+     "widget": "knob"
+    },
+    {
+     "param": "P16 Tune",
+     "widget": "knob"
+    },
+    {
+     "param": "P16 Sweep Time",
+     "widget": "knob"
+    },
+    {
+     "param": "P16 Snap Decay",
+     "widget": "knob"
+    },
+    {
+     "param": "P16 Dust",
+     "widget": "knob"
+    },
+    {
+     "param": "P16 Decay",
+     "widget": "knob"
+    },
+    {
+     "param": "P16 Tone",
+     "widget": "knob"
+    },
+    {
+     "param": "P16 Colour",
+     "widget": "knob"
+    },
+    {
+     "param": "P16 Velocity",
+     "widget": "knob"
+    },
+    {
+     "param": "P16 Level",
+     "widget": "fader"
+    },
+    {
+     "param": "P16 Pan",
+     "widget": "knob"
+    },
+    {
+     "param": "P16 Click",
+     "widget": "knob"
+    },
+    {
+     "param": "P16 Reverb Send",
+     "widget": "knob"
+    }
+   ]
+  },
+  {
+   "name": "NOTES 1",
    "controls": [
     {
      "param": "P1 Note",
@@ -625,12 +1189,12 @@
      "widget": "knob"
     },
     {
-     "param": "P1 Choke",
-     "widget": "switch"
+     "param": "P9 Note",
+     "widget": "knob"
     },
     {
-     "param": "P5 Choke",
-     "widget": "switch"
+     "param": "P13 Note",
+     "widget": "knob"
     },
     {
      "param": "P2 Note",
@@ -641,12 +1205,12 @@
      "widget": "knob"
     },
     {
-     "param": "P2 Choke",
-     "widget": "switch"
+     "param": "P10 Note",
+     "widget": "knob"
     },
     {
-     "param": "P6 Choke",
-     "widget": "switch"
+     "param": "P14 Note",
+     "widget": "knob"
     },
     {
      "param": "P3 Note",
@@ -657,12 +1221,12 @@
      "widget": "knob"
     },
     {
-     "param": "P3 Choke",
-     "widget": "switch"
+     "param": "P11 Note",
+     "widget": "knob"
     },
     {
-     "param": "P7 Choke",
-     "widget": "switch"
+     "param": "P15 Note",
+     "widget": "knob"
     },
     {
      "param": "P4 Note",
@@ -673,11 +1237,80 @@
      "widget": "knob"
     },
     {
+     "param": "P12 Note",
+     "widget": "knob"
+    },
+    {
+     "param": "P16 Note",
+     "widget": "knob"
+    }
+   ]
+  },
+  {
+   "name": "CHOKES",
+   "controls": [
+    {
+     "param": "P1 Choke",
+     "widget": "switch"
+    },
+    {
+     "param": "P5 Choke",
+     "widget": "switch"
+    },
+    {
+     "param": "P9 Choke",
+     "widget": "switch"
+    },
+    {
+     "param": "P13 Choke",
+     "widget": "switch"
+    },
+    {
+     "param": "P2 Choke",
+     "widget": "switch"
+    },
+    {
+     "param": "P6 Choke",
+     "widget": "switch"
+    },
+    {
+     "param": "P10 Choke",
+     "widget": "switch"
+    },
+    {
+     "param": "P14 Choke",
+     "widget": "switch"
+    },
+    {
+     "param": "P3 Choke",
+     "widget": "switch"
+    },
+    {
+     "param": "P7 Choke",
+     "widget": "switch"
+    },
+    {
+     "param": "P11 Choke",
+     "widget": "switch"
+    },
+    {
+     "param": "P15 Choke",
+     "widget": "switch"
+    },
+    {
      "param": "P4 Choke",
      "widget": "switch"
     },
     {
      "param": "P8 Choke",
+     "widget": "switch"
+    },
+    {
+     "param": "P12 Choke",
+     "widget": "switch"
+    },
+    {
+     "param": "P16 Choke",
      "widget": "switch"
     }
    ]

@@ -23,7 +23,7 @@ public:
         using namespace param;
         Layout l;
         // play
-        addChoice(l, "mode", "Play Mode", { "Guitar", "Free", "Legato" }, 0);
+        addChoice(l, "mode", "Play Mode", { "Strum", "Keys", "Legato" }, 0);
         addMs(l, "strum", "Strum", 0, 150, 35, 40);
         addChoice(l, "strumdir", "Strum Direction", { "Down", "Up", "Alternate" }, 2);
         addPct(l, "humanize", "Humanize", 30);

@@ -19,7 +19,7 @@ namespace lgn {
 
 struct GuitarParams {
     // play
-    int mode = 0;            // 0 Guitar (6 strings), 1 Free poly (12 voices), 2 Legato (mono, slides)
+    int mode = 0;            // 0 Strum (chords strummed), 1 Keys (no strum), 2 Legato (mono, slides); every key always sounds
     double strumMs = 35;     // time from the first to the last of six strings
     int strumDir = 2;        // 0 down, 1 up, 2 alternate
     double humanize = 0.3, glideMs = 60, bendSemis = 2, vibCents = 0, vibHz = 5.5;
@@ -56,7 +56,7 @@ inline const std::vector<Tuning>& tunings() {
 
 class GuitarDsp {
 public:
-    static constexpr int kStrings = 6, kVoices = 12;
+    static constexpr int kStrings = 6, kVoices = 16;
 
     struct VoiceView { int note = -1, string = -1; float level = 0; };   // for the fretboard display
 
@@ -80,8 +80,16 @@ public:
     const GuitarParams& params() const { return p; }
 
     // MIDI in. offset = sample position within the next process() call.
-    void noteOn(int note, double velocity, int offset) { incoming.push_back({ note, velocity, offset }); }
-    void noteOff(int note, int offset) { events.push_back({ now + offset, Event::off, note, 0, -1 }); }
+    // Played like a keyboard: every key sounds. A note below the low string or past the top fret is moved by octaves
+    // into the guitar's range, so nothing falls off the neck.
+    void noteOn(int note, double velocity, int offset) { incoming.push_back({ playable(note), velocity, offset }); }
+    void noteOff(int note, int offset) { events.push_back({ now + offset, Event::off, playable(note), 0, -1 }); }
+    int playable(int n) const {
+        const int* open = openStrings(); const int lo = open[0], hi = open[kStrings - 1] + 20;
+        while (n < lo) n += 12;
+        while (n > hi) n -= 12;
+        return n;
+    }
     void allNotesOff() { for (auto& v : voices) v.release(); events.clear(); }
     void pitchBend(double minus1to1) { bendTarget = minus1to1; }
     void modWheel(double v01) { mod = v01; }
@@ -302,7 +310,10 @@ private:
                 const double cost = cn > 1 ? fret + s * 0.01 : std::abs(fret - handFret) + 0.5 * (fret > 12);
                 if (cost < bestCost) { bestCost = cost; best = s; }
             }
-            if (best < 0) best = n < open[0] ? 0 : kStrings - 1;   // out of range, or more notes than strings
+            if (best < 0) {   // more notes than strings: share the nearest string that can play it (both keep ringing)
+                for (int s = 0; s < kStrings; s++) { const int fret = n - open[s]; if (fret < 0 || fret > 22) continue; const double cost = fret; if (cost < bestCost) { bestCost = cost; best = s; } }
+                if (best < 0) best = n < open[0] ? 0 : kStrings - 1;
+            }
             used[best] = true; out[k] = best;
             if (cn == 1) handFret = handFret * 0.6 + 0.4 * std::max(0, n - open[best]);
         }
@@ -322,9 +333,7 @@ private:
         }
         // the same note still ringing: re-pluck it
         for (auto& v : voices) if (v.active && v.note == note) return &v;
-        if (p.mode == 0) {   // guitar: one voice per string, a new note chokes the old one
-            for (auto& v : voices) if (v.active && v.string == stringIdx) return &v;
-        }
+        // every key gets its own voice: a new note never cuts off one that is still held
         for (auto& v : voices) if (!v.active) return &v;
         // steal the quietest
         Voice* q = &voices[0]; for (auto& v : voices) if (v.level < q->level) q = &v;

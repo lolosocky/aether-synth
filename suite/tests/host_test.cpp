@@ -152,6 +152,49 @@ int demos(const juce::String& dir) {
     return 0;
 }
 
+// A swung boom bap beat through every drum kit whose category contains `filter` (Strike), one wav per kit.
+int drumDemos(const juce::String& dir, const juce::String& filter) {
+    std::unique_ptr<juce::AudioProcessor> p(createPluginFilter());
+    auto* lp = dynamic_cast<lgn::Processor*>(p.get());
+    if (!lp) return 1;
+    const double sr = 48000, bpm = 88, beat = 60.0 / bpm, sw = 0.12; const int B = 256;
+    juce::File out(juce::File::getCurrentWorkingDirectory().getChildFile(dir)); out.createDirectory();
+    struct Hit { double q; int note, vel; };
+    std::vector<Hit> bar = { { 0, 36, 118 }, { 1.75, 36, 96 }, { 2.5, 36, 110 }, { 1, 38, 120 }, { 3, 38, 122 }, { 3.75, 40, 60 }, { 2.25, 40, 52 }, { 3.5, 46, 84 } };
+    for (int k = 0; k < 8; k++) if (k != 7) bar.push_back({ k * 0.5 + (k % 2 ? sw : 0.0), 42, k % 2 ? 70 : 96 });
+    struct Ev { double t; int note, vel; };
+    std::vector<Ev> ev;
+    for (int b = 0; b < 4; b++) {
+        for (auto h : bar) ev.push_back({ (b * 4 + h.q) * beat, h.note, h.vel });
+        if (b == 1) ev.push_back({ (b * 4 + 0.75) * beat, 37, 90 });
+        if (b == 3) { ev.push_back({ (b * 4 + 3.25) * beat, 45, 100 }); ev.push_back({ (b * 4 + 3.5) * beat, 41, 104 }); }
+    }
+    ev.push_back({ 16 * beat, 36, 118 }); ev.push_back({ 16 * beat, 49, 100 });
+    std::sort(ev.begin(), ev.end(), [](const Ev& a, const Ev& b) { return a.t < b.t; });
+    for (int i = 1; i < lp->getNumPrograms(); i++) {
+        const auto cat = lp->presets()[(size_t)i].category;
+        if (!juce::String(cat).contains(filter)) continue;
+        lp->setCurrentProgram(i);
+        p->setRateAndBufferSizeDetails(sr, B); TestHead head; head.playing = true; p->setPlayHead(&head); p->prepareToPlay(sr, B);
+        const int N = (int)(sr * 19 * beat);
+        juce::AudioBuffer<float> all(2, N), buf(2, B); juce::MidiBuffer midi; size_t e = 0;
+        for (int o = 0; o < N; o += B) {
+            const int m = std::min(B, N - o); midi.clear();
+            while (e < ev.size() && ev[e].t * sr < o + m) { const int off = std::max(0, (int)(ev[e].t * sr) - o); midi.addEvent(juce::MidiMessage::noteOn(1, ev[e].note, (juce::uint8)ev[e].vel), off); midi.addEvent(juce::MidiMessage::noteOff(1, ev[e].note), std::min(m - 1, off + 10)); e++; }
+            juce::AudioBuffer<float> view(buf.getArrayOfWritePointers(), 2, m);
+            p->processBlock(view, midi); head.ppq += m * bpm / 60.0 / sr;
+            for (int c = 0; c < 2; c++) all.copyFrom(c, o, view, c, 0, m);
+        }
+        p->releaseResources(); p->setPlayHead(nullptr);
+        auto f = out.getChildFile(juce::String(cat).replaceCharacters("/&", "-+") + " - " + lp->getProgramName(i) + ".wav"); f.deleteFile();
+        std::unique_ptr<juce::OutputStream> os(f.createOutputStream().release());
+        juce::WavAudioFormat wav;
+        if (auto* w = wav.createWriterFor(os.get(), sr, 2, 24, {}, 0)) { os.release(); std::unique_ptr<juce::AudioFormatWriter> wr(w); wr->writeFromAudioSampleBuffer(all, 0, N); }
+        std::cout << "  " << f.getFileName() << " peak " << juce::Decibels::gainToDecibels(all.getMagnitude(0, N)) << " dB\n";
+    }
+    return 0;
+}
+
 
 // Loudness of every instrument preset (BS.1770-style K-weighting, gated), playing a phrase that suits it:
 // a held note or chord for pattern presets, a melody in the bass or lead register otherwise.
@@ -494,6 +537,7 @@ int main(int argc, char** argv) {
     if (argc > 2 && juce::String(argv[1]) == "--mpcdump") return mpcDump(argv[2]);
     if (argc > 2 && juce::String(argv[1]) == "--bench") return bench(argv[2]);
     if (argc > 2 && juce::String(argv[1]) == "--demos") return demos(argv[2]);
+    if (argc > 3 && juce::String(argv[1]) == "--drums") return drumDemos(argv[2], argv[3]);
     if (argc > 3 && juce::String(argv[1]) == "--after") return snapshotAfter(juce::String(argv[2]).getDoubleValue(), argv[3]);
     if (argc > 1 && juce::String(argv[1]) == "--mpk") return mpkTest();
     if (argc > 2 && juce::String(argv[1]) == "--split") return splitTest(argv[2]);

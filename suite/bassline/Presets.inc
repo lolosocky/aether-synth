@@ -19,6 +19,14 @@ inline std::vector<lgn::Processor::Preset> factoryPresets() {
         {"style",5.0f}, {"density",90.0f}, {"sync",75.0f}, {"glide",15.0f}, {"swing",20.0f}, {"register",2.0f}, {"decay",300.0f}, {"drive",35.0f},
         {"style",6.0f}, {"density",30.0f}, {"sync",20.0f}, {"glide",5.0f}, {"swing",40.0f}, {"register",2.0f}, {"decay",500.0f}, {"drive",5.0f},
         {"style",6.0f}, {"density",80.0f}, {"sync",40.0f}, {"glide",10.0f}, {"swing",50.0f}, {"register",2.0f}, {"decay",450.0f}, {"drive",5.0f},
+        {"style",1.0f}, {"density",25.0f}, {"sync",40.0f}, {"glide",85.0f}, {"swing",0.0f}, {"register",0.0f}, {"decay",2800.0f}, {"drive",45.0f},
+        {"style",1.0f}, {"density",40.0f}, {"sync",55.0f}, {"glide",70.0f}, {"swing",0.0f}, {"register",1.0f}, {"decay",2200.0f}, {"drive",55.0f},
+        {"style",4.0f}, {"density",55.0f}, {"sync",45.0f}, {"glide",60.0f}, {"swing",10.0f}, {"register",1.0f}, {"decay",1400.0f}, {"drive",50.0f},
+        {"style",2.0f}, {"density",45.0f}, {"sync",60.0f}, {"glide",95.0f}, {"swing",0.0f}, {"register",1.0f}, {"decay",2600.0f}, {"drive",40.0f},
+        {"style",5.0f}, {"density",50.0f}, {"sync",50.0f}, {"glide",55.0f}, {"swing",10.0f}, {"register",2.0f}, {"decay",1200.0f}, {"drive",60.0f},
+        {"style",4.0f}, {"density",20.0f}, {"sync",30.0f}, {"glide",80.0f}, {"swing",0.0f}, {"register",0.0f}, {"decay",3000.0f}, {"drive",30.0f},
+        {"style",1.0f}, {"density",70.0f}, {"sync",80.0f}, {"glide",50.0f}, {"swing",15.0f}, {"register",1.0f}, {"decay",900.0f}, {"drive",55.0f},
+        {"style",4.0f}, {"density",45.0f}, {"sync",55.0f}, {"glide",65.0f}, {"swing",0.0f}, {"register",1.0f}, {"decay",1800.0f}, {"drive",40.0f},
     };
     static const P heads[] = {
         { "Boom Bap", "Boom Bap Root Walk", 0, 8 },
@@ -37,6 +45,14 @@ inline std::vector<lgn::Processor::Preset> factoryPresets() {
         { "Funk", "Busy Funk", 104, 8 },
         { "Jazz", "Walking Upright", 112, 8 },
         { "Jazz", "Walking With Pickups", 120, 8 },
+        { "Mike Dean", "Dean Glide Holds", 128, 8 },
+        { "Mike Dean", "Rodeo Low End", 136, 8 },
+        { "Mike Dean", "Moog Root Pulse", 144, 8 },
+        { "Mike Dean", "Astro Slides", 152, 8 },
+        { "Mike Dean", "Outro Octave Bass", 160, 8 },
+        { "Mike Dean", "Slow Burn Sub", 168, 8 },
+        { "Mike Dean", "Syncopated Moog", 176, 8 },
+        { "Mike Dean", "Weeknd Night Drive", 184, 8 },
     };
     (void) vals;
     std::vector<lgn::Processor::Preset> out;

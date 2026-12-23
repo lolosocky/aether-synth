@@ -1,8 +1,10 @@
 // LGN Strike: a synthesized drum machine. Every sound is generated, nothing is sampled.
 //
-// Eight pads. Each pad runs one of 25 drum models (808 / 909 / modern / acoustic kicks, an 808 boom, four snare
+// Sixteen pads. Each pad runs one of 31 drum models (808 / 909 / modern / acoustic kicks, an 808 boom, four snare
 // families, clap, snap, rim, clave, closed and open hats, cymbal, cowbell, analog and Simmons toms, conga,
-// shaker, tambourine, FM percussion, zap and noise FX), shaped by the same set of controls: tune, decay,
+// shaker, tambourine, FM percussion, zap and noise FX, and six "Real" models: a kick, snare, tom, hi-hat, ride and
+// side stick modelled on how real drums vibrate - several inharmonic head modes struck by a felt beater or a stick,
+// wires that buzz with the head, and dense clusters of ringing plate modes for the cymbals), shaped by the same set of controls: tune, decay,
 // pitch sweep, tone, snap (the noise layer), colour (a model-specific control), drive and click.
 // Pads can choke each other (open / closed hats), one pad can be played melodically across the keyboard,
 // and Humanize varies every hit slightly. The mix then runs through a machine character
@@ -17,7 +19,8 @@
 namespace lgn {
 
 enum class DrumModel { kick808, kick909, kickModern, kickAcoustic, boom808, snare808, snare909, snareModern, snareAcoustic, clap, snap, rim, clave,
-                       hatClosed, hatOpen, cymbal, cowbell, tomAnalog, tomSimmons, conga, shaker, tambourine, fmPerc, zap, noiseFx, count };
+                       hatClosed, hatOpen, cymbal, cowbell, tomAnalog, tomSimmons, conga, shaker, tambourine, fmPerc, zap, noiseFx,
+                       kickReal, snareReal, tomReal, hatReal, rideReal, sideStick, count };
 
 struct DrumModelInfo { const char* name; const char* family; const char* colour; double f0; };
 inline const DrumModelInfo& drumModel(int m) {
@@ -30,7 +33,9 @@ inline const DrumModelInfo& drumModel(int m) {
         { "Cymbal", "Cymbal", "Wash", 260 },         { "Cowbell", "Perc", "Detune", 540 },           { "Tom Analog", "Tom", "Noise", 110 },
         { "Tom Simmons", "Tom", "Noise", 150 },      { "Conga", "Perc", "Slap", 220 },              { "Shaker", "Perc", "Attack", 6000 },
         { "Tambourine", "Perc", "Jingle", 380 },     { "FM Perc", "Perc", "Ratio", 400 },           { "Zap", "FX", "Wave", 120 },
-        { "Noise FX", "FX", "Sweep", 2000 } };
+        { "Noise FX", "FX", "Sweep", 2000 },
+        { "Kick Real", "Kick", "Skin", 56 },          { "Snare Real", "Snare", "Ring", 190 },         { "Tom Real", "Tom", "Heads", 120 },
+        { "Hat Real", "Hat", "Plates", 400 },         { "Ride Real", "Cymbal", "Bell", 300 },         { "Side Stick", "Perc", "Wood", 480 } };
     return info[clampv(m, 0, (int)DrumModel::count - 1)];
 }
 
@@ -74,6 +79,33 @@ struct Sq {
         return v;
     }
 };
+// a bank of two-pole resonators: the modes of a drum head, a shell or a cymbal plate. Each mode rings at its own frequency
+// and decay; the bank can be retuned as a whole (the head's pitch drops as it settles) without restarting the modes.
+struct Modal {
+    static constexpr int kMax = 32;
+    int count = 0; double sr = 48000;
+    double f[kMax] = {}, g[kMax] = {}, r[kMax] = {}, a1[kMax] = {}, a2[kMax] = {}, b[kMax] = {}, y1[kMax] = {}, y2[kMax] = {};
+    void clear(double rate) { count = 0; sr = rate; }
+    void add(double hz, double gain, double t60s) {
+        if (count >= kMax || gain <= 0) return;
+        const int i = count++;
+        f[i] = hz; g[i] = gain; r[i] = std::exp(-6.907755 / std::max(1.0, t60s * sr)); y1[i] = y2[i] = 0; tune(i, 1.0);
+    }
+    void tune(int i, double mul) {
+        const double hz = f[i] * mul;
+        if (hz >= sr * 0.45 || hz < 10) { a1[i] = a2[i] = b[i] = 0; return; }
+        const double w = 2 * 3.14159265358979323846 * hz / sr;
+        a1[i] = 2 * r[i] * std::cos(w); a2[i] = r[i] * r[i]; b[i] = std::sin(w) * g[i];   // sin(w): an impulse rings at unit amplitude
+    }
+    void retune(double mul) { for (int i = 0; i < count; i++) tune(i, mul); }
+    double process(double x) {
+        double s = 0;
+        for (int i = 0; i < count; i++) { const double y = b[i] * x + a1[i] * y1[i] - a2[i] * y2[i]; y2[i] = y1[i]; y1[i] = y; s += y; }
+        return s;
+    }
+};
+// a repeatable scatter in -1..1 (the same partials every hit, like a sample of one real cymbal)
+inline double scatter(int i, int salt) { uint32_t h = (uint32_t)i * 374761393u + (uint32_t)salt * 668265263u; h = (h ^ (h >> 13)) * 1274126177u; h ^= h >> 16; return (h / 4294967296.0) * 2 - 1; }
 // exponential decay: reaches -60 dB after `ms`
 inline double decayCoef(double ms, double sr) { return std::exp(-6.907755 / std::max(1.0, ms * 0.001 * sr)); }
 } // namespace drum
@@ -155,6 +187,7 @@ private:
             case DrumModel::noiseFx: flt[0].set(Svf::bandpass, sr, std::min(sr * 0.45, toneHz), 2.0 + 6 * p.color); break;
             default: break;
         }
+        setupReal(toneHz);
         // metallic banks (808 hat / cymbal ratios), band-limited squares
         static const double ratios[6] = { 1.0, 1.4827, 1.8003, 2.5460, 2.6300, 3.8967 };
         for (int i = 0; i < 6; i++) { metal[(size_t)i].ph = 0.13 * i; metal[(size_t)i].inc = std::min(0.45, f * ratios[i] * (M == DrumModel::cymbal ? 1.37 : 1.0) / sr); }
@@ -166,6 +199,150 @@ private:
     double clickBurst() {   // the shared transient: a few samples of filtered noise plus a 1-cycle pulse
         const double c = clickE; clickE *= cC;
         return (white() * 0.5 + (n < (int)(0.0003 * sr) ? 0.45 : 0.0)) * c;
+    }
+
+    // ---- the Real models: the strike (a raised-cosine pulse, wide for a felt beater, narrow for a stick tip; a harder hit is
+    // narrower and so brighter) rings a bank of modes. Sizes in samples come from the pulse width in ms.
+    void setExciter(double ms) { excN = std::max(2, (int)(ms * 0.001 * sr)); excScale = 2.0 / excN; }
+    double exciter() const { return n < excN ? 0.5 * (1 - std::cos(2 * kPi * n / excN)) * excScale : 0.0; }
+    void setupReal(double toneHz) {
+        const auto M = (DrumModel)p.model;
+        if (M < DrumModel::kickReal) return;
+        modal.clear(sr); modal2.clear(sr); wireEnv = 0; gatePk = 0; retick = 0; lastBody = 0;
+        const double D = std::max(0.005, p.decay * 0.001), hard = clampv(p.tone * bright, 0.0, 1.0), c = clampv(p.color, 0.0, 1.0);
+        switch (M) {
+            case DrumModel::kickReal: {
+                // a kick head loaded by the air in the shell: the modes sit closer than an ideal membrane's. Colour opens the resonant head
+                static const double rat[7] = { 1.00, 1.50, 1.98, 2.44, 2.90, 3.36, 3.85 }, gn[7] = { 1.0, 0.34, 0.24, 0.17, 0.12, 0.09, 0.06 }, dk[7] = { 1.0, 0.42, 0.31, 0.24, 0.19, 0.15, 0.12 };
+                for (int i = 0; i < 7; i++) modal.add(f * rat[i], gn[i] * (i == 0 ? 1.0 : 0.35 + 1.6 * c), D * dk[i] * (i == 0 ? 1.0 : 0.6 + 1.2 * c));
+                modal2.add(f * 7.1, 0.05, 0.07); modal2.add(f * 11.3, 0.035, 0.045);   // the wooden shell
+                setExciter(4.6 - 3.4 * hard);                                              // felt beater
+                flt[0].set(Svf::bandpass, sr, std::min(sr * 0.45, 2600 + 2400 * hard), 0.9);  // beater slap
+                flt[1].set(Svf::lowpass, sr, 140, 0.7);                                    // the air pushed out of the port
+                break;
+            }
+            case DrumModel::snareReal: case DrumModel::tomReal: {
+                // an ideal circular membrane (Bessel zeros); the stick hits off-centre, so the upper modes speak
+                static const double rat[12] = { 1.0, 1.594, 2.136, 2.296, 2.653, 2.918, 3.156, 3.501, 3.600, 3.652, 4.060, 4.154 };
+                static const double gn[12] = { 1.0, 0.75, 0.55, 0.62, 0.45, 0.42, 0.33, 0.30, 0.27, 0.24, 0.19, 0.17 };
+                const bool sn = M == DrumModel::snareReal;
+                const int nm = sn ? 12 : 8;
+                for (int i = 0; i < nm; i++) {
+                    const double ring = i == 0 ? 1.0 : (sn ? 0.35 + 1.3 * c : 0.8);
+                    const double t = D * (i == 0 ? 1.0 : std::pow(rat[i], -0.7) * (sn ? 0.6 + 0.8 * c : 0.9));
+                    modal.add(f * rat[i] * (1 + 0.004 * drum::scatter(i, 3)), gn[i] * ring * (sn ? 1.0 : 1.0 - 0.06 * i), t);
+                }
+                if (sn) {
+                    modal.add(f * 1.31, 0.35, D * 0.6);   // the snare-side head
+                    // the shell and rim: a short crack when the stick catches the rim (Click)
+                    static const double cr[4] = { 5.9, 8.3, 12.1, 17.5 }, cg[4] = { 0.5, 0.42, 0.35, 0.25 }, ct[4] = { 0.020, 0.015, 0.011, 0.008 };
+                    for (int i = 0; i < 4; i++) modal2.add(f * cr[i], cg[i], ct[i]);
+                    setExciter(1.15 - 0.8 * hard);
+                    // wires: three bands; Snap Decay is how long they keep buzzing after the head
+                    flt[3].set(Svf::bandpass, sr, std::min(sr * 0.45, 2100 + 900 * hard), 0.9);
+                    flt[4].set(Svf::bandpass, sr, std::min(sr * 0.45, 4700 + 2500 * hard), 0.8);
+                    flt[5].set(Svf::highpass, sr, std::min(sr * 0.45, 7500.0), 0.7);
+                    wireC = drum::decayCoef(std::max(8.0, p.ndecay), sr);
+                    flt[0].set(Svf::bandpass, sr, std::min(sr * 0.45, 5200.0), 0.7);   // the stick tip
+                } else {
+                    // the other head, tuned a little apart: the slow beating of a real tom (Colour)
+                    for (int i = 0; i < 4; i++) modal2.add(f * rat[i] * (1.0 + 0.012 + 0.05 * c), gn[i] * c * 0.7, D * (i == 0 ? 0.9 : 0.5));
+                    setExciter(1.6 - 1.0 * hard);
+                    flt[0].set(Svf::bandpass, sr, std::min(sr * 0.45, 1400 + 2000 * hard), 0.8);
+                }
+                break;
+            }
+            case DrumModel::hatReal: case DrumModel::rideReal: {
+                // a cymbal: many closely packed, inharmonic plate modes that blur into a shimmer. The set is fixed (one cymbal);
+                // Colour makes the plates thicker and darker (hat) or brings out the bell (ride)
+                const bool hat = M == DrumModel::hatReal;
+                const int nm = hat ? 26 : 30;
+                const double lo = hat ? 6.5 * (1.15 - 0.35 * c) : 1.3, hi = hat ? 42.0 * (1.1 - 0.3 * c) : 44.0;
+                for (int i = 0; i < nm; i++) {
+                    const double x = (double)i / (nm - 1);
+                    const double hz = f * lo * std::pow(hi / lo, x) * (1 + 0.035 * drum::scatter(i, hat ? 11 : 17));
+                    const double gain = (0.55 + 0.45 * std::abs(drum::scatter(i, 23))) / (1 + 0.6 * x);
+                    const double t = D * (0.45 + 0.8 * std::abs(drum::scatter(i, 29))) * (hat ? 1.0 : 0.55 + 0.45 * x);
+                    modal.add(hz, gain, t);
+                }
+                if (hat) { static const double br[4] = { 2.1, 2.9, 3.7, 4.6 }; for (int i = 0; i < 4; i++) modal.add(f * br[i] * (1.1 - 0.3 * c), 0.4 * (0.3 + c), D * 0.5); }
+                else { static const double bl[5] = { 2.0, 2.76, 3.9, 5.2, 6.75 }, bg[5] = { 1.0, 0.7, 0.5, 0.35, 0.25 }; for (int i = 0; i < 5; i++) modal2.add(f * bl[i], bg[i] * c * 1.2, D * 0.7); }
+                setExciter(hat ? 0.45 - 0.3 * hard : 0.6 - 0.35 * hard);
+                burstC = drum::decayCoef(hat ? 6 : 10, sr);
+                wireC = drum::decayCoef(std::max(10.0, p.decay * 0.6), sr);
+                flt[1].set(Svf::highpass, sr, std::min(sr * 0.45, hat ? 6500.0 : 5000.0), 0.7);   // sizzle (Snap)
+                flt[3].set(Svf::lowpass, sr, std::min(sr * 0.45, 4000 * std::pow(5.0, clampv(p.tone * bright, 0.0, 1.0))), 0.7);
+                flt[4].set(Svf::highpass, sr, hat ? 320 : 180, 0.7);
+                flt[0].set(Svf::bandpass, sr, std::min(sr * 0.45, 4500.0), 0.8);   // the stick tip on the plate
+                break;
+            }
+            case DrumModel::sideStick: {
+                // a cross-stick: the stick's wood and the rim knock, with the head thumping underneath
+                static const double rat[6] = { 0.42, 1.0, 1.53, 2.28, 3.19, 4.6 }, gn[6] = { 0.9, 1.0, 0.7, 0.5, 0.35, 0.2 }, dk[6] = { 1.6, 1.0, 0.8, 0.6, 0.45, 0.3 };
+                for (int i = 0; i < 6; i++) modal.add(f * rat[i] * (1 + 0.006 * drum::scatter(i, 41)), gn[i] * (i < 2 ? 1.0 : 0.4 + 1.2 * c), D * 0.35 * dk[i]);
+                setExciter(0.4 - 0.2 * hard);
+                flt[0].set(Svf::bandpass, sr, std::min(sr * 0.45, 3800.0), 0.9);
+                break;
+            }
+            default: break;
+        }
+        (void)toneHz;
+        minLen = std::max(minLen, (int)(0.02 * sr));
+    }
+    double renderReal(DrumModel M, double pe) {
+        double y = 0;
+        const double e = exciter();
+        switch (M) {
+            case DrumModel::kickReal: {
+                if ((retick++ & 7) == 0) modal.retune(1 + pitchMul * pe);   // the head's pitch falls as it settles
+                const double body = modal.process(e);
+                y = body + modal2.process(e) * (0.5 + p.click)
+                  + flt[0].process(e * 0.5 + clickBurst() * 0.6) * p.click * 0.9
+                  + flt[1].process(white()) * p.snap * 2.5 * noiseE;
+                break;
+            }
+            case DrumModel::snareReal: {
+                if ((retick++ & 7) == 0) modal.retune(1 + pitchMul * pe);
+                const double head = modal.process(e);
+                // the wires rest on the bottom head: they rattle with its motion, slapping once per head cycle
+                const double drive = std::abs(head);
+                wireEnv = drive > wireEnv ? wireEnv + (drive - wireEnv) * 0.25 : wireEnv * wireC;
+                const double gate = 0.6 * wireEnv + 0.4 * std::max(0.0, head);
+                // the top of the wires dies first, so the buzz darkens as it fades
+                gatePk = std::max(gatePk, wireEnv); const double fadeHi = gatePk > 1e-9 ? wireEnv / gatePk : 0.0;
+                const double nz = white();
+                const double wires = 0.6 * flt[3].process(nz) + (0.35 + 0.65 * fadeHi) * flt[4].process(nz) + 0.4 * fadeHi * fadeHi * flt[5].process(nz);
+                y = (head * 0.55 + wires * gate * p.snap * 2.6 + modal2.process(e) * p.click * 0.8 + flt[0].process(clickBurst()) * p.click * 0.35) * 0.22;
+                tail = wireEnv;
+                break;
+            }
+            case DrumModel::tomReal: {
+                if ((retick++ & 7) == 0) { const double m = 1 + pitchMul * pe; modal.retune(m); modal2.retune(m); }
+                y = (modal.process(e) + modal2.process(e)) * 0.4 + flt[0].process(white() * p.snap * 0.5 * noiseE + clickBurst() * p.click * 0.2);
+                break;
+            }
+            case DrumModel::hatReal: case DrumModel::rideReal: {
+                // the stick sets the plate ringing: a tick plus a short scrape of noise
+                burst = n == 0 ? 1.0 : burst * burstC;
+                const double exc = e + white() * burst * 0.08;
+                double plate = modal.process(exc) * 0.25 + modal2.process(e) * 0.2;
+                // a real plate is not linear: its modes trade energy and smear into noise. A soft curve mixes the modes into one
+                // another, and a sizzle that follows the plate's own motion fills in between them (Snap is how much)
+                plate = std::tanh(plate * 2.2) / 2.2;
+                const double drive = std::abs(plate);
+                wireEnv = drive > wireEnv ? wireEnv + (drive - wireEnv) * 0.05 : wireEnv * wireC;
+                const double sizzle = flt[1].process(white()) * (wireEnv * (0.6 + 2.4 * p.snap) + 0.15 * p.snap * noiseE);
+                y = flt[4].process(flt[3].process(plate + sizzle)) * 1.6 + flt[0].process(clickBurst()) * p.click * 0.3;
+                tail = wireEnv;
+                break;
+            }
+            case DrumModel::sideStick: {
+                y = (modal.process(e) * 0.9 + flt[0].process(clickBurst()) * p.click * 0.5 + white() * p.snap * 0.08 * noiseE) * 0.6;
+                break;
+            }
+            default: break;
+        }
+        return y;
     }
     double render() {
         const auto M = (DrumModel)p.model;
@@ -306,10 +483,10 @@ private:
                 y = flt[0].process(white()) * ampE * 2.0;
                 break;
             }
-            default: break;
+            default: y = renderReal(M, pe); break;
         }
         ampE *= aC; noiseE *= nC;
-        if (M == DrumModel::clap || M == DrumModel::snap || M == DrumModel::clave || M == DrumModel::cowbell || M == DrumModel::conga) { /* tail set above */ }
+        if (M == DrumModel::clap || M == DrumModel::snap || M == DrumModel::clave || M == DrumModel::cowbell || M == DrumModel::conga || M == DrumModel::snareReal || M == DrumModel::hatReal || M == DrumModel::rideReal) { /* tail set above */ }
         else tail = 0;
         // remove any DC the shaping added
         dc += (y - dc) * 0.0008;
@@ -319,7 +496,7 @@ private:
     PadParams p; double sr = 48000; bool on = false; double t = 0; int n = 0, atkN = 8, minLen = 0;
     double gain = 1, bright = 1, f = 100, ph1 = 0, ph2 = 0, ampE = 0, noiseE = 0, pitchE = 0, clickE = 0, tail = 0, burst = 0;
     double aC = 0, nC = 0, pC = 0, cC = 0, pitchMul = 0, driveG = 1, driveN = 1, fade = 1, fadeStep = 0, dc = 0;
-    std::array<Svf, 3> flt; std::array<drum::Sq, 6> metal, metal2; drum::Rng rng;
+    std::array<Svf, 6> flt; drum::Modal modal, modal2; int excN = 1, retick = 0; double excScale = 1, gatePk = 0, wireEnv = 0, wireC = 0, burstC = 0, lastBody = 0; std::array<drum::Sq, 6> metal, metal2; drum::Rng rng;
     // Dust: this hit as if it had been sampled off a record into an old sampler, built into the hit itself rather than laid over the mix.
     // The record's band (no deep lows, no air), the mid honk of a miked drum, a room baked into the hit, a slow sampler with no
     // anti-alias filter, and the quantisation grain of a sample normalised up from a quiet recording (so the decays go grainy).

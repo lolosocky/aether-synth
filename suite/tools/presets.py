@@ -572,6 +572,15 @@ BASSLINE = [
     ("Funk", "Busy Funk",                 bl(5, 90, 75, 15, 20, decay=300, drive=35, reg=2)),
     ("Jazz", "Walking Upright",           bl(6, 30, 20, 5, 40, decay=500, drive=5, reg=2)),
     ("Jazz", "Walking With Pickups",      bl(6, 80, 40, 10, 50, decay=450, drive=5, reg=2)),
+    # Mike Dean: long gliding synth-bass holds under the chords, Moog drive, notes that sustain into each other
+    ("Mike Dean", "Dean Glide Holds",     bl(1, 25, 40, 85, decay=2800, drive=45, reg=0)),
+    ("Mike Dean", "Rodeo Low End",        bl(1, 40, 55, 70, decay=2200, drive=55)),
+    ("Mike Dean", "Moog Root Pulse",      bl(4, 55, 45, 60, 10, decay=1400, drive=50)),
+    ("Mike Dean", "Astro Slides",         bl(2, 45, 60, 95, decay=2600, drive=40)),
+    ("Mike Dean", "Outro Octave Bass",    bl(5, 50, 50, 55, 10, decay=1200, drive=60, reg=2)),
+    ("Mike Dean", "Slow Burn Sub",        bl(4, 20, 30, 80, decay=3000, drive=30, reg=0)),
+    ("Mike Dean", "Syncopated Moog",      bl(1, 70, 80, 50, 15, decay=900, drive=55)),
+    ("Mike Dean", "Weeknd Night Drive",   bl(4, 45, 55, 65, decay=1800, drive=40)),
 ]
 
 def ml(style, dens=50, rep=65, rng=50, swing=0, reg=1, sound=0, chords=1):

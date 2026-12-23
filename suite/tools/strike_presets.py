@@ -4,7 +4,8 @@ A sound is a model plus values for the pad controls (tune st, decay ms, pitch st
 color %, drive %, click %, level dB, pan %, vel %, send %). A kit is eight sounds (pads 1-8) plus the machine settings.
 Models: 0 Kick 808, 1 Kick 909, 2 Kick Modern, 3 Kick Acoustic, 4 808 Boom, 5 Snare 808, 6 Snare 909, 7 Snare Modern,
 8 Snare Acoustic, 9 Clap, 10 Snap, 11 Rim, 12 Clave, 13 Hat Closed, 14 Hat Open, 15 Cymbal, 16 Cowbell, 17 Tom Analog,
-18 Tom Simmons, 19 Conga, 20 Shaker, 21 Tambourine, 22 FM Perc, 23 Zap, 24 Noise FX.
+18 Tom Simmons, 19 Conga, 20 Shaker, 21 Tambourine, 22 FM Perc, 23 Zap, 24 Noise FX,
+25 Kick Real, 26 Snare Real, 27 Tom Real, 28 Hat Real, 29 Ride Real, 30 Side Stick.
 Characters: 0 Clean 1 Analog 2 MPC60 3 SP-1200 4 LinnDrum 5 Cassette 6 Vinyl 7 Modern.
 """
 import os
@@ -251,6 +252,77 @@ S("Open Hat", "ATL Open Hat", 14, decay=280, tone=85, color=45)
 S("Perc", "ATL Rim", 11, tune=3, decay=30, color=35, drive=25, click=40)
 S("Perc", "Triplet Knock", 22, tune=9, decay=90, pitch=14, pdecay=10, color=15)
 
+# ---------------------------------------------------------------- the Real models: drums that vibrate like drums, then sampled off a record
+# Kick Real: decay = the head's ring, pitch / sweep time = how far the head's pitch falls, tone = beater hardness, snap = air from the
+# port, colour = resonant head, click = beater slap and shell. Snare Real: snap = wires, snap decay = how long they hang on,
+# colour = head ring, click = rim crack. Hat / Ride Real: decay = ring, snap = sizzle, colour = plate weight / bell. Dust = sampled.
+KR, SR, TR, HR, RR, SS = 25, 26, 27, 28, 29, 30
+S("Kick", "Real Kick Dry", KR, tune=1, decay=380, pitch=3, pdecay=35, tone=40, snap=15, ndecay=60, color=20, click=40, drive=10, dust=20)
+S("Kick", "Real Kick Open", KR, decay=700, pitch=3, pdecay=45, tone=35, snap=25, ndecay=90, color=55, click=30, drive=5, dust=20)
+S("Snare", "Real Snare Tight", SR, tune=4, decay=200, pitch=1, pdecay=18, tone=60, snap=75, ndecay=160, color=30, click=35, drive=5, dust=20)
+S("Snare", "Real Snare Fat", SR, decay=320, pitch=1.5, pdecay=22, tone=45, snap=65, ndecay=240, color=60, click=20, drive=5, dust=20)
+S("Snare", "Real Snare Rimshot", SR, tune=3, decay=260, pitch=1, pdecay=18, tone=70, snap=70, ndecay=200, color=50, click=80, drive=10, dust=20)
+S("Hat", "Real Hat Closed", HR, decay=90, tone=50, snap=30, ndecay=40, color=35, click=30, drive=0, dust=20)
+S("Open Hat", "Real Hat Open", HR, decay=650, tone=50, snap=35, ndecay=200, color=35, click=25, drive=0, dust=20)
+S("Open Hat", "Real Hat Pedal", HR, decay=55, tone=35, snap=20, ndecay=30, color=50, click=8, drive=0, vel=40, dust=20)
+S("Tom", "Real Tom Floor", TR, tune=-5, decay=900, pitch=2, pdecay=70, tone=45, snap=20, ndecay=40, color=45, click=25, drive=5, dust=20)
+S("Tom", "Real Tom Rack", TR, tune=3, decay=600, pitch=2, pdecay=55, tone=50, snap=20, ndecay=40, color=40, click=25, drive=5, dust=20)
+S("Tom", "Real Tom High", TR, tune=8, decay=450, pitch=2, pdecay=45, tone=55, snap=20, ndecay=35, color=35, click=25, drive=5, dust=20)
+S("Cymbal", "Real Ride", RR, decay=3000, tone=55, snap=25, ndecay=300, color=35, click=40, drive=0, dust=20)
+S("Cymbal", "Real Ride Bell", RR, tune=2, decay=2600, tone=60, snap=15, ndecay=300, color=90, click=50, drive=0, dust=20)
+S("Cymbal", "Real Crash", RR, tune=-2, decay=3500, tone=65, snap=65, ndecay=600, color=10, click=20, drive=0, dust=20)
+S("Perc", "Side Stick", SS, decay=100, tone=50, snap=15, ndecay=20, color=40, click=30, drive=0, dust=20)
+S("Perc", "Real Bongo", TR, tune=14, decay=220, pitch=3, pdecay=25, tone=60, snap=10, ndecay=20, color=20, click=30, drive=0, dust=30)
+S("Perc", "Real Conga", TR, tune=9, decay=320, pitch=2.5, pdecay=30, tone=55, snap=10, ndecay=20, color=15, click=35, drive=0, dust=30)
+
+# J Dilla: a knocking, slightly muffled kick, a loose cracking snare, soft hats, claps and shakers, everything a little behind the beat
+S("Kick", "Dilla Knock Kick", KR, tune=2, decay=420, pitch=4, pdecay=30, tone=55, snap=20, ndecay=50, color=30, click=55, drive=25, dust=45)
+S("Snare", "Dilla Loose Snare", SR, tune=3, decay=240, pitch=1, pdecay=16, tone=55, snap=85, ndecay=280, color=40, click=30, drive=20, dust=55)
+S("Snare", "Dilla Ghost Snare", SR, tune=3, decay=160, pitch=1, pdecay=16, tone=35, snap=70, ndecay=200, color=35, click=10, drive=10, vel=90, level=-7, dust=55)
+S("Hat", "Dilla Hat", HR, decay=70, tone=40, snap=30, ndecay=30, color=45, click=25, drive=10, dust=50)
+S("Open Hat", "Dilla Open Hat", HR, decay=420, tone=40, snap=30, ndecay=150, color=45, click=20, drive=10, dust=50)
+S("Clap", "Dilla Clap", 9, decay=280, tone=40, color=60, drive=15, click=20, dust=60)
+S("Perc", "Dilla Shaker", 20, decay=90, tone=50, color=40, dust=50)
+S("Perc", "Dilla Side Stick", SS, tune=-1, decay=90, tone=45, snap=10, ndecay=20, color=50, click=25, dust=50)
+# Pete Rock: SP-1200 punch, a hard bright snare, crisp hats and tambourine
+S("Kick", "Pete Rock SP Kick", KR, tune=1, decay=360, pitch=5, pdecay=25, tone=60, snap=10, ndecay=40, color=25, click=60, drive=40, dust=35)
+S("Snare", "Pete Rock Crack Snare", SR, tune=5, decay=220, pitch=1.5, pdecay=14, tone=70, snap=80, ndecay=220, color=45, click=65, drive=35, dust=40)
+S("Hat", "Pete Rock Hat", HR, decay=80, tone=60, snap=40, ndecay=35, color=25, click=35, drive=15, dust=35)
+S("Open Hat", "Pete Rock Open Hat", HR, decay=500, tone=60, snap=45, ndecay=180, color=25, click=30, drive=10, dust=35)
+S("Perc", "Pete Rock Tambourine", 21, decay=180, tone=60, color=40, dust=35)
+S("Perc", "Mecca Rim", SS, tune=2, decay=80, tone=60, snap=15, ndecay=20, color=60, click=45, drive=20, dust=35)
+# Alchemist: dark and dusty, a heavy kick, a thick snare that rings, hats pushed way back
+S("Kick", "Alc Dust Kick", KR, tune=-1, decay=520, pitch=3, pdecay=40, tone=30, snap=30, ndecay=80, color=45, click=25, drive=20, dust=70)
+S("Snare", "Alc Thud Snare", SR, tune=-2, decay=300, pitch=1, pdecay=20, tone=35, snap=55, ndecay=260, color=65, click=15, drive=25, send=15, dust=75)
+S("Hat", "Alc Hat", HR, decay=60, tone=30, snap=20, ndecay=30, color=65, click=15, drive=10, dust=65)
+S("Open Hat", "Alc Open Hat", HR, decay=380, tone=30, snap=25, ndecay=150, color=65, click=10, drive=10, dust=65)
+S("Perc", "Alc Side Stick", SS, tune=-3, decay=120, tone=40, snap=10, ndecay=20, color=35, click=20, dust=70)
+S("Cymbal", "Alc Dark Ride", RR, tune=-3, decay=3000, tone=35, snap=20, ndecay=300, color=30, click=30, dust=55)
+# Madlib: crunchy, overdriven and loose, the drums sound pulled off a worn record
+S("Kick", "Madlib Crunch Kick", KR, decay=340, pitch=4, pdecay=30, tone=45, snap=25, ndecay=50, color=35, click=45, drive=55, dust=85)
+S("Snare", "Madlib Crunch Snare", SR, tune=2, decay=210, pitch=1, pdecay=16, tone=50, snap=80, ndecay=200, color=35, click=40, drive=50, dust=90)
+S("Hat", "Madlib Hat", HR, decay=75, tone=45, snap=40, ndecay=35, color=40, click=25, drive=30, dust=85)
+S("Open Hat", "Madlib Open Hat", HR, decay=450, tone=45, snap=40, ndecay=160, color=40, click=20, drive=25, dust=85)
+S("Perc", "Madlib Bongo", TR, tune=14, decay=220, pitch=3, pdecay=25, tone=60, snap=10, ndecay=20, color=20, click=30, drive=20, dust=80)
+S("Perc", "Madlib Conga", TR, tune=9, decay=320, pitch=2.5, pdecay=30, tone=55, snap=10, ndecay=20, color=15, click=35, drive=20, dust=80)
+# 9th Wonder: clean soul-sample drums, a hard bright snare with a clap layered on top
+S("Kick", "9th Soul Kick", KR, tune=2, decay=400, pitch=4, pdecay=30, tone=55, snap=15, ndecay=50, color=30, click=50, drive=15, dust=25)
+S("Snare", "9th Hard Snare", SR, tune=4, decay=230, pitch=1, pdecay=16, tone=65, snap=80, ndecay=220, color=40, click=55, drive=20, dust=25)
+S("Clap", "9th Clap Layer", 9, decay=220, tone=55, color=45, drive=10, click=25, send=10, dust=25)
+S("Hat", "9th Hat", HR, decay=65, tone=60, snap=35, ndecay=30, color=30, click=30, drive=5, dust=20)
+S("Open Hat", "9th Open Hat", HR, decay=480, tone=60, snap=35, ndecay=170, color=30, click=25, drive=5, dust=20)
+# Apollo Brown: heavy, warm, chunky knock with a fat ringing snare
+S("Kick", "Apollo Brick Kick", KR, decay=480, pitch=4, pdecay=35, tone=45, snap=25, ndecay=70, color=40, click=50, drive=45, dust=55)
+S("Snare", "Apollo Thick Snare", SR, tune=1, decay=300, pitch=1.5, pdecay=20, tone=50, snap=75, ndecay=300, color=60, click=40, drive=40, send=10, dust=60)
+S("Hat", "Apollo Hat", HR, decay=85, tone=45, snap=35, ndecay=35, color=50, click=25, drive=20, dust=55)
+S("Open Hat", "Apollo Open Hat", HR, decay=520, tone=45, snap=35, ndecay=180, color=50, click=20, drive=15, dust=55)
+# Knxwledge: soft, warm, tape-worn drums that sit under the sample
+S("Kick", "Knx Tape Kick", KR, tune=1, decay=380, pitch=3, pdecay=35, tone=30, snap=20, ndecay=50, color=30, click=25, drive=15, dust=60)
+S("Snare", "Knx Soft Snare", SR, tune=3, decay=200, pitch=1, pdecay=16, tone=35, snap=70, ndecay=180, color=35, click=15, drive=10, dust=65)
+S("Hat", "Knx Hat", HR, decay=55, tone=30, snap=25, ndecay=25, color=50, click=10, drive=5, dust=60)
+S("Open Hat", "Knx Open Hat", HR, decay=350, tone=30, snap=25, ndecay=140, color=50, click=10, drive=5, dust=60)
+S("Perc", "Knx Rim", SS, tune=1, decay=70, tone=40, snap=10, ndecay=20, color=45, click=15, dust=60)
+
 SOUND_BY_NAME = {n: (c, d) for c, n, d in SOUNDS}
 
 # ---------------------------------------------------------------- kits
@@ -329,10 +401,11 @@ def extra_pads(pads, char):
 _TOM_TUNE = {('909 Tom High', 13): -3, ('Acoustic Tom Rack', 14): 4}
 
 
-def kit(cat, name, pads, char=0, amount=60, glue=20, clip=20, vmix=100, vsize=35, human=15, width=100, vol=0, melodic=0, levels=None, tunes=None):
+def kit(cat, name, pads, char=0, amount=60, glue=20, clip=20, vmix=100, vsize=35, human=15, width=100, vol=0, melodic=0, levels=None, tunes=None, extras=None):
     vals = dict(character=char, amount=amount, glue=glue, clip=clip, vmix=vmix, vsize=vsize, humanize=human, width=width, volume=vol, melodic=melodic)
     assert len(pads) == 8, name
-    pads = list(pads) + extra_pads(pads, char)
+    pads = list(pads) + (list(extras) if extras else extra_pads(pads, char))
+    assert len(pads) == 16, name
     for i, sname in enumerate(pads):
         c, d = SOUND_BY_NAME[sname]
         for k, v in d.items(): vals[f"p{i+1}{k}"] = v
@@ -477,6 +550,68 @@ kit(B, "Harder Than Ever", ["ATL Kick", "Drill Snare", "Distorted Clap", "ATL Ha
 kit(B, "Melodic Pain", ["ATL Kick", "ATL Snare", "Haze Clap", "ATL Hat", "ATL Open Hat", "Glide 808", "Triplet Knock", "FM Bell"], char=1, amount=35, glue=30, vsize=60, human=5, melodic=6)
 kit(B, "Clean Drip", ["ATL Kick", "ATL Snare", "ATL Clap", "ATL Hat", "ATL Open Hat", "ATL 808", "ATL Rim", "Crash"], char=0, amount=0, glue=30, clip=25, human=3, melodic=6)
 ARTIST_TABS = (G, T, K, D_, M, B)
+
+# ---------------------------------------------------------------- crate-digger tabs: all sixteen pads on the Real models
+def real_extras(kick2, snare2, perc="Side Stick", cym="Real Ride", pedal="Real Hat Pedal"):
+    return [kick2, snare2, pedal, "Real Tom Floor", "Real Tom Rack", "Real Tom High", perc, cym]
+
+DL = "J Dilla Style"
+kit(DL, "Donut Shop", ["Dilla Knock Kick", "Dilla Loose Snare", "Dilla Clap", "Dilla Hat", "Dilla Open Hat", "Dilla Shaker", "Dilla Side Stick", "Real Ride"], char=2, amount=75, glue=35, vsize=30, human=40,
+    extras=real_extras("Real Kick Dry", "Dilla Ghost Snare", "Real Conga", "Real Ride Bell"))
+kit(DL, "Slum Village Knock", ["Dilla Knock Kick", "Dilla Ghost Snare", "Dilla Clap", "Dilla Hat", "Dilla Open Hat", "Real Bongo", "Dilla Side Stick", "Real Ride Bell"], char=2, amount=85, glue=40, clip=30, vsize=25, human=45,
+    extras=real_extras("Real Kick Open", "Dilla Loose Snare", "Dilla Shaker"))
+kit(DL, "Detroit Filter", ["Dilla Knock Kick", "Dilla Loose Snare", "Dilla Clap", "Dilla Hat", "Dilla Open Hat", "Dilla Shaker", "Dilla Side Stick", "Real Ride"], char=6, amount=70, glue=35, vsize=35, human=40,
+    tunes=[-1, -1, -1, 0, 0, 0, -1, 0], extras=real_extras("Real Kick Dry", "Dilla Ghost Snare", "Real Conga", "Real Crash"))
+
+PR = "Pete Rock Style"
+kit(PR, "SP Soul Brother", ["Pete Rock SP Kick", "Pete Rock Crack Snare", "Dilla Clap", "Pete Rock Hat", "Pete Rock Open Hat", "Pete Rock Tambourine", "Mecca Rim", "Real Ride"], char=3, amount=80, glue=40, clip=30, vsize=30, human=25,
+    extras=real_extras("Real Kick Dry", "Real Snare Rimshot", "Real Conga", "Real Crash"))
+kit(PR, "Mecca Swing", ["Pete Rock SP Kick", "Real Snare Rimshot", "9th Clap Layer", "Pete Rock Hat", "Pete Rock Open Hat", "Pete Rock Tambourine", "Mecca Rim", "Real Ride Bell"], char=3, amount=90, glue=45, clip=35, vsize=25, human=25,
+    extras=real_extras("Real Kick Open", "Pete Rock Crack Snare", "Real Bongo", "Real Ride"))
+kit(PR, "Horn Loop Drums", ["Real Kick Dry", "Pete Rock Crack Snare", "Dilla Clap", "Pete Rock Hat", "Pete Rock Open Hat", "Real Conga", "Mecca Rim", "Real Crash"], char=3, amount=70, glue=35, vsize=40, human=25,
+    extras=real_extras("Pete Rock SP Kick", "Real Snare Tight", "Pete Rock Tambourine", "Real Ride"))
+
+AL = "Alchemist Style"
+kit(AL, "Dusty Fingers", ["Alc Dust Kick", "Alc Thud Snare", "Dilla Clap", "Alc Hat", "Alc Open Hat", "Real Conga", "Alc Side Stick", "Alc Dark Ride"], char=2, amount=80, glue=40, vsize=40, human=25,
+    extras=real_extras("Real Kick Open", "Real Snare Fat", "Real Bongo", "Real Crash"))
+kit(AL, "No Hats Alchemy", ["Alc Dust Kick", "Alc Thud Snare", "Alc Side Stick", "Alc Hat", "Alc Open Hat", "Real Tom Floor", "Alc Side Stick", "Alc Dark Ride"], char=6, amount=85, glue=45, clip=30, vsize=45, human=25,
+    levels=[0, 0, -4, -10, -8, 0, 0, -4], extras=real_extras("Real Kick Open", "Real Snare Fat", "Real Conga", "Real Crash"))
+kit(AL, "Rapture Room", ["Alc Dust Kick", "Real Snare Fat", "Dilla Clap", "Alc Hat", "Alc Open Hat", "Real Bongo", "Alc Side Stick", "Alc Dark Ride"], char=2, amount=75, glue=35, vsize=60, human=25,
+    tunes=[-2, -2, -2, 0, 0, -2, -2, 0], extras=real_extras("Real Kick Dry", "Alc Thud Snare", "Real Conga", "Real Ride Bell"))
+
+ML = "Madlib Style"
+kit(ML, "Beat Konducta", ["Madlib Crunch Kick", "Madlib Crunch Snare", "Dilla Clap", "Madlib Hat", "Madlib Open Hat", "Madlib Bongo", "Dilla Side Stick", "Real Ride"], char=6, amount=90, glue=40, clip=35, human=40,
+    extras=real_extras("Real Kick Dry", "Real Snare Rimshot", "Madlib Conga", "Real Crash"))
+kit(ML, "Quasimoto Tape", ["Madlib Crunch Kick", "Madlib Crunch Snare", "Dilla Clap", "Madlib Hat", "Madlib Open Hat", "Madlib Conga", "Knx Rim", "Real Ride Bell"], char=5, amount=90, glue=35, human=45,
+    tunes=[0, 1, 0, 0, 0, 0, 0, 0], extras=real_extras("Real Kick Open", "Dilla Ghost Snare", "Madlib Bongo", "Real Ride"))
+kit(ML, "Crate Loop 303", ["Madlib Crunch Kick", "Real Snare Tight", "Madlib Crunch Snare", "Madlib Hat", "Madlib Open Hat", "Madlib Bongo", "Dilla Side Stick", "Real Ride"], char=3, amount=85, glue=45, clip=40, human=40,
+    extras=real_extras("Real Kick Dry", "Real Snare Fat", "Madlib Conga", "Real Crash"))
+
+NW = "9th Wonder Style"
+kit(NW, "Little Brother Soul", ["9th Soul Kick", "9th Hard Snare", "9th Clap Layer", "9th Hat", "9th Open Hat", "Pete Rock Tambourine", "Side Stick", "Real Ride"], char=6, amount=45, glue=40, vsize=30, human=15,
+    extras=real_extras("Real Kick Dry", "Real Snare Tight", "Real Conga", "Real Crash"))
+kit(NW, "Fruity Chop", ["9th Soul Kick", "9th Hard Snare", "9th Clap Layer", "9th Hat", "9th Open Hat", "Real Conga", "Side Stick", "Real Ride Bell"], char=0, amount=0, glue=45, clip=30, vsize=25, human=10,
+    extras=real_extras("Real Kick Open", "Real Snare Rimshot", "Pete Rock Tambourine", "Real Crash"))
+kit(NW, "Jamla Clap Snare", ["9th Soul Kick", "9th Clap Layer", "9th Hard Snare", "9th Hat", "9th Open Hat", "Pete Rock Tambourine", "Side Stick", "Real Crash"], char=2, amount=55, glue=40, vsize=35, human=15,
+    extras=real_extras("Real Kick Dry", "Real Snare Fat", "Real Bongo", "Real Ride"))
+
+AB = "Apollo Brown Style"
+kit(AB, "Brick Knock", ["Apollo Brick Kick", "Apollo Thick Snare", "Dilla Clap", "Apollo Hat", "Apollo Open Hat", "Real Conga", "Side Stick", "Real Ride"], char=2, amount=85, glue=45, clip=35, vsize=35, human=20,
+    extras=real_extras("Real Kick Open", "Real Snare Fat", "Real Bongo", "Real Crash"))
+kit(AB, "Motor City Soul", ["Apollo Brick Kick", "Apollo Thick Snare", "9th Clap Layer", "Apollo Hat", "Apollo Open Hat", "Pete Rock Tambourine", "Mecca Rim", "Real Ride Bell"], char=3, amount=80, glue=45, clip=35, vsize=30, human=20,
+    extras=real_extras("Real Kick Dry", "Real Snare Rimshot", "Real Conga", "Real Ride"))
+kit(AB, "Heavy Dust", ["Apollo Brick Kick", "Real Snare Fat", "Dilla Clap", "Apollo Hat", "Apollo Open Hat", "Real Tom Floor", "Alc Side Stick", "Alc Dark Ride"], char=6, amount=85, glue=45, clip=30, vsize=40, human=20,
+    tunes=[-1, -2, -2, 0, 0, -1, -2, 0], extras=real_extras("Real Kick Open", "Apollo Thick Snare", "Real Bongo", "Real Crash"))
+
+KX = "Knxwledge Style"
+kit(KX, "Tape Warm", ["Knx Tape Kick", "Knx Soft Snare", "Dilla Clap", "Knx Hat", "Knx Open Hat", "Dilla Shaker", "Knx Rim", "Real Ride"], char=5, amount=80, glue=30, vsize=35, human=35,
+    extras=real_extras("Real Kick Dry", "Dilla Ghost Snare", "Real Bongo", "Real Ride Bell"))
+kit(KX, "Hud Dreams", ["Knx Tape Kick", "Knx Soft Snare", "Dilla Clap", "Knx Hat", "Knx Open Hat", "Real Conga", "Knx Rim", "Real Ride Bell"], char=5, amount=90, glue=30, vsize=45, human=40,
+    tunes=[-1, -1, -1, 0, 0, 0, 0, 0], extras=real_extras("Real Kick Open", "Real Snare Fat", "Dilla Shaker", "Real Ride"))
+kit(KX, "Soft Loop", ["Knx Tape Kick", "Dilla Ghost Snare", "Knx Soft Snare", "Knx Hat", "Knx Open Hat", "Dilla Shaker", "Knx Rim", "Real Ride"], char=6, amount=70, glue=30, vsize=40, human=35,
+    extras=real_extras("Real Kick Dry", "Real Snare Tight", "Real Bongo", "Real Crash"))
+
+ARTIST_TABS = ARTIST_TABS + (DL, PR, AL, ML, NW, AB, KX)
 
 # every kit again through the other machines, so any genre can sound vintage or modern
 MACHINES = [("SP-1200", 3, 80), ("MPC60", 2, 80), ("Cassette", 5, 80), ("Vinyl", 6, 80), ("Modern", 7, 60), ("LinnDrum", 4, 70)]

@@ -493,6 +493,34 @@ for name, kw in [("Growl Riser", dict(**mods((1, 13, 35), (4, 19, 60)), ma=3000,
                  ("Wide Growl", dict(o1voices=7, o1spread=100, width=170, **mods((1, 13, 35)))), ("Envelope Growl", dict(**mods((4, 13, 40), (4, 16, 30)), ma=2, md=180, ms=0))]:
     add("Growl", name, H(WOB, kw))
 
+# ================================================================ Mike Dean: the Moog leads, screaming solos and
+# synth-plus-808 low end of his records (Travis Scott, Kanye, The Weeknd outros): saws through a driven ladder filter,
+# long glides, delayed vibrato on the wheel, tape echo and big rooms
+DEAN = dict(LEAD, o1wave=2, o2wave=2.4, o2level=70, o2oct=2, o2fine=9, ftype=0, cutoff=2400, res=28, fdrive=35, fenv=22,
+            fa=3, fd=520, fs=45, keytrack=65, aa=6, ad=900, **{"as": 92}, ar=420, glidemode=1, glide=120, glideshape=0,
+            trigger=1, dirttype=0, dirt=25, basskeep=90, dirttone=60, dmix=28, ddiv=7, dfb=42, vmix=24, vsize=72, drift=22,
+            l2rate=5.2, l2shape=0, ma=900, md=10, ms=100, mr=400)
+DEAN_VIB = ((8, 1, 1.6), None)               # mod wheel: a wide singing vibrato
+def dvib(amt=1.0):                            # a little vibrato always (LFO 2 -> pitch), more on the wheel
+    return mods(DEAN_VIB[0], (2, 1, amt))
+add("Mike Dean", "Dean Solo Lead", H(DEAN, **dvib()))
+add("Mike Dean", "Outro Scream", H(DEAN, cutoff=1900, res=55, fenv=38, dirttype=0, dirt=45, basskeep=95, glide=140, dmix=34, dfb=50, vmix=30, vsize=85, **dvib(1.2)))
+add("Mike Dean", "Moog Guitar Solo", H(DEAN, o2wave=3, o2level=60, dirttype=3, dirt=55, basskeep=95, dirttone=70, cutoff=3200, res=20, glide=90, ddiv=9, dmix=30, **dvib(1.3)))
+add("Mike Dean", "Astroworld Sweep", H(DEAN, cutoff=700, res=45, fenv=10, **mods(DEAN_VIB[0], (1, 13, 30)), l1shape=0, l1sync=1, l1div=12, vmix=32, vsize=85))
+add("Mike Dean", "Prophet Brass Lead", H(DEAN, o2wave=3, o2oct=2, o2fine=12, o2level=80, ftype=0, cutoff=900, res=15, fenv=45, fa=90, fd=700, fs=55, aa=25, **dvib(0.8)))
+add("Mike Dean", "Long Glide Lead", H(DEAN, glide=320, glideshape=1, dmix=30, vmix=28, **dvib(1.1)))
+add("Mike Dean", "Space Choir Lead", H(DEAN, o1wave=1.2, o2wave=2, o2level=55, ftype=8, cutoff=1500, res=40, chorus=45, chrate=0.4, chdepth=60, vmix=40, vsize=90, **dvib(1.0)))
+add("Mike Dean", "Wah Wheel Lead", H(DEAN, ftype=3, cutoff=900, res=55, **mods((8, 13, 36), (2, 1, 0.8)), dirttype=0, dirt=40))
+add("Mike Dean", "Tape Echo Lead", H(DEAN, dmix=42, dfb=62, ddiv=7, pingpong=1, vmix=22, **dvib(1.0)))
+add("Mike Dean", "Pitch Dive Lead", H(DEAN, **mods(DEAN_VIB[0], (4, 1, -25), (2, 1, 0.8)), ma=1, md=900, ms=0, mr=200, dmix=30))
+add("Mike Dean", "Sunrise Saw Stack", H(DEAN, o1voices=5, o1detune=18, o1spread=70, o2voices=3, o2detune=22, o2spread=80, width=150, cutoff=3000, res=15, chorus=30, **dvib(0.8)))
+add("Mike Dean", "Dean Moog Bass", H(MOOG, cutoff=260, res=35, fenv=50, fdrive=40, glidemode=2, glide=80, trigger=1, dirttype=0, dirt=35, basskeep=90, subboost=25, sublevel=40))
+add("Mike Dean", "Rodeo Synth Bass", H(MOOG, o1oct=1, cutoff=420, res=25, fenv=35, glidemode=2, glide=110, dirttype=1, dirt=45, basskeep=85, sublevel=55, subwave=0, suboct=1, monobelow=180))
+add("Mike Dean", "Moog Layered 808", p808(3000, 10, o2wave=2, o2level=30, o2oct=2, ftype=0, cutoff=620, res=20, fenv=18, keytrack=30, lowkeep=85,
+                                          dirttype=0, dirt=45, basskeep=70, glidemode=2, glide=120))
+add("Mike Dean", "Distorted Dean 808", p808(3400, 12, dirttype=0, dirt=70, basskeep=50, dirttone=70, glidemode=1, glide=150, glideshape=1, vmix=8, vsize=60))
+add("Mike Dean", "Hendrix Fuzz Synth", H(DEAN, dirttype=3, dirt=70, basskeep=100, dirttone=80, cutoff=2800, res=15, fenv=10, glide=80, dmix=24, **dvib(1.3)))
+
 # volumes are measured and filled in by tools/haze_level.py (same loudness across every preset)
 HAZE_VOLUME = {}
 try:

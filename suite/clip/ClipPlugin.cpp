@@ -38,7 +38,7 @@ public:
         return q;
     }
     void prepareToPlay(double sr, int) override { dsp.set(params()); dsp.prepare(sr); lat = dsp.latency(); setLatencySamples(lat); }
-    void processBlock(juce::AudioBuffer<float>& buf, juce::MidiBuffer&) override {
+    void processAudio(juce::AudioBuffer<float>& buf, juce::MidiBuffer&) override {
         juce::ScopedNoDenormals nd;
         const int n = buf.getNumSamples(), ch = juce::jmin(2, getTotalNumInputChannels());
         for (int c = getTotalNumInputChannels(); c < getTotalNumOutputChannels(); c++) buf.clear(c, 0, n);

@@ -127,7 +127,7 @@ struct Adsr {
         switch (stage) {
             case attack: v = aB + v * aC; if (v >= 1) { v = 1; stage = decay; } break;
             case decay: v = dB + v * dC; if (v <= s) { v = s; stage = sustain; } break;
-            case sustain: v = s; break;
+            case sustain: v += (s - v) * 0.004; break;   // glides to a new sustain level instead of stepping
             case release: v = rB + v * rC; if (v <= 1e-5) { v = 0; stage = idle; } break;
             default: break;
         }
@@ -198,7 +198,13 @@ public:
         limGain = 1; limAtt = std::exp(-1.0 / (0.001 * sr)); ctl = 0; fxCounter = 0;
         updateFx(true);
     }
-    void set(const HazeParams& np) { p = np; }
+    void set(const HazeParams& np) {
+        // a different filter or dirt type brings in a stage that sat idle: clear what it held from before (the host fades
+        // the output around the switch), so it starts from silence instead of bursting
+        if (np.fType != p.fType) { for (auto& l : lad) l.reset(); for (auto& s : svf) s.reset(); for (auto& c : vow) for (auto& s : c) s.reset(); for (auto& d : combLine) d.prepare(combSize); combDamp = {}; }
+        if (np.dirtType != p.dirtType) { crushHold = {}; crushPh = {}; }
+        p = np;
+    }
     void setTransport(double ppq, double bpmNow, bool playing) { hostPpq = ppq; bpm = clampv(bpmNow, 20.0, 999.0); hostPlaying = playing; }
 
     // MIDI (offset = sample position in the next block)
@@ -276,15 +282,21 @@ private:
         accentLevel = accentOn ? 1.0 : 0.0;
         if (retrig) {
             velocity = vel; noteRandom = rng.next();
-            amp.gateOn(); fEnv.gateOn(); mEnv.gateOn();
-            penvT = 0;
-            if (!sounding || amp.v < 0.02) resetPhases();
+            if (p.phaseReset && amp.v >= 0.001) {
+                // a hit that should start from the top of the wave, over a tail that is still sounding: fade the tail out
+                // over 1 ms first, then restart (resetting the wave under a sounding tail would click)
+                startPending = true; releasePending = false; declickG = 1;
+            } else {
+                if (amp.v < 0.001) resetPhases();
+                amp.gateOn(); fEnv.gateOn(); mEnv.gateOn();
+                penvT = 0;
+            }
             if (p.lfo1.retrig) lfoPh[0] = 0;
             if (p.lfo2.retrig) lfoPh[1] = 0;
         }
         sounding = true; hasPlayed = true;
     }
-    void voiceRelease() { amp.gateOff(); fEnv.gateOff(); mEnv.gateOff(); sounding = false; }
+    void voiceRelease() { if (startPending) releasePending = true; amp.gateOff(); fEnv.gateOff(); mEnv.gateOff(); sounding = false; }
     void resetPhases() {
         if (!p.phaseReset) return;
         for (int o = 0; o < 2; o++) for (int v = 0; v < kMaxVoices; v++) ph[o][(size_t)v] = v == 0 ? 0.0 : hz::frac(v * 0.6180339887 + o * 0.25);
@@ -442,7 +454,8 @@ private:
         dG = (gT - gNow) * inv; dAmpMod = (ampModT - ampModNow) * inv;
         for (int o = 0; o < 2; o++) for (int v = 0; v < nVoices[o]; v++) dInc[o][(size_t)v] = (incT[o][(size_t)v] - inc[o][(size_t)v]) * inv;
         dSubInc = (subInc - subIncNow) * inv;
-        if (!primed) { gNow = gT; ampModNow = ampModT; for (int o = 0; o < 2; o++) for (int v = 0; v < kMaxVoices; v++) inc[o][(size_t)v] = incT[o][(size_t)v]; subIncNow = subInc; dG = dAmpMod = dSubInc = 0; for (auto& a : dInc) a.fill(0); primed = true; }
+        ampEase = 1 - std::exp(-1.0 / (0.0015 * fs));
+        if (!primed) { gNow = gT; ampModNow = ampModS = ampModT; for (int o = 0; o < 2; o++) for (int v = 0; v < kMaxVoices; v++) inc[o][(size_t)v] = incT[o][(size_t)v]; subIncNow = subInc; dG = dAmpMod = dSubInc = 0; for (auto& a : dInc) a.fill(0); primed = true; }
         ui.cutoffHz = cutHz; vowelDirty = true;
         dirtGain = dbToGain(dirtT * 36.0); dirtNorm = 1.0 / (0.4 + 0.6 * std::sqrt(dirtGain));
     }
@@ -529,7 +542,18 @@ private:
             yL = dirtStage(0, yL); yR = stereo ? dirtStage(1, yR) : yL;
         }
         // amp
-        const double a = amp.next() * ampModNow;
+        ampModS += (ampModNow - ampModS) * ampEase;   // velocity and amp modulation eased over ~1.5 ms: a new velocity never steps
+        double dk = 1;
+        if (startPending) {   // the 1 ms fade before a restart (see voiceOn)
+            declickG -= 1.0 / (0.001 * fs);
+            if (declickG <= 0) {
+                declickG = 1; startPending = false;
+                resetPhases(); amp.v = 0; amp.gateOn(); fEnv.gateOn(); mEnv.gateOn(); penvT = 0;
+                if (releasePending) { amp.gateOff(); fEnv.gateOff(); mEnv.gateOff(); releasePending = false; }
+                dk = 0;
+            } else dk = declickG;
+        }
+        const double a = amp.next() * ampModS * dk;
         double gl = a, gr = a;
         if (std::abs(panT) > 1e-4) { gl *= std::cos((panT + 1) * kPi / 4) * 1.41421356; gr *= std::sin((panT + 1) * kPi / 4) * 1.41421356; }
         outL = yL * gl * 0.85; outR = yR * gr * 0.85;
@@ -601,7 +625,7 @@ private:
 
     // ------------------------------------------------ effects at the host rate
     void updateFx(bool force) {
-        if (!force && ++fxCounter < 8) return;
+        if (!force && ++fxCounter < 1) return;   // every block: settling in eight-block steps made the EQ zipper
         fxCounter = 0;
         for (int c = 0; c < 2; c++) {
             eq[c][0].set(Svf::lowShelf, sr, p.eqLowHz, 0.7, p.eqLow);
@@ -624,8 +648,9 @@ private:
     }
     void effects(float* L, float* R, int n) {
         updateFx(false);
-        const bool eqOn = std::abs(p.eqLow) > 0.01 || std::abs(p.eqMid) > 0.01 || std::abs(p.eqHigh) > 0.01;
-        const bool boostOn = p.subBoost > 0.001 || p.harmonics > 0.001;
+        // the EQ and the sub boost always run (flat at zero): switching them in when a knob leaves zero would start them
+        // from stale state
+        const bool eqOn = true, boostOn = true;
         for (int i = 0; i < n; i++) {
             double x[2] = { L[i], R[i] };
             for (int c = 0; c < 2; c++) {
@@ -641,16 +666,19 @@ private:
         }
         float* ch[2] = { L, R };
         if (p.comp > 0.001) comp.process(ch, 2, n);
-        if (p.chorus > 0.001) {
+        {   // the chorus line always listens (so turning Chorus up never plays stale audio) and its amount glides
+            const double ease = 1 - std::exp(-1.0 / (0.02 * sr));
             for (int i = 0; i < n; i++) {
                 chorusPh = hz::frac(chorusPh + p.chorusRate / sr);
+                chorusAmt += (p.chorus - chorusAmt) * ease;
                 for (int c = 0; c < 2; c++) {
                     const double hi = chorusSplit[c].process(c == 0 ? L[i] : R[i]);
                     chorusLine[c].push((float)hi);
+                    if (chorusAmt < 1e-5) continue;
                     const double m = std::sin(2 * kPi * (chorusPh + c * 0.25));
                     const double d = (0.012 + 0.006 * p.chorusDepth * m) * sr;
                     const double wet = chorusLine[c].read(d);
-                    (c == 0 ? L[i] : R[i]) += (float)(wet * p.chorus * 0.8);
+                    (c == 0 ? L[i] : R[i]) += (float)(wet * chorusAmt * 0.8);
                 }
             }
         }
@@ -710,7 +738,7 @@ private:
         for (auto& c : eq) for (auto& f : c) f.reset();
         amp = {}; fEnv = {}; mEnv = {};
         lowState[0].set(fs, 120); lowState[1].set(fs, 120); dc[0].set(fs, 5); dc[1].set(fs, 5); toneLp[0].set(fs, 12000); toneLp[1].set(fs, 12000);
-        primed = false; sounding = false; hasPlayed = false; pitchNow = targetPitch = 48;
+        primed = false; sounding = false; hasPlayed = false; pitchNow = targetPitch = 48; startPending = releasePending = false; declickG = 1;
         subPh = 0; brown = pk0 = pk1 = pk2 = pk3 = 0; lfoPh = { 0, 0 };
         waveNow = { p.osc1.wave, p.osc2.wave }; lvlNow = { p.osc1.level, p.osc2.level }; subLvl = p.subLevel; noiseLvl = p.noiseLevel;
     }
@@ -734,9 +762,9 @@ private:
     double pk0 = 0, pk1 = 0, pk2 = 0, pk3 = 0, brown = 0;
     bool stereo = false, primed = false;
     // filter / dirt
-    double driveComp = 1, cutHz = 1000, gT = 0.1, gNow = 0.1, dG = 0, resT = 0, fDriveT = 1, dirtT = 0, ampModT = 1, ampModNow = 1, dAmpMod = 0, panT = 0;
+    double driveComp = 1, cutHz = 1000, gT = 0.1, gNow = 0.1, dG = 0, resT = 0, fDriveT = 1, dirtT = 0, ampModT = 1, ampModNow = 1, dAmpMod = 0, ampModS = 1, ampEase = 0.01, declickG = 1, panT = 0; bool startPending = false, releasePending = false;
     std::array<hz::Ladder, 2> lad; std::array<hz::Svf2, 2> svf; std::array<std::array<hz::Svf2, 3>, 2> vow;
-    std::array<DelayLine, 2> combLine; std::array<double, 2> combDamp{}; int combSize = 1;
+    std::array<DelayLine, 2> combLine; std::array<double, 2> combDamp{}; int combSize = 1; double chorusAmt = 0;
     std::array<hz::OnePole, 2> lowState, toneLp, dc; std::array<double, 2> crushPh{}, crushHold{};
     int ctl = 0; bool vowelDirty = true; std::array<double, 3> vowG{}; double dirtGain = 1, dirtNorm = 1;
     // pattern

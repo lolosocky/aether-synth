@@ -165,7 +165,8 @@ public:
     void process(float* L, float* R, int n) {
         for (int i = 0; i < n; i++) { L[i] = 0; R[i] = 0; }
         if (!lib) return;
-        const double atk = 1.0 / std::max(1.0, st.attackMs * 0.001 * sr);
+        // at least half a millisecond: recordings are trimmed to the strike and can start mid-wave, which would click
+        const double atk = 1.0 / std::max(1.0, std::max(st.attackMs, 0.5) * 0.001 * sr);
         const double xr = 1.0 / std::max(1.0, 0.05 * sr);
         const double glideDur = std::max(1.0, st.glideMs * 0.001 * sr);
         const double exprGain = 0.18 + 0.82 * expr;
@@ -320,7 +321,7 @@ private:
                 v.legatoIn = true; v.legatoRate = 1.0 / std::max(1.0, st.glideMs * 0.001 * sr); v.env = 0;
                 v.glideFrom = (double)(lastNote - note); v.glideOffset = v.glideFrom; v.glideTarget = 0; v.gliding = true; v.delay = 0;
             } else {
-                v.env = st.attackMs <= 1.5 ? 1.0 : 0.0;
+                v.env = 0.0;
                 if (st.scoop > 0.01 && z->kind == smp::Loop) { v.scoopAmt = st.scoop * 2.5; v.scoopT = 0; }
             }
             v.vibDepth = z->kind == smp::Loop ? clampv(st.vibrato, 0.0, 1.0) : 0.0;

@@ -49,7 +49,7 @@ public:
         colLen = juce::jmax(16, juce::roundToInt(sr * 0.0025)); colCount = 0; col = {}; fallbackPpq = 0;
     }
     void reset() override { dsp.reset(); }
-    void processBlock(juce::AudioBuffer<float>& buf, juce::MidiBuffer&) override {
+    void processAudio(juce::AudioBuffer<float>& buf, juce::MidiBuffer&) override {
         juce::ScopedNoDenormals nd;
         const int n = buf.getNumSamples(), ch = juce::jmin(2, getTotalNumInputChannels());
         for (int c = getTotalNumInputChannels(); c < getTotalNumOutputChannels(); c++) buf.clear(c, 0, n);

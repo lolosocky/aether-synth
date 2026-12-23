@@ -11,6 +11,7 @@
 // Plain C++ (no JUCE) so it can be tested on its own.
 #pragma once
 #include "Common.h"
+#include "Sampler.h"
 #include "Delay.h"
 #include "Reverb.h"
 #include <random>
@@ -18,6 +19,7 @@
 namespace lgn {
 
 struct GuitarParams {
+    int source = 0;          // 0 the modelled string; recordings (when the sample pack is loaded): 1 clean electric, 2 nylon
     // play
     int mode = 0;            // 0 Strum (chords strummed), 1 Keys (no strum), 2 Legato (mono, slides); every key always sounds
     double strumMs = 35;     // time from the first to the last of six strings
@@ -63,6 +65,9 @@ public:
     void prepare(double rate) {
         sr = rate;
         for (auto& v : voices) v.prepare(sr);
+        for (auto& g : ghosts) { g.prepare(sr); g.active = false; }
+        smp.prepare(sr);
+        fxEase = 1 - std::exp(-1.0 / (0.02 * sr));
         for (int c = 0; c < 2; c++) { for (auto& m : bodyModes[c]) m.reset(); pickupF[c].reset(); lowCut[c].reset(); ampHp[c].reset(); ampDc[c].reset(); for (auto& t : tone[c]) t.reset(); for (auto& f : cabF[c]) f.reset(); ageLp[c].reset(); os[c].reset(); chorusLine[c].prepare((int)(0.05 * sr) + 8); }
         excScratch.assign((size_t)(sr / 20) + 8, 0.0);
         events.reserve(4096); incoming.reserve(1024);
@@ -75,6 +80,10 @@ public:
     void set(const GuitarParams& np) {
         if (np.body != p.body || np.bodySize != p.bodySize || np.pickup != p.pickup || np.amp != p.amp || np.bassDb != p.bassDb || np.midDb != p.midDb ||
             np.trebleDb != p.trebleDb || np.cab != p.cab || np.age != p.age) filtersDirty = true;
+        // switching the body, pickup, amp or cab brings in stages that sat idle: clear what they held from before
+        // (the host fades the output around the switch), so they start from silence instead of bursting
+        if (np.body != p.body || np.pickup != p.pickup || np.amp != p.amp || np.cab != p.cab)
+            for (int c = 0; c < 2; c++) { for (auto& m : bodyModes[c]) m.reset(); pickupF[c].reset(); ampHp[c].reset(); ampDc[c].reset(); for (auto& t : tone[c]) t.reset(); for (auto& f : cabF[c]) f.reset(); os[c].reset(); }
         p = np;
     }
     const GuitarParams& params() const { return p; }
@@ -90,10 +99,10 @@ public:
         while (n > hi) n -= 12;
         return n;
     }
-    void allNotesOff() { for (auto& v : voices) v.release(); events.clear(); }
+    void allNotesOff() { for (auto& v : voices) v.release(); smp.allOff(); events.clear(); }
     void pitchBend(double minus1to1) { bendTarget = minus1to1; }
     void modWheel(double v01) { mod = v01; }
-    void sustainPedal(bool down) { sustain = down; if (!down) for (auto& v : voices) if (v.held && !v.keyDown) { v.held = false; v.release(); } }
+    void sustainPedal(bool down) { sustain = down; smp.setPedal(down); if (!down) for (auto& v : voices) if (v.held && !v.keyDown) { v.held = false; v.release(); } }
 
     // Renders n samples, stereo, adding into out (cleared by the caller).
     void process(float* outL, float* outR, int n) {
@@ -101,21 +110,35 @@ public:
         if (filtersDirty) updateFilters();
         const double volT = dbToGain(p.volumeDb);
         const double ampIn = dbToGain(p.amp == 0 ? 0 : p.driveDb), ampOut = dbToGain(p.ampVolDb) * ampMakeup();
+        const bool rec = sampled();
+        if (rec) {
+            SamplerSettings st;
+            st.attackMs = 1; st.releaseMs = std::max(40.0, p.releaseS * 1000.0 * (1 - 0.8 * clampv(p.mute, 0.0, 1.0)));
+            st.velSens = p.velSense; st.legato = p.mode == 2; st.glideMs = std::max(20.0, p.glideMs);
+            st.humanize = p.humanize * 0.6; st.fold = true;
+            st.members = { SamplerMember{ p.source - 1 } };
+            smp.set(st);
+        }
         for (int i = 0; i < n; i++, now++) {
             dispatchEvents();
             // control-rate updates every 16 samples
-            if ((now & 15) == 0) controlUpdate();
+            if ((now & 15) == 0) { controlUpdate(); smp.setBend(bendSemis()); }
             double l = 0, r = 0;
             for (auto& v : voices) if (v.active) v.render(l, r);
+            for (auto& g : ghosts) if (g.active) g.render(l, r);
+            {   // the recordings keep playing out after a switch back to the model, so always render them
+                float sl = 0, srr = 0; smp.process(&sl, &srr, 1);
+                l += sl * kRecGain; r += srr * kRecGain;
+            }
             double ch[2] = { l, r };
             for (int c = 0; c < 2; c++) {
                 double x = ch[c];
-                // body resonances (acoustic) and pickup response (electric)
-                if (p.body > 0 && p.bodyAmt > 0) {
+                // body resonances (acoustic) and pickup response (electric); the recordings already have both
+                if (!rec && p.body > 0 && p.bodyAmt > 0) {
                     double res = 0; for (int m = 0; m < kModes; m++) res += bodyModes[c][(size_t)m].process(x) * modeGain[(size_t)m];
                     x = x * (1 - 0.45 * p.bodyAmt) + res * p.bodyAmt * bodyNorm;
                 }
-                if (p.pickup > 0) x = pickupF[c].process(x) * pickupGain;
+                if (!rec && p.pickup > 0) x = pickupF[c].process(x) * pickupGain;
                 x = lowCut[c].process(x);
                 // amp: drive (2x oversampled), tone stack, cab
                 if (p.amp > 0) {
@@ -129,21 +152,25 @@ public:
                 if (p.cab > 0) for (int k = 0; k < 4; k++) x = cabF[c][(size_t)k].process(x);
                 ch[c] = x;
             }
-            // chorus: two modulated taps, opposite phase on each side
-            if (p.chorus > 0.001) {
-                chorusPh += p.chorusHz / sr; if (chorusPh >= 1) chorusPh -= 1;
-                for (int c = 0; c < 2; c++) {
-                    chorusLine[c].push((float)ch[c]);
+            // chorus: two modulated taps, opposite phase on each side. The line always listens and the amount glides,
+            // so turning it up never plays stale audio
+            chorusPh += p.chorusHz / sr; if (chorusPh >= 1) chorusPh -= 1;
+            chAmt += (p.chorus - chAmt) * fxEase;
+            for (int c = 0; c < 2; c++) {
+                chorusLine[c].push((float)ch[c]);
+                if (chAmt > 1e-5) {
                     const double d = (0.007 + 0.0035 * std::sin(2 * kPi * (chorusPh + c * 0.5))) * sr;
-                    ch[c] = ch[c] * (1 - 0.35 * p.chorus) + chorusLine[c].read(d) * 0.7 * p.chorus;
+                    ch[c] = ch[c] * (1 - 0.35 * chAmt) + chorusLine[c].read(d) * 0.7 * chAmt;
                 }
             }
-            // age: tape wobble, dull top, a little hiss
-            if (p.age > 0.001) {
-                agePh += 0.9 / sr; if (agePh >= 1) agePh -= 1;
-                for (int c = 0; c < 2; c++) {
-                    ch[c] = ageLp[c].process(ch[c]);
-                    ch[c] = std::tanh(ch[c] * (1 + p.age)) / (1 + p.age * 0.6) + p.age * 0.0025 * (rand01() * 2 - 1);
+            // age: tape wobble, dull top, a little hiss (its filter always runs; the amount glides in)
+            agePh += 0.9 / sr; if (agePh >= 1) agePh -= 1;
+            ageAmt += (p.age - ageAmt) * fxEase;
+            for (int c = 0; c < 2; c++) {
+                const double lp = ageLp[c].process(ch[c]);
+                if (ageAmt > 1e-5) {
+                    const double aged = std::tanh(lp * (1 + ageAmt)) / (1 + ageAmt * 0.6) + ageAmt * 0.0025 * (rand01() * 2 - 1);
+                    ch[c] += (aged - ch[c]) * std::min(1.0, ageAmt / 0.02);
                 }
             }
             const double g = volS.next(volT) * 2.0;   // +6 dB: puts a strummed chord around -6 dBFS peak at the default volume
@@ -162,9 +189,24 @@ public:
         }
     }
 
+    // The recordings for Source = Clean Electric (from the sample pack, loaded off the audio thread).
+    void setLibrary(std::shared_ptr<const SamplerLibrary> l) { smp.setLibrary(std::move(l)); }
+    bool sampled() const { auto l = smp.library(); return p.source >= 1 && l && l->hasInst(p.source - 1); }
+    // the string a note would most likely be played on (for the display): the highest one it can be fretted on
+    int stringFor(int note) const {
+        const auto& t = tunings()[(size_t)clampv(p.tuning, 0, (int)tunings().size() - 1)];
+        for (int st = 5; st >= 0; st--) if (note >= t.open[st]) return st;
+        return 0;
+    }
+
     // For the display: what each voice is playing and how loud it is.
     int voiceViews(VoiceView* out) const {
         int k = 0;
+        if (sampled()) {   // the recordings: one entry per sounding key
+            std::array<float, 128> lv{}; smp.sounding(lv);
+            for (int nn = 0; nn < 128 && k < kVoices; nn++) if (lv[(size_t)nn] > 0.01f) out[k++] = { nn, stringFor(nn), lv[(size_t)nn] };
+            return k;
+        }
         for (auto& v : voices) if (v.active && v.note >= 0) out[k++] = { v.note, v.string, (float)std::min(1.0, v.level * 3) };
         return k;
     }
@@ -204,7 +246,7 @@ public:
         std::vector<float> exc; int excLen = 0, excPos = 0; std::vector<float> noise; int noiseLen = 0, noisePos = 0;
         bool active = false, keyDown = false, held = false, releasing = false;
         int note = -1, string = 0; double freq = 110, freqTarget = 110, level = 0, velocity = 0.8, pan = 0;
-        double dampDip = 1, releaseMul = 1, age = 0;
+        double dampDip = 1, releaseMul = 1, age = 0, fadeGain = 1, fadeStep = 0;   // fadeStep > 0: a cut-off note fading out
         double sr = 48000; uint64_t startTime = 0;
         // per-note settings copied from the engine
         double decayS = 4, brightHz = 5000, stiffA = 0, pickupPos = 0, pickupAmt = 0, detuneRatio = 1, course2Gain = 0, course2Pan = 0, glideCoef = 1;
@@ -249,7 +291,11 @@ public:
                 y2 *= course2Gain;
             }
             double pn = 0; if (noisePos < noiseLen) pn = noise[(size_t)noisePos++];
-            const double s1 = y1 + pn, s2 = y2;
+            double s1 = y1 + pn, s2 = y2;
+            if (fadeStep > 0) {   // a note that was cut off: fade it rather than stop it dead
+                fadeGain -= fadeStep; if (fadeGain <= 0) { fadeGain = 0; active = false; note = -1; }
+                s1 *= fadeGain; s2 *= fadeGain;
+            }
             // equal-power pans
             const double p1 = (pan + 1) * 0.25 * kPi, p2 = (course2Pan + 1) * 0.25 * kPi;
             l += s1 * std::cos(p1) + s2 * std::cos(p2); r += s1 * std::sin(p1) + s2 * std::sin(p2);
@@ -322,6 +368,7 @@ private:
     void dispatchEvents() {
         while (!events.empty() && events.front().time <= now) {
             const Event e = events.front(); events.erase(events.begin());
+            if (sampled()) { if (e.kind == Event::on) smp.noteOn(e.note, e.vel); else smp.noteOff(e.note); continue; }
             if (e.kind == Event::on) startNote(e.note, e.vel, e.stringHint);
             else stopNote(e.note);
         }
@@ -368,7 +415,12 @@ private:
         v->course2Pan = clampv((v->string - 2.5) / 2.5 * spread * 0.5 + (p.course == 1 ? spread : 0.0), -1.0, 1.0);
         v->glideCoef = legatoSlide ? std::exp(-1.0 / (std::max(1.0, p.glideMs) * 0.001 * sr)) : 0.0;
         v->freqTarget = f; if (!legatoSlide) v->freq = f;
+        if (choke && v->level > 1e-4) {   // the string being taken is still sounding: hand it to a ghost that fades it out over 4 ms
+            Voice* g = &ghosts[0]; for (auto& x : ghosts) if (!x.active || x.fadeGain < g->fadeGain) g = &x;
+            *g = *v; g->fadeGain = 1; g->fadeStep = 1.0 / (0.004 * sr); g->excPos = g->excLen; g->noisePos = g->noiseLen;
+        }
         if (!v->active || choke) { for (auto& c : v->course) c.clear(); }
+        v->fadeGain = 1; v->fadeStep = 0;
         v->retune();
         v->active = true;
         if (legatoSlide) { v->excLen = v->excPos = 0; v->dampDip = 0.97; return; }   // slide/hammer: no new pluck
@@ -424,13 +476,17 @@ private:
         // normalise the burst so every note starts at a similar level
         double pk = 1e-9; for (int i = 0; i < len; i++) pk = std::max(pk, (double)std::abs(v.exc[(size_t)i]));
         for (int i = 0; i < len; i++) v.exc[(size_t)i] = (float)(v.exc[(size_t)i] / pk * amp * 0.5);
+        // the burst must start and end at zero: removing its mean leaves it offset, and a step there is a click.
+        // A quarter-millisecond taper at each end keeps the pick sharp without the step.
+        { const int t = std::max(2, std::min(len / 6, (int)(0.00025 * sr)));
+          for (int i = 0; i < t; i++) { const double g = 0.5 - 0.5 * std::cos(kPi * (i + 0.5) / t); v.exc[(size_t)i] *= (float)g; v.exc[(size_t)(len - 1 - i)] *= (float)g; } }
         v.excLen = len; v.excPos = 0;
         // pick noise: a short scrape outside the string loop
         const int nl = std::min((int)v.noise.size(), (int)(sr * (p.pick == 0 ? 0.006 : 0.01)));
         double hp = 0, prev = 0;
         for (int i = 0; i < nl; i++) {
             const double nz = rand01() * 2 - 1; hp = 0.7 * (hp + nz - prev); prev = nz;
-            v.noise[(size_t)i] = (float)(hp * std::exp(-6.0 * i / nl) * p.pickNoise * 0.12 * velB * (p.pick == 0 ? 1.0 : 0.5));
+            v.noise[(size_t)i] = (float)(hp * std::exp(-6.0 * i / nl) * std::min(1.0, i / (0.0001 * sr + 1)) * p.pickNoise * 0.12 * velB * (p.pick == 0 ? 1.0 : 0.5));
         }
         v.noiseLen = nl; v.noisePos = 0;
     }
@@ -513,7 +569,9 @@ private:
     }
 
     GuitarParams p; double sr = 48000;
-    std::array<Voice, kVoices> voices;
+    std::array<Voice, kVoices> voices; std::array<Voice, 4> ghosts;
+    double chAmt = 0, ageAmt = 0, fxEase = 0.001;
+    SamplerEngine smp; static constexpr double kRecGain = 0.28;   // the recordings, level-matched to the modelled string (-11 dB)
     std::vector<Event> events; std::vector<Incoming> incoming;
     uint64_t now = 0; bool alternate = false, sustain = false; double handFret = 3, bendTarget = 0, mod = 0, vibPh = 0;
     Smooth bendS, volS;

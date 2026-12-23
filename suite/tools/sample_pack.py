@@ -6,13 +6,15 @@
   - Versilian Community Sample Library (Versilian Studios)        https://github.com/sgossner/VCSL
   - Growlybass (Karoryfer Lecolds)                                https://github.com/sfzinstruments/karoryfer.growlybass
   - Picked Bass YR (FreePats, Andrea Biasior)                     https://freepats.zenvoid.org
+  - Electric Guitar FSBS clean (FreePats)                          https://freepats.zenvoid.org/ElectricGuitar/clean-electric-guitar.html
+  - Spanish Classical Guitar (FreePats)                            https://freepats.zenvoid.org/Guitar/acoustic-guitar.html
 
 The processing (trim to the onset, measure the real pitch, even out levels between notes keeping the dynamic layers,
 seamless loops for sustains with the player's own release kept as a tail) is LGN Brass's: see brass_samples.py.
 
 Pack: 8-byte magic, u32 version, u32 json length, json {insts, arts, zones}, then Ogg Vorbis files back to back.
 
-usage: sample_pack.py PACK OUT_FILE      (PACK: strings, woodwinds, mallets, bass, keys)
+usage: sample_pack.py PACK OUT_FILE      (PACK: strings, woodwinds, mallets, bass, keys, fret)
 Source folders come from the environment: VSCO, VCSL, GROWLY, PICKBASS (defaults under ~/sgossner and ~/srcs).
 """
 import sys, os, re, glob, json, struct, subprocess, tempfile
@@ -28,6 +30,9 @@ ROOTS = {
     'growly': os.environ.get('GROWLY', '/home/claude/srcs/growly/Growlybass'),
     'synth': os.environ.get('LGNSYNTH', '/home/claude/srcs/synth'),   # rendered by synth_mallets.py
     'pickbass': os.environ.get('PICKBASS', '/home/claude/srcs/freepats/PickedBassYR/PickedBassYR SFZ+FLAC-20190930/samples/pick'),
+    # FSBS clean electric guitar, its files renamed NOTE_sSTRING_(soft|loud)_TAKE so the two dynamics read as layers
+    'fsbs': os.environ.get('FSBS', '/home/claude/srcs/fsbs/named'),
+    'nylon': os.environ.get('NYLON', '/home/claude/srcs/nylon/x/SpanishClassicalGuitar-SFZ+FLAC-20190618/samples'),
 }
 NOTES = {'C': 0, 'C#': 1, 'DB': 1, 'D': 2, 'D#': 3, 'EB': 3, 'E': 4, 'F': 5, 'F#': 6, 'GB': 6, 'G': 7, 'G#': 8, 'AB': 8,
          'A': 9, 'A#': 10, 'BB': 10, 'B': 11}
@@ -234,6 +239,14 @@ PACKS = {
             'Pick Bass': {'Sustain': [S('pickbass', '.', 'hold', 1, maxlen=6)]},
             'Upright Bass': {'Sustain': [S(VS, 'Strings/Solo Contrabass/Pizz', 'hold', 2, maxlen=5)]},
             'Bowed Bass': {'Sustain': [S(VS, 'Strings/Solo Contrabass/SusNV', 'sus', 1)], 'Staccato': [S(VS, 'Strings/Solo Contrabass/Spic', 'shot', 2)]},
+        }),
+    'fret': dict(
+        magic=b'LGNFRET_',
+        credits='Electric Guitar FSBS clean and Spanish Classical Guitar (FreePats), both CC0 1.0',
+        arts=['Note'],
+        insts={
+            'Clean Electric': {'Note': [S('fsbs', '.', 'hold', 2, maxlen=6)]},
+            'Nylon': {'Note': [S('nylon', '.', 'hold', 1, maxlen=6)]},
         }),
     'keys': dict(
         magic=b'LGNKEYS_',

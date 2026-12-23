@@ -279,7 +279,7 @@ public:
         keyPipe.fill(-1); pipeKeys.fill(0);
     }
 
-    void processBlock(juce::AudioBuffer<float>& buf, juce::MidiBuffer& midi) override {
+    void processAudio(juce::AudioBuffer<float>& buf, juce::MidiBuffer& midi) override {
         juce::ScopedNoDenormals nd;
         const int n = buf.getNumSamples();
         buf.clear();

@@ -47,7 +47,7 @@ public:
     bool acceptsMidi() const override { return true; }
     void prepareToPlay(double sr, int) override { FlipParams fp; fp.outDb = p("out"); dsp.set(fp); dsp.prepare(sr); heldTime = heldVol = -1; fallbackPpq = 0; }
     void reset() override { dsp.reset(); }
-    void processBlock(juce::AudioBuffer<float>& buf, juce::MidiBuffer& midi) override {
+    void processAudio(juce::AudioBuffer<float>& buf, juce::MidiBuffer& midi) override {
         juce::ScopedNoDenormals nd;
         const int n = buf.getNumSamples(), ch = juce::jmin(2, getTotalNumInputChannels());
         for (int c = getTotalNumInputChannels(); c < getTotalNumOutputChannels(); c++) buf.clear(c, 0, n);

@@ -27,7 +27,8 @@ struct FreezeParams {
 
 class FreezeDsp {
 public:
-    void prepare(double rate) { sr = rate; configure(p.order); }
+    // the largest size first, so every buffer already has room when the size changes later (no allocation then)
+    void prepare(double rate) { sr = rate; configure(13); configure(p.order); warmLeft = 0; warm = 1; }
     void set(const FreezeParams& np) {
         const bool reorder = np.order != p.order;
         p = np;
@@ -53,14 +54,17 @@ public:
             double d[2] = { dry[0][(size_t)dp], dry[1][(size_t)dp] };
             dry[0][(size_t)dp] = (float)l; dry[1][(size_t)dp] = (float)r; if (++dp >= N) dp = 0;
             const double mx = mixS.next(mixT), og = outS.next(outT);
-            for (int c = 0; c < nch; c++) ch[c][i] = (float)((d[c] + (y[c] - d[c]) * mx) * og);
+            // after a size change the delay lines restart empty: stay silent until they hold sound again, then fade in
+            double gw = 1;
+            if (warmLeft > 0) { warmLeft--; gw = 0; } else if (warm < 1) { warm = std::min(1.0, warm + warmStep); gw = warm * warm * (3 - 2 * warm); }
+            for (int c = 0; c < nch; c++) ch[c][i] = (float)((d[c] + (y[c] - d[c]) * mx) * og * gw);
             if (++hp == H) { hp = 0; frame(); }
         }
     }
 
 private:
     FreezeParams p; double sr = 0;
-    int N = 4096, H = 1024, hp = 0, dp = 0, half = 2048;
+    int N = 4096, H = 1024, hp = 0, dp = 0, half = 2048, warmLeft = 0; double warm = 1, warmStep = 0.001;
     Fft fft;
     std::vector<double> win;
     std::array<std::vector<float>, 2> in, ready, dry;
@@ -80,6 +84,7 @@ private:
     void configure(int order) {
         order = clampv(order, 10, 13);
         N = 1 << order; H = N / 4; half = N / 2;
+        warmLeft = N; warm = 0; warmStep = 1.0 / std::max(1.0, 0.01 * sr);
         fft.init(order);
         win.assign((size_t)N, 0.0);
         for (int i = 0; i < N; i++) win[(size_t)i] = 0.5 - 0.5 * std::cos(2 * kPi * i / N);

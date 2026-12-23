@@ -5,6 +5,80 @@
 
 namespace {
 #include "Presets.inc"
+
+namespace {
+// ---------------------------------------------------------------- the recordings (Source = Clean Electric or Nylon)
+// "LGN Fret Samples.bin" sits in the plugin's Resources folder (FreePats' FSBS clean electric and Spanish classical
+// guitars, both CC0). It is read
+// and decoded on a background thread; until it is ready (or if it is missing) Fret plays its modelled string.
+class FretPack : private juce::Thread {
+public:
+    static FretPack& get() { static FretPack s; return s; }
+    std::shared_ptr<const lgn::SamplerLibrary> tryLibrary() { const juce::SpinLock::ScopedTryLockType l(lock); return l.isLocked() ? lib : nullptr; }
+    void start() {
+        if (started.exchange(true)) return;
+        if (juce::SystemStats::getEnvironmentVariable("LGN_FRET_SYNC", {}).isNotEmpty()) { load(); return; }   // tests: now
+        startThread(juce::Thread::Priority::low);
+    }
+    ~FretPack() override { stopThread(4000); }
+private:
+    FretPack() : juce::Thread("LGN Fret samples") {}
+    void run() override { load(); }
+    static juce::File find() {
+        const auto env = juce::SystemStats::getEnvironmentVariable("LGN_FRET_SAMPLES", {});
+        if (env.isNotEmpty() && juce::File(env).existsAsFile()) return juce::File(env);
+        juce::Array<juce::File> d;
+        const auto exe = juce::File::getSpecialLocation(juce::File::currentExecutableFile);
+        d.add(exe.getParentDirectory().getParentDirectory().getChildFile("Resources"));
+#if JUCE_MAC
+        for (auto base : { juce::File("/Library/Audio/Plug-Ins"), juce::File::getSpecialLocation(juce::File::userHomeDirectory).getChildFile("Library/Audio/Plug-Ins") }) {
+            d.add(base.getChildFile("VST3/LGN Fret.vst3/Contents/Resources")); d.add(base.getChildFile("Components/LGN Fret.component/Contents/Resources"));
+        }
+#elif JUCE_WINDOWS
+        d.add(juce::File::getSpecialLocation(juce::File::globalApplicationsDirectory).getChildFile("Common Files/VST3/LGN Fret.vst3/Contents/Resources"));
+#endif
+        for (auto& dir : d) if (auto f = dir.getChildFile("LGN Fret Samples.bin"); f.existsAsFile()) return f;
+        return {};
+    }
+    void load() {
+        juce::MemoryBlock data;
+        const auto f = find();
+        if (!f.existsAsFile() || !f.loadFileAsData(data) || data.getSize() < 16 || std::memcmp(data.getData(), "LGNFRET_", 8) != 0) return;
+        const auto* bytes = static_cast<const uint8_t*>(data.getData());
+        const uint32_t jl = (uint32_t)bytes[12] | ((uint32_t)bytes[13] << 8) | ((uint32_t)bytes[14] << 16) | ((uint32_t)bytes[15] << 24);
+        if (16 + (size_t)jl > data.getSize()) return;
+        const auto doc = juce::JSON::parse(juce::String::fromUTF8(reinterpret_cast<const char*>(bytes + 16), (int)jl));
+        auto* zs = doc.getProperty("zones", {}).getArray();
+        if (!zs) return;
+        auto l = std::make_shared<lgn::SamplerLibrary>();
+        l->numInsts = 2; l->numArts = 1; l->fallback = { { 0 } };   // 0 Clean Electric, 1 Nylon
+        juce::OggVorbisAudioFormat ogg;
+        const size_t base = 16 + (size_t)jl;
+        for (auto& zv : *zs) {
+            if (threadShouldExit()) return;
+            lgn::SamplerZone z;
+            const auto inst = zv.getProperty("inst", "").toString();
+            z.inst = inst == "Nylon" ? 1 : inst == "Clean Electric" ? 0 : -1; z.art = 0;
+            if (z.inst < 0) continue; z.note = (int)zv.getProperty("note", 60); z.root = (double)zv.getProperty("root", 60.0);
+            z.layer = (int)zv.getProperty("layer", 0); z.layers = (int)zv.getProperty("layers", 1); z.rr = (int)zv.getProperty("rr", 0);
+            z.kind = lgn::smp::Hold;
+            const size_t off = base + (size_t)(juce::int64)zv.getProperty("offset", 0), size = (size_t)(juce::int64)zv.getProperty("size", 0);
+            if (off + size > data.getSize()) continue;
+            std::unique_ptr<juce::AudioFormatReader> r(ogg.createReaderFor(new juce::MemoryInputStream(bytes + off, size, false), true));
+            if (!r || r->lengthInSamples <= 0) continue;
+            const int len = (int)r->lengthInSamples;
+            juce::AudioBuffer<float> b(2, len); b.clear(); r->read(&b, 0, len, 0, true, true);
+            if (r->numChannels < 2) b.copyFrom(1, 0, b, 0, 0, len);
+            z.sr = r->sampleRate; z.setAudio(b.getReadPointer(0), b.getReadPointer(1), len);
+            l->zones.push_back(std::move(z));
+        }
+        if (l->zones.empty()) return;
+        l->index();
+        const juce::SpinLock::ScopedLockType sl(lock); lib = l;
+    }
+    juce::SpinLock lock; std::shared_ptr<const lgn::SamplerLibrary> lib; std::atomic<bool> started{ false };
+};
+}
 using namespace lgn;
 using station::ink; using station::dim; using station::faint; using station::hairline;
 
@@ -19,11 +93,13 @@ public:
     FretProcessor()
         : Processor(BusesProperties().withOutput("Output", juce::AudioChannelSet::stereo(), true), "LGNFret", layout()) {
         setPresets(factoryPresets(), presetKeep());
+        FretPack::get().start();
     }
     static param::Layout layout() {
         using namespace param;
         Layout l;
         // play
+        addChoice(l, "source", "Source", { "Modelled", "Clean Electric", "Nylon" }, 0);
         addChoice(l, "mode", "Play Mode", { "Strum", "Keys", "Legato" }, 0);
         addMs(l, "strum", "Strum", 0, 150, 35, 40);
         addChoice(l, "strumdir", "Strum Direction", { "Down", "Up", "Alternate" }, 2);
@@ -81,11 +157,12 @@ public:
     bool acceptsMidi() const override { return true; }
     void prepareToPlay(double sr, int) override { dsp.set(params()); dsp.prepare(sr); }
     void reset() override { dsp.allNotesOff(); }
-    void processBlock(juce::AudioBuffer<float>& buf, juce::MidiBuffer& midi) override {
+    void processAudio(juce::AudioBuffer<float>& buf, juce::MidiBuffer& midi) override {
         juce::ScopedNoDenormals nd;
         const int n = buf.getNumSamples();
         buf.clear();
         if (auto* ph = getPlayHead()) if (auto pos = ph->getPosition()) if (auto b = pos->getBpm()) bpm = juce::jlimit(20.0, 400.0, *b);
+        if (!haveLib) if (auto lib = FretPack::get().tryLibrary()) { dsp.setLibrary(lib); haveLib = true; }
         dsp.set(params());
         for (const auto m : midi) {
             const auto msg = m.getMessage(); const int off = juce::jlimit(0, n - 1, m.samplePosition);
@@ -114,7 +191,7 @@ public:
     std::array<std::atomic<int>, GuitarDsp::kVoices> uiNote{}, uiString{};
     std::array<std::atomic<float>, GuitarDsp::kVoices> uiLevel{};
 private:
-    GuitarDsp dsp; std::vector<float> scratchR;
+    GuitarDsp dsp; std::vector<float> scratchR; bool haveLib = false;
 };
 
 // ---------------------------------------------------------------- the fretboard
@@ -194,8 +271,8 @@ private:
 class FretEditor : public Editor {
 public:
     explicit FretEditor(FretProcessor& p)
-        : Editor(p, "Fret", "Modelled guitar", kAccent, 1120, 780), fp(p), board(p, accent),
-          mode(p.apvts, "mode"), strumDir(p.apvts, "strumdir"), tuning(p.apvts, "tuning", "Tuning"),
+        : Editor(p, "Fret", "Modelled + sampled guitar", kAccent, 1120, 780), fp(p), board(p, accent),
+          source(p.apvts, "source"), mode(p.apvts, "mode"), strumDir(p.apvts, "strumdir"), tuning(p.apvts, "tuning", "Tuning"),
           strum(p.apvts, "strum", "Strum", true), humanize(p.apvts, "humanize", "Humanize", true), glide(p.apvts, "glide", "Glide", true),
           bend(p.apvts, "bend", "Bend", true), vib(p.apvts, "vib", "Vibrato", true), vibRate(p.apvts, "vibrate", "Vib rate", true),
           pick(p.apvts, "pick"), course(p.apvts, "course"),
@@ -209,7 +286,7 @@ public:
           chorus(p.apvts, "chorus", "Chorus", true), chRate(p.apvts, "chrate", "Rate", true), dmix(p.apvts, "dmix", "Delay", true), ddiv(p.apvts, "ddiv", "Time"),
           dfb(p.apvts, "dfb", "Feedback", true), vmix(p.apvts, "vmix", "Reverb", true), vsize(p.apvts, "vsize", "Size", true), age(p.apvts, "age", "Age", true),
           width(p.apvts, "width", "Width", true), volume(p.apvts, "volume", "Volume", true) {
-        for (juce::Component* c : std::initializer_list<juce::Component*>{ &board, &mode, &strumDir, &tuning, &strum, &humanize, &glide, &bend, &vib, &vibRate,
+        for (juce::Component* c : std::initializer_list<juce::Component*>{ &board, &source, &mode, &strumDir, &tuning, &strum, &humanize, &glide, &bend, &vib, &vibRate,
                  &pick, &course, &hard, &pickPos, &noise, &bright, &decay, &stiff, &mute, &release, &detune, &vel, &bodyType, &pickup, &bodyAmt, &bodySize, &puPos,
                  &amp, &cab, &drive, &bass, &mid, &treble, &ampVol, &chorus, &chRate, &dmix, &ddiv, &dfb, &vmix, &vsize, &age, &width, &volume })
             Editor::body.addAndMakeVisible(c);
@@ -241,8 +318,9 @@ protected:
             a.removeFromTop(8);
             row(a.removeFromTop(a.getHeight() / 2), { &hard, &pickPos, &noise, &bright, &decay }); row(a, { &stiff, &mute, &release, &detune, &vel }); }
         {   auto a = inner(bodyArea);
+            source.setBounds(a.removeFromTop(32)); a.removeFromTop(6);
             auto s = a.removeFromTop(48); bodyType.setBounds(s.removeFromLeft(s.getWidth() / 2 - 4)); s.removeFromLeft(8); pickup.setBounds(s);
-            a.removeFromTop(10);
+            a.removeFromTop(6);
             row(a.removeFromTop(juce::jmin(a.getHeight(), 104)), { &bodyAmt, &bodySize, &puPos }); }
         {   auto a = inner(ampArea);
             auto s = a.removeFromTop(32); amp.setBounds(s.removeFromLeft(s.getWidth() * 5 / 9)); s.removeFromLeft(8); cab.setBounds(s);
@@ -256,7 +334,7 @@ protected:
         module(g, boardArea, "Fretboard", "FR-01");
         module(g, playArea, "Play", "FR-02");
         module(g, stringArea, "String", "FR-03");
-        module(g, bodyArea, "Body / Pickup", "FR-04");
+        module(g, bodyArea, "Source / Body", "FR-04");
         module(g, ampArea, "Amp", "FR-05");
         module(g, fxArea, "Effects", "FR-06");
     }
@@ -269,10 +347,16 @@ protected:
         puPos.setAlpha(electric ? 1.0f : 0.4f);
         for (auto* d : { &bodyAmt, &bodySize }) d->setAlpha(hasBody ? 1.0f : 0.4f);
         detune.setAlpha(doubled ? 1.0f : 0.4f);
+        // the recordings are a real guitar through a clean amp: the string, body and pickup models sit out
+        if (juce::roundToInt(fp.p("source")) >= 1)
+            for (juce::Component* c : std::initializer_list<juce::Component*>{ &pick, &course, &hard, &pickPos, &noise, &bright, &decay, &stiff, &detune, &bodyType, &pickup, &bodyAmt, &bodySize, &puPos })
+                c->setAlpha(0.4f);
+        else for (juce::Component* c : std::initializer_list<juce::Component*>{ &pick, &course, &hard, &pickPos, &noise, &bright, &decay, &stiff, &bodyType, &pickup })
+                c->setAlpha(1.0f);
     }
 private:
     FretProcessor& fp; Fretboard board;
-    Segments mode, strumDir; Choice tuning; Dial strum, humanize, glide, bend, vib, vibRate;
+    Segments source, mode, strumDir; Choice tuning; Dial strum, humanize, glide, bend, vib, vibRate;
     Segments pick, course; Dial hard, pickPos, noise, bright, decay, stiff, mute, release, detune, vel;
     Choice bodyType, pickup; Dial bodyAmt, bodySize, puPos;
     Segments amp, cab; Dial drive, bass, mid, treble, ampVol;

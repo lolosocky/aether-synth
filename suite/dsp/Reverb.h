@@ -100,16 +100,21 @@ private:
         const double size = snap ? p.sizePct : sizeS.next(p.sizePct);
         if (!snap) for (int k = 0; k < 31; k++) sizeS.next(p.sizePct);   // update runs every 32 samples
         const double scale = 0.35 + 1.05 * size / 100.0;
+        // a new character glides its line lengths over ~100 ms instead of jumping (a jump in a read position clicks)
+        const double glide = snap || !baseInit ? 1.0 : 1.0 - std::exp(-32.0 / (0.1 * sr));
+        for (int k = 0; k < kLines; k++) baseNow[k] += (baseMs[c][k] - baseNow[k]) * glide;
+        baseInit = true;
         for (int k = 0; k < kLines; k++) {
-            len[k] = baseMs[c][k] * scale * 0.001 * sr;
+            len[k] = baseNow[k] * scale * 0.001 * sr;
             // decay: each line loses 60 dB over RT60 seconds
             g[k] = std::pow(10.0, -3.0 * (len[k] / sr) / std::max(0.05, p.decayS));
             lfoRate[k] = (c == space ? 0.07 : 0.23) + 0.11 * k / kLines;
         }
         if (snap) for (int s = 0; s < 2; s++) for (int a = 0; a < 4; a++) diff[(size_t)s][(size_t)a].d = std::max(2, (int)(diffMs[a] * (1 + 0.13 * s) * 0.001 * sr));
         static const double diffAmt[4] = { 0.62, 0.72, 0.68, 0.7 }, modMul[4] = { 0.4, 0.5, 1.0, 2.6 };
-        diffusion = diffAmt[c];
-        modDepth = p.modPct / 100.0 * 0.0016 * sr * modMul[c];
+        diffusion += (diffAmt[c] - diffusion) * glide;
+        modMulNow += (modMul[c] - modMulNow) * glide;
+        modDepth = p.modPct / 100.0 * 0.0016 * sr * modMulNow;
         dampC = 1 - std::exp(-2 * kPi * clampv(p.dampHz, 500.0, sr * 0.45) / sr);
         fade += ((p.freeze ? 1.0 : 0.0) - fade) * (snap ? 1.0 : 0.02);
         for (auto& f : lowCut) f.set(Svf::highpass, sr, p.lowCutHz, 0.707);
@@ -120,5 +125,6 @@ private:
     double diffusion = 0.7, modDepth = 0, dampC = 0.5, fade = 0, wetPeak = 0;
     const double outSignL[kLines] = { 1, -1, 1, 1, -1, 1, -1, -1 }, outSignR[kLines] = { 1, 1, -1, 1, 1, -1, -1, 1 };
     std::array<Svf, 2> lowCut; double lastMix = -1, dryG = 1, wetG = 0; Smooth sizeS, mixS, preS; unsigned counter = 0;
+    double baseNow[kLines] = {}, modMulNow = 0.5; bool baseInit = false;
 };
 } // namespace lgn

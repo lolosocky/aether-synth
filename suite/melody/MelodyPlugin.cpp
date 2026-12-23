@@ -99,7 +99,7 @@ public:
     bool acceptsMidi() const override { return true; }
     void prepareToPlay(double sr, int) override { sampleRate = sr; lead.prepare(sr); pad.prepare(sr); pad.setSound(PreviewKeys::Pad); rebuild(); }
     void reset() override { lead.kill(); pad.kill(); }
-    void processBlock(juce::AudioBuffer<float>& buf, juce::MidiBuffer& midi) override {
+    void processAudio(juce::AudioBuffer<float>& buf, juce::MidiBuffer& midi) override {
         juce::ScopedNoDenormals nd;
         const int n = buf.getNumSamples();
         buf.clear();

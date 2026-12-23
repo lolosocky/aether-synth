@@ -261,6 +261,8 @@ DUCK = [
 ACOUSTIC = dict(body=1, pickup=0, amp=0, cab=0, vmix=15)
 NYLON = dict(body=3, pick=1, bright=42, stiff=5, noise=12, hard=45, pickup=0, amp=0, cab=0)
 ELECTRIC = dict(body=0, pickup=1, pupos=50, amp=1, drive=6, cab=1, vmix=15, noise=20)
+REAL = dict(source=1, body=0, pickup=0, amp=0, cab=0, vmix=15)   # the recordings: clean electric
+REAL_NYLON = dict(source=2, body=0, pickup=0, amp=0, cab=0, vmix=18)   # and nylon
 def fr(base, **kw): d = dict(base); d.update(kw); return d
 FRET = [
     ("Acoustic", "Steel Strummer",        fr(ACOUSTIC, strum=35, release=0.6, bright=60, decay=5)),
@@ -326,6 +328,31 @@ FRET = [
     ("12-String & Doubles", "Doubled Wall Acoustic", fr(ACOUSTIC, course=1, detune=9, width=100, body=4, vmix=16)),
     ("12-String & Doubles", "Folk 12-String",     fr(ACOUSTIC, course=2, detune=4, body=4, bright=60, release=1.0, strum=55, humanize=50)),
     ("12-String & Doubles", "Chorus Doubles Clean", fr(ELECTRIC, course=1, chorus=30, width=100, vmix=22)),
+    # Real Electric: recordings of a Fender through a clean amp (FreePats FSBS, CC0) played by Fret's strum engine.
+    # The string, body and pickup models sit out; Fret's amp, cab and effects still apply.
+    ("Real Electric", "Real Clean",            fr(REAL, release=0.8, vmix=14)),
+    ("Real Electric", "Real Neo-Soul Chorus",  fr(REAL, chorus=40, chrate=0.6, vmix=22, strum=20, release=0.9, width=75)),
+    ("Real Electric", "Real Soul Rhythm",      fr(REAL, strum=14, release=0.3, vmix=12, age=10)),
+    ("Real Electric", "Real Jazz Chords",      fr(REAL, amp=1, drive=3, treble=-4, bass=2, strum=25, release=1.0, vmix=16)),
+    ("Real Electric", "Real Dusty Loop",       fr(REAL, age=45, chorus=10, vmix=18, release=0.7)),
+    ("Real Electric", "Real Boom Bap Guitar",  fr(REAL, amp=1, drive=6, age=35, vmix=12, width=50, release=0.5)),
+    ("Real Electric", "Real Arpeggio Delay",   fr(REAL, mode=1, strum=0, dmix=26, ddiv=3, dfb=35, vmix=24, release=1.2)),
+    ("Real Electric", "Real Ambient Wash",     fr(REAL, chorus=20, dmix=20, ddiv=3, dfb=40, vmix=45, vsize=85, release=2.5)),
+    ("Real Electric", "Real Funk Scratch",     fr(REAL, mute=40, release=0.08, strum=8, amp=1, drive=6, treble=3, mid=2, vmix=8)),
+    ("Real Electric", "Real R&B Clean",        fr(REAL, chorus=20, vmix=25, width=85, release=1.0, strum=18)),
+    ("Real Electric", "Real Lo-Fi Bedroom",    fr(REAL, amp=1, drive=4, age=55, vmix=10, release=0.6)),
+    ("Real Electric", "Real Twin Reverb",      fr(REAL, amp=1, drive=4, cab=2, treble=2, vmix=32, vsize=55, release=0.9)),
+    ("Real Electric", "Real Blues Crunch",     fr(REAL, amp=2, drive=16, cab=2, mid=2, vmix=12, release=0.6)),
+    ("Real Electric", "Real Singing Lead",     fr(REAL, mode=2, glide=40, amp=3, drive=26, cab=3, dmix=20, ddiv=3, dfb=30, vmix=16, release=0.4)),
+    # Real Nylon: a Spanish classical guitar recorded with a microphone (FreePats, CC0)
+    ("Real Nylon", "Real Classical",          fr(REAL_NYLON, release=1.0, vmix=20)),
+    ("Real Nylon", "Real Bossa",              fr(REAL_NYLON, strum=22, release=0.4, vmix=14, humanize=40)),
+    ("Real Nylon", "Real Lo-Fi Nylon",        fr(REAL_NYLON, age=50, vmix=16, release=0.8)),
+    ("Real Nylon", "Real Nylon Wash",         fr(REAL_NYLON, chorus=18, dmix=18, ddiv=3, dfb=35, vmix=45, vsize=85, release=2.5)),
+    ("Real Nylon", "Real Spanish Lead",       fr(REAL_NYLON, mode=2, glide=40, release=0.8, vmix=20)),
+    ("Real Nylon", "Real Boom Bap Nylon",     fr(REAL_NYLON, age=30, vmix=12, width=45, release=0.6, strum=30)),
+    ("Real Nylon", "Real Sad Trap Nylon",     fr(REAL_NYLON, vmix=30, vsize=70, dmix=14, ddiv=3, dfb=25, release=1.2, width=80)),
+    ("Real Nylon", "Real Fingerpicked",       fr(REAL_NYLON, mode=1, strum=0, release=1.4, vmix=18)),
 ]
 
 # ---------------------------------------------------------------- Distance  (space 0 Studio 1 Room 2 Club 3 Hall 4 Street 5 Stadium 6 Field)
@@ -415,7 +442,7 @@ MOOD = [
 
 # Preset volumes, measured: each preset was rendered playing a strummed progression (or a melody, for the legato
 # presets; host_test --demos) and its volume set so every preset has the same average loudness, peaks <= -1 dBFS.
-FRET_VOLUME = {'Steel Strummer': 2.0, 'Campfire Dreadnought': 3.0, 'Bright Jumbo': 1.5, 'Parlor Fingerpicking': -2.5, 'Pop Acoustic': 3.0, 'Muted Acoustic Rhythm': 4.0, 'Soft Fingerstyle': -3.5, 'DADGAD Drone': 0.5, 'Open G Slide': 6.5, 'Bedroom Demo': 1.5, 'Classical Nylon': -2.0, 'Bossa Thumb': -4.5, 'Flamenco Bright': -1.0, 'Lo-Fi Nylon Loop': -3.0, 'Spanish Lead': 3.0, 'Nylon Wash': -3.0, 'Glassy Single Coil': -1.5, 'Neo-Soul Chorus': -4.0, 'Funk Scratch': -3.0, 'Clean Twin Reverb': 0.0, 'Bridge Twang': -0.5, 'Jazz Box': -10.0, 'Clean Arpeggio Delay': 0.0, 'Warm Neck Pickup': -5.0, 'Blues Crunch': -2.0, 'Classic Rock Rhythm': -4.5, 'Indie Jangle Crunch': 3.0, 'Palm Mute Chug': -2.0, 'Punk Power': -5.5, 'Edge of Breakup': 1.5, 'Singing Lead': -5.0, 'Shred Lead': -5.5, 'Blues Lead': 0.0, 'Slide Lead': 6.0, 'Fuzz Lead': -1.5, '80s Chorus Lead': 1.0, 'Drop D Metal Rhythm': -4.5, 'Dusty Soul Sample': -3.0, 'Rainy Window Nylon': -2.5, '70s Soul Rhythm': 1.0, 'Vinyl Jazz Chords': -10.0, 'Tape-Warped Acoustic': 1.5, 'Bedroom Lo-Fi Clean': -1.5, 'Boom Bap Loop': -5.5, 'Shimmer Swell': -5.0, 'Endless Pad': -4.0, 'Dreamy Arps': 1.0, 'Post-Rock Wall': -2.5, 'Glass Harmonics': -5.5, 'Night Drive': 0.5, 'Trap Guitar Loop': -1.5, 'Sad Trap Acoustic': -2.0, 'Melodic Drill Guitar': -4.0, 'Rage Fuzz Guitar': -2.5, 'Rage Stab': -2.5, 'Astro Wash': 1.5, 'Pluggnb Clean': -0.5, 'Dark Trap Nylon': -2.0, 'Jangle 12-String': -0.5, 'Electric 12-String': -2.0, 'Doubled Wall Acoustic': 0.0, 'Folk 12-String': 0.5, 'Chorus Doubles Clean': -3.5}
+FRET_VOLUME = {'Steel Strummer': 2.0, 'Campfire Dreadnought': 3.0, 'Bright Jumbo': 1.5, 'Parlor Fingerpicking': -2.5, 'Pop Acoustic': 3.0, 'Muted Acoustic Rhythm': 4.0, 'Soft Fingerstyle': -3.5, 'DADGAD Drone': 0.5, 'Open G Slide': 6.5, 'Bedroom Demo': 1.5, 'Classical Nylon': -2.0, 'Bossa Thumb': -4.5, 'Flamenco Bright': -1.0, 'Lo-Fi Nylon Loop': -3.0, 'Spanish Lead': 3.0, 'Nylon Wash': -3.0, 'Glassy Single Coil': -1.5, 'Neo-Soul Chorus': -4.0, 'Funk Scratch': -3.0, 'Clean Twin Reverb': 0.0, 'Bridge Twang': -0.5, 'Jazz Box': -10.0, 'Clean Arpeggio Delay': 0.0, 'Warm Neck Pickup': -5.0, 'Blues Crunch': -2.0, 'Classic Rock Rhythm': -4.5, 'Indie Jangle Crunch': 3.0, 'Palm Mute Chug': -2.0, 'Punk Power': -5.5, 'Edge of Breakup': 1.5, 'Singing Lead': -5.0, 'Shred Lead': -5.5, 'Blues Lead': 0.0, 'Slide Lead': 6.0, 'Fuzz Lead': -1.5, '80s Chorus Lead': 1.0, 'Drop D Metal Rhythm': -4.5, 'Dusty Soul Sample': -3.0, 'Rainy Window Nylon': -2.5, '70s Soul Rhythm': 1.0, 'Vinyl Jazz Chords': -10.0, 'Tape-Warped Acoustic': 1.5, 'Bedroom Lo-Fi Clean': -1.5, 'Boom Bap Loop': -5.5, 'Shimmer Swell': -5.0, 'Endless Pad': -4.0, 'Dreamy Arps': 1.0, 'Post-Rock Wall': -2.5, 'Glass Harmonics': -5.5, 'Night Drive': 0.5, 'Trap Guitar Loop': -1.5, 'Sad Trap Acoustic': -2.0, 'Melodic Drill Guitar': -4.0, 'Rage Fuzz Guitar': -2.5, 'Rage Stab': -2.5, 'Astro Wash': 1.5, 'Pluggnb Clean': -0.5, 'Dark Trap Nylon': -2.0, 'Jangle 12-String': -0.5, 'Electric 12-String': -2.0, 'Doubled Wall Acoustic': 0.0, 'Folk 12-String': 0.5, 'Chorus Doubles Clean': -3.5, 'Real Spanish Lead': 4.0, 'Real Singing Lead': 3.0}
 for _c, _n, _v in FRET: _v.setdefault("volume", FRET_VOLUME.get(_n, 0.0))
 
 def sn(att=0, sus=0, speed=15, length=250, focus=20, mix=100, out=0, guard=1, delta=0):

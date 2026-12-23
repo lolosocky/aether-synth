@@ -89,7 +89,9 @@ private:
             double L = (d[0] + d[1]) * panL, R = (d[0] - d[1]) * panR;
             ear[0].push((float)L); ear[1].push((float)R);
             const double eL = itd > 0 ? ear[0].read(2.0 + itd) : ear[0].read(2.0), eR = itd < 0 ? ear[1].read(2.0 - itd) : ear[1].read(2.0);
-            double dl = farLeft ? shadow[0].process(eL) : eL, dr = farLeft ? eR : shadow[1].process(eR);
+            // both ears always run their shadow filter (the near one is wide open), so crossing the centre never
+            // switches a filter in or out with stale state
+            double dl = shadow[0].process(eL), dr = shadow[1].process(eR);
             // floor bounce and room reflections (they don't fall away with distance like the direct sound does)
             refl[0].push((float)m); refl[1].push((float)(m * 0.97 + s * 0.2));
             double fl = 0, fr = 0;
@@ -106,17 +108,18 @@ private:
             const double g = gainS.next(directGain);
             const double outL = dl * g + fl * reflGain, outR = dr * g + fr * reflGain;
             wetIn[0][(size_t)i] = (float)(m * reverbSend); wetIn[1][(size_t)i] = (float)(m * reverbSend);
-            ch[0][i] = (float)(outL * outGain);
-            if (nch > 1) ch[1][i] = (float)(outR * outGain);
-            else ch[0][i] = (float)(0.5 * (outL + outR) * outGain);
+            outNow += (outGain - outNow) * outEase;   // the output level glides (20 ms)
+            ch[0][i] = (float)(outL * outNow);
+            if (nch > 1) ch[1][i] = (float)(outR * outNow);
+            else ch[0][i] = (float)(0.5 * (outL + outR) * outNow);
         }
         // the space's tail: 100% wet reverb fed with the source, added at a level that doesn't depend on distance
         if (reverbSend > 0) {
             float* w[2] = { wetIn[0].data(), wetIn[1].data() };
             verb.process(w, 2, n);
             for (int i = 0; i < n; i++) {
-                ch[0][i] += (float)(w[0][i] * outGain);
-                if (nch > 1) ch[1][i] += (float)(w[1][i] * outGain);
+                ch[0][i] += (float)(w[0][i] * outNow);
+                if (nch > 1) ch[1][i] += (float)(w[1][i] * outNow);
             }
         }
     }
@@ -154,7 +157,9 @@ private:
         itd = std::sin(a) * 0.00065 * sr * clampv(1.4 - dm / 30.0, 0.2, 1.0);
         farLeft = itd > 0;
         const double shadowHz = 20000.0 * std::pow(0.15, std::abs(std::sin(a)) * clampv(1.4 - dm / 30.0, 0.2, 1.0));
-        for (int c = 0; c < 2; c++) shadow[c].set(Svf::lowpass, sr, std::max(1500.0, shadowHz), 0.6);
+        const double openHz = sr * 0.45;
+        shadow[0].set(Svf::lowpass, sr, farLeft ? std::max(1500.0, shadowHz) : openHz, 0.6);
+        shadow[1].set(Svf::lowpass, sr, farLeft ? openHz : std::max(1500.0, shadowHz), 0.6);
         // travel time for doppler: the real 343 m/s delay, scaled down so even far placements stay close to the beat
         travelSamples = 2.0 + p.doppler * (dm / 343.0) * sr * 0.25;
         travelSamples = std::min(travelSamples, 0.088 * sr);
@@ -183,7 +188,7 @@ private:
             v.character = p.space == hall || p.space == stadium ? VerbDsp::hall : p.space == club ? VerbDsp::plate : VerbDsp::room;
             verb.set(v);
         }
-        outGain = dbToGain(p.outDb);
+        outGain = dbToGain(p.outDb); outEase = 1 - std::exp(-1.0 / (0.02 * sr));
     }
 
     DistanceParams p; double sr = 48000;
@@ -192,7 +197,7 @@ private:
     VerbDsp verb; std::vector<float> wetIn[2];
     Smooth distS, angS, gainS;
     double distNow = 1, directGain = 1, reverbSend = 0, reflGain = 0, srcWidth = 1, panL = 0.7071, panR = 0.7071, itd = 0, travelSamples = 2;
-    double floorDelay = 10, floorGain = 0, outGain = 1, tCur = 2, tStep = 0;
+    double floorDelay = 10, floorGain = 0, outGain = 1, outNow = 1, outEase = 0.001, tCur = 2, tStep = 0;
     double tapDelay[kTaps] = {}, tapGain[kTaps] = {}; int tapPan[kTaps] = {};
     bool proxOn = false, farLeft = false; unsigned counter = 0;
 };

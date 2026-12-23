@@ -70,10 +70,20 @@ public:
     const juce::String getProgramName(int i) override { return juce::isPositiveAndBelow(i, (int)presetList.size()) ? presetList[(size_t)i].name : juce::String(); }
     void changeProgramName(int, const juce::String&) override {}
     void releaseResources() override {}
+    // Wraps processAudio() so nothing clicks when a switch flips or a preset loads: the old settings are held while the
+    // output fades out over a few milliseconds, then the new ones fade in.
+    void processBlock(juce::AudioBuffer<float>& buf, juce::MidiBuffer& midi) final;
+    using juce::AudioProcessor::processBlock;
     void getStateInformation(juce::MemoryBlock&) override;
     void setStateInformation(const void*, int) override;
 
 protected:
+    // the plugin's audio: everything processBlock used to do
+    virtual void processAudio(juce::AudioBuffer<float>& buf, juce::MidiBuffer& midi) = 0;
+    // switches (choices, toggles, whole-number settings) fade the output around a change unless this says no
+    // (pattern steps, say; switches that only change the view never fade). Analysis plugins that must pass audio untouched turn fades off.
+    virtual bool fadeOnChange(const juce::String& id) const { juce::ignoreUnused(id); return true; }
+    virtual bool switchFades() const { return true; }
     // Call from the subclass constructor. Parameters a preset doesn't mention go to their defaults,
     // except the ones in `keep` (view-only switches like Listen or Spectrum).
     void setPresets(std::vector<Preset> list, const juce::StringArray& keep = {});
@@ -87,6 +97,12 @@ private:
     juce::StringArray keepIds;
     std::atomic<int> current{ 0 };
     std::vector<float> loaded;   // normalised values right after the last preset load
+    // click-free switching
+    struct Slot { std::atomic<float>* raw = nullptr; bool discrete = false; };
+    std::vector<Slot> slots; std::vector<float> prevRaw, heldOld, pendingNew; std::vector<int> held; std::vector<char> isHeld;
+    bool fadeReady = false; int fadeState = 0, fadePos = 0, fadeLen = 240;   // 0 idle, 1 fading out (old settings held), 2 fading in
+    std::atomic<bool> presetJustLoaded{ false };
+    void initFades();
 };
 
 // ---------------------------------------------------------------- parameter helpers

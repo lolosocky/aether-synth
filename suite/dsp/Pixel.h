@@ -194,7 +194,8 @@ public:
     }
     void pitchBend(double v) { bend = clampv(v, -1.0, 1.0); }
     void modWheel(double v) { wheel = clampv(v, 0.0, 1.0); }
-    void allNotesOff() { keys.clear(); arpRunning = false; for (auto& v : voices) v.on = false; }
+    // every note lets go through its normal release (cutting them dead would click)
+    void allNotesOff() { keys.clear(); arpRunning = false; for (auto& v : voices) release(v); }
 
     // ------------------------------------------------ audio
     void process(float* L, float* R, int n) {

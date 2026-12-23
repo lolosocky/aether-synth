@@ -30,7 +30,8 @@ public:
         return l;
     }
     void prepareToPlay(double sr, int) override { dsp->prepare(sr); lastSteps = 0; }
-    void processBlock(juce::AudioBuffer<float>& buf, juce::MidiBuffer&) override {
+    bool switchFades() const override { return false; }   // a meter passes audio untouched
+    void processAudio(juce::AudioBuffer<float>& buf, juce::MidiBuffer&) override {
         juce::ScopedNoDenormals nd;
         const int n = buf.getNumSamples(), ch = juce::jmin(2, getTotalNumInputChannels());
         for (int c = getTotalNumInputChannels(); c < getTotalNumOutputChannels(); c++) buf.clear(c, 0, n);

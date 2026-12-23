@@ -18,7 +18,8 @@ public:
         if (sound == Off) return;
         Voice* pick = nullptr;
         for (auto& v : voices) if (!v.active) { pick = &v; break; }
-        if (!pick) { pick = &voices[0]; for (auto& v : voices) if (v.age > pick->age) pick = &v; }
+        // out of voices: take over the quietest one (it is the least audible cut)
+        if (!pick) { pick = &voices[0]; for (auto& v : voices) if (v.env < pick->env) pick = &v; }
         *pick = {};
         pick->active = true; pick->note = note; pick->vel = vel; pick->held = true;
         pick->hz = 440.0 * std::pow(2.0, (note - 69) / 12.0);
@@ -98,7 +99,10 @@ public:
         if (active && held && heldNote >= 0) {   // legato: glide, no retrigger
             target = hz; heldNote = note; return;
         }
-        target = cur = hz; heldNote = note; held = true; active = true; vel = v; t = 0; env = 1; ph = 0.25;
+        // a new hit: the level climbs from wherever it is over 1.5 ms and the phase carries on, so a retrigger never clicks
+        target = cur = hz; heldNote = note; held = true; vel = v; t = 0; atk = 0;
+        if (!active) { ph = 0; env = 0; }
+        active = true;
     }
     void noteOff(int note) { if (note == heldNote) { held = false; heldNote = -1; } }
     void allOff() { held = false; heldNote = -1; }
@@ -114,16 +118,17 @@ public:
             ph += cur * drop * dt; ph -= std::floor(ph);
             double s = std::sin(kTwoPi * ph);
             s = std::tanh(s * k) / std::tanh(k);
-            const double click = std::exp(-t * 400.0) * 0.3;
+            const double click = std::exp(-t * 400.0) * 0.3 * atk;   // the knock rises with the attack, never steps
             const double out = (s + click * s) * env * (0.35 + 0.65 * vel) * 0.55;
             L[i] += (float)out; R[i] += (float)out;
-            env *= held ? std::exp(-dt / (decay * 1.2)) : std::exp(-dt / 0.06);
+            if (atk < 1) { atk = std::min(1.0, atk + dt / 0.0015); env += (1 - env) * atk; }
+            else env *= held ? std::exp(-dt / (decay * 1.2)) : std::exp(-dt / 0.06);
             t += dt;
         }
         if (env < 1e-4) active = false;
     }
 private:
-    double sr = 48000, ph = 0, cur = 55, target = 55, env = 0, t = 0, decay = 1.2, drive = 0.3, glideTime = 0.08; float vel = 1;
+    double sr = 48000, ph = 0, cur = 55, target = 55, env = 0, t = 0, decay = 1.2, drive = 0.3, glideTime = 0.08, atk = 1; float vel = 1;
     bool active = false, held = false; int heldNote = -1;
 };
 } // namespace lgn

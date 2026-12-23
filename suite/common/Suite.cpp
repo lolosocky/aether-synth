@@ -43,6 +43,64 @@ void Processor::setPresets(std::vector<Preset> list, const juce::StringArray& ke
     }
     keepIds = keep;
 }
+void Processor::initFades() {
+    const auto& ps = getParameters();
+    slots.assign((size_t)ps.size(), {}); prevRaw.assign((size_t)ps.size(), 0.0f); heldOld = prevRaw; pendingNew = prevRaw;
+    held.clear(); held.reserve((size_t)ps.size()); isHeld.assign((size_t)ps.size(), 0);
+    for (int i = 0; i < ps.size(); i++)
+        if (auto* r = dynamic_cast<juce::RangedAudioParameter*>(ps[i])) {
+            const auto id = r->getParameterID();
+            auto& s = slots[(size_t)i];
+            s.raw = apvts.getRawParameterValue(id);
+            s.discrete = (dynamic_cast<juce::AudioParameterChoice*>(r) || dynamic_cast<juce::AudioParameterBool*>(r) || dynamic_cast<juce::AudioParameterInt*>(r))
+                         && !juce::StringArray{ "view", "spectrum", "mpk", "padbank", "keyswitch", "modwheel", "fold" }.contains(id) && fadeOnChange(id);   // view-only switches never dip
+            if (s.raw) prevRaw[(size_t)i] = s.raw->load();
+        }
+    fadeReady = true;
+}
+
+void Processor::processBlock(juce::AudioBuffer<float>& buf, juce::MidiBuffer& midi) {
+    juce::ScopedNoDenormals noDenormals;
+    if (!switchFades()) { processAudio(buf, midi); return; }
+    if (!fadeReady) initFades();
+    const int n = buf.getNumSamples();
+    const bool presetNow = presetJustLoaded.exchange(false);
+    // what changed since the last block? A preset load holds everything it moved; otherwise only switches are held
+    for (size_t i = 0; i < slots.size(); i++) {
+        auto& s = slots[i];
+        if (!s.raw || isHeld[i]) continue;
+        const float cur = s.raw->load(std::memory_order_relaxed);
+        if (cur != prevRaw[i] && (presetNow || s.discrete)) { held.push_back((int)i); isHeld[i] = 1; heldOld[i] = prevRaw[i]; }
+    }
+    if (!held.empty()) {
+        if (fadeState == 0) { fadeState = 1; fadePos = 0; fadeLen = juce::jmax(32, (int)(0.004 * (getSampleRate() > 0 ? getSampleRate() : 48000.0))); }
+        else if (fadeState == 2) { fadeState = 1; fadePos = juce::jmax(0, fadeLen - fadePos); }   // still coming back up: turn around from here
+    }
+    if (fadeState == 1)
+        for (int i : held) { auto* r = slots[(size_t)i].raw; pendingNew[(size_t)i] = r->load(std::memory_order_relaxed); r->store(heldOld[(size_t)i], std::memory_order_relaxed); }
+    processAudio(buf, midi);
+    if (fadeState == 1)
+        for (int i : held) { auto* r = slots[(size_t)i].raw; if (r->load(std::memory_order_relaxed) == heldOld[(size_t)i]) r->store(pendingNew[(size_t)i], std::memory_order_relaxed); }
+    // the output fade
+    if (fadeState != 0) {
+        const int chans = juce::jmin(buf.getNumChannels(), getMainBusNumOutputChannels());
+        for (int k = 0; k < n; k++) {
+            float g;
+            if (fadeState == 1) g = juce::jmax(0.0f, 1.0f - (float)fadePos / (float)fadeLen);
+            else g = juce::jmin(1.0f, (float)fadePos / (float)fadeLen);
+            g = g * g * (3 - 2 * g);   // smoothstep: no corners at either end
+            for (int c = 0; c < chans; c++) buf.getWritePointer(c)[k] *= g;
+            fadePos++;
+        }
+        if (fadeState == 1 && fadePos >= fadeLen) {   // silent now: let the new settings in, then fade back up
+            for (int i : held) isHeld[(size_t)i] = 0;
+            held.clear(); fadeState = 2; fadePos = 0;
+        } else if (fadeState == 2 && fadePos >= fadeLen) fadeState = 0;
+    }
+    for (size_t i = 0; i < slots.size(); i++)
+        if (slots[i].raw && !isHeld[i]) prevRaw[i] = slots[i].raw->load(std::memory_order_relaxed);
+}
+
 void Processor::loadPreset(int index) {
     if (!juce::isPositiveAndBelow(index, (int)presetList.size())) return;
     const auto& pr = presetList[(size_t)index];
@@ -54,6 +112,7 @@ void Processor::loadPreset(int index) {
             r->beginChangeGesture(); r->setValueNotifyingHost(v); r->endChangeGesture();
         }
     current = index;
+    presetJustLoaded = true;
     loaded.clear();
     for (auto* prm : getParameters()) loaded.push_back(prm->getValue());
 }

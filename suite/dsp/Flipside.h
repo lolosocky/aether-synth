@@ -443,19 +443,19 @@ public:
     void prepare(double rate) {
         sr = rate; X = std::max(32, (int)(0.004 * sr));
         for (auto& b : buf) b.assign((size_t)(sr * kMaxBack) + 16, 0.0f);
-        w = 0; dPrev = 0; xfLeft = 0; gS = 1; hintT = hintV = 0;
+        w = 0; dPrev = 0; gMain = 1; for (auto& h : heads) h = {}; gS = 1; hintT = hintV = 0;
         outS.setTime(sr, 0.02); outS.reset(dbToGain(p.outDb));
     }
     void set(const FlipParams& np) { p = np; }
     void setCurves(const FlipCurve& t, const FlipCurve& v) { timeC = t; volC = v; }   // call from the audio thread
-    void reset() { for (auto& b : buf) std::fill(b.begin(), b.end(), 0.0f); dPrev = 0; xfLeft = 0; }
+    void reset() { for (auto& b : buf) std::fill(b.begin(), b.end(), 0.0f); dPrev = 0; gMain = 1; for (auto& h : heads) h = {}; }
 
     // ppq = song position at the first sample; when the song is stopped the curves rest at their start
     void process(float* const* ch, int nch, int n, double ppq, double bpm, bool playing) {
         nch = std::min(nch, 2);
         const int size = (int)buf[0].size();
         const double spb = 60.0 / std::max(20.0, bpm) * sr, ppqPerSample = 1.0 / spb;
-        const double gA = 1 - std::exp(-1.0 / (std::max(0.05, p.smoothMs) * 0.001 * sr));
+        const double gA = 1 - std::exp(-1.0 / (std::max(0.7, p.smoothMs) * 0.001 * sr));   // never a hard edge: at least 0.7 ms
         const double og = dbToGain(p.outDb);
         for (int i = 0; i < n; i++) {
             const float inL = ch[0][i], inR = nch > 1 ? ch[1][i] : inL;
@@ -468,14 +468,21 @@ public:
             }
             d = clampv(d, 0.0, (double)size - 8);
             // a jump: fade from where we were reading (continuing at normal speed) to the new spot
-            if (std::abs(d - dPrev) > 24) { xfFrom = dPrev; xfLeft = X; }
-            double yL, yR;
-            if (xfLeft > 0) {
-                // raised-cosine fade (gains sum to 1): no level bump when both heads carry similar audio
-                const double t = 1.0 - (double)xfLeft / X, b = 0.5 - 0.5 * std::cos(t * kPi), a = 1 - b;
-                yL = read(0, xfFrom) * a + read(0, d) * b; yR = read(1, xfFrom) * a + read(1, d) * b;
-                xfLeft--;
-            } else { yL = read(0, d); yR = read(1, d); }
+            // (anything faster than 4x speed is a jump: even a few samples skipped would click)
+            // A jump hands the spot we were reading to a fading head (it carries on at normal speed while it fades) and the
+            // new spot fades in. Jumps can overlap (a cycle wrapping just after playback starts): each old head keeps its own
+            // fade, and all the gains always add up to 1, so nothing is ever dropped mid-fade.
+            if (std::abs(d - dPrev) > 4) {
+                int k = 0; for (int j = 1; j < kHeads; j++) if (heads[(size_t)j].g < heads[(size_t)k].g) k = j;
+                heads[(size_t)k] = { dPrev, gMain, gMain / X };
+                gMain = 0;
+            }
+            gMain = std::min(1.0, gMain + 1.0 / X);
+            double yL = read(0, d) * gMain, yR = read(1, d) * gMain;
+            for (auto& h : heads) if (h.g > 0) {
+                yL += read(0, h.d) * h.g; yR += read(1, h.d) * h.g;
+                h.g = std::max(0.0, h.g - h.dg);
+            }
             dPrev = d;
             const double tm = p.timeOn ? p.timeMix : 0.0;
             yL = inL * (1 - tm) + yL * tm; yR = inR * (1 - tm) + yR * tm;
@@ -505,7 +512,9 @@ private:
     FlipParams p; double sr = 48000; int X = 192;
     std::array<std::vector<float>, 2> buf; int w = 0;
     FlipCurve timeC, volC; int hintT = 0, hintV = 0;
-    double dPrev = 0, xfFrom = 0, gS = 1; int xfLeft = 0;
+    double dPrev = 0, gS = 1, gMain = 1;
+    struct Head { double d = 0, g = 0, dg = 0; };
+    static constexpr int kHeads = 4; std::array<Head, kHeads> heads{};
     Smooth outS;
 };
 } // namespace lgn

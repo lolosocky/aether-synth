@@ -118,7 +118,8 @@ public:
                 x[c] = R.satType == 1 ? (std::tanh(g * x[c] + 0.2 * satEff) - std::tanh(0.2 * satEff)) / g * (1 + satEff * 0.8) : std::tanh(g * x[c]) / g * (1 + satEff * 0.8);
             }
             // tone tilt
-            if (std::abs(p.tone) > 0.01) for (int c = 0; c < 2; c++) x[c] = c == 0 ? toneHi.process(toneLo.process(x[c])) : toneHi2.process(toneLo2.process(x[c]));
+            // always running (flat at 0), so moving Tone off zero never switches a filter in with stale state
+            for (int c = 0; c < 2; c++) x[c] = c == 0 ? toneHi.process(toneLo.process(x[c])) : toneHi2.process(toneLo2.process(x[c]));
             // noise: hiss, crackle and pops, hum
             const double nz = p.noise * a;
             if (nz > 0.001) {

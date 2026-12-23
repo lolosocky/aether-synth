@@ -96,9 +96,13 @@ public:
         }
         for (auto& v : voices) if (v.active) render(v, L, R, n);
         // effects
-        if (p.drive > 0.005) {
-            const double k = 1 + 6 * p.drive * p.drive, comp = 1 / std::tanh(std::min(3.0, k * 0.4)) * 0.4;
-            for (int i = 0; i < n; i++) { L[i] = (float)(std::tanh(L[i] * k) * comp); R[i] = (float)(std::tanh(R[i] * k) * comp); }
+        if (p.drive > 0.005 || driveNow > 1e-4) {   // drive glides (20 ms) and blends in from clean, so it never steps
+            const double ease = 1 - std::exp(-1.0 / (0.02 * sr));
+            for (int i = 0; i < n; i++) {
+                driveNow += (p.drive - driveNow) * ease;
+                const double k = 1 + 6 * driveNow * driveNow, comp = 1 / std::tanh(std::min(3.0, k * 0.4)) * 0.4, wet = std::min(1.0, driveNow / 0.02);
+                L[i] = (float)(L[i] + (std::tanh(L[i] * k) * comp - L[i]) * wet); R[i] = (float)(R[i] + (std::tanh(R[i] * k) * comp - R[i]) * wet);
+            }
         }
         float* ch[2] = { L, R };
         if (p.chorus > 0) chorus.process(ch, 2, n);
@@ -107,8 +111,12 @@ public:
         delay.set(dp); if (p.delayMix > 0.001 || delayTail > 0) { delay.process(ch, 2, n); delayTail = p.delayMix > 0.001 ? (int)(4 * sr) : delayTail - n; }
         VerbParams vp; vp.character = VerbDsp::hall; vp.sizePct = 30 + 65 * p.verbSize; vp.decayS = 1.0 + 4.5 * p.verbSize; vp.preMs = 18; vp.dampHz = 6000; vp.lowCutHz = 200; vp.mix = p.verbMix; vp.modPct = 40;
         verb.set(vp); if (p.verbMix > 0.001 || verbTail > 0) { verb.process(ch, 2, n); verbTail = p.verbMix > 0.001 ? (int)(8 * sr) : verbTail - n; }
-        const double vol = dbToGain(p.volumeDb), w = p.width;
+        const double volT = dbToGain(p.volumeDb), wT = p.width;
+        if (volNow < 0) { volNow = volT; wNow = wT; }
+        const double ease = 1 - std::exp(-1.0 / (0.02 * sr));   // 20 ms: turning or automating them never zippers
         for (int i = 0; i < n; i++) {
+            volNow += (volT - volNow) * ease; wNow += (wT - wNow) * ease;
+            const double vol = volNow, w = wNow;
             const double mid = 0.5 * (L[i] + R[i]), side = 0.5 * (L[i] - R[i]) * w;
             auto soft = [](double x) { const double a = std::abs(x); return a < 0.8 ? x : std::copysign(0.8 + 0.19 * std::tanh((a - 0.8) / 0.19), x); };
             L[i] = (float)soft((mid + side) * vol); R[i] = (float)soft((mid - side) * vol);
@@ -133,14 +141,14 @@ private:
         double drift = 0, driftT = 0, driftTarget = 0;
         hz::Adsr fEnv, aEnv;
         std::array<hz::Ladder, 2> lad; std::array<hz::Svf2, 2> svf;
-        double g = 0.1, gTarget = 0.1; int ctr = 0;
+        double g = 0.1, gTarget = 0.1, velG = -1; int ctr = 0;   // velG: the velocity gain, eased so a replayed key never steps
         double pan = 0;
         void release() { gate = false; fEnv.gateOff(); aEnv.gateOff(); }
     };
     std::array<Voice, kVoices> voices{};
     struct Key { int note; double vel; uint64_t order; };
     std::vector<Key> keys; uint64_t keyOrder = 0, counter = 0;
-    HaloParams p; double sr = 44100, bend = 0, wheel = 0; bool pedal = false;
+    HaloParams p; double sr = 44100, bend = 0, wheel = 0, volNow = -1, wNow = 1, driveNow = 0; bool pedal = false;
     double lfoPh = 0, shPrev = 0; std::vector<double> lfoBuf;
     hz::Rng rng;
     ModDsp chorus; DelayDsp delay; VerbDsp verb; int delayTail = 0, verbTail = 0;
@@ -163,7 +171,7 @@ private:
             for (int u = 0; u < kUni; u++) { v.ph1[(size_t)u] = 0.5 + 0.5 * rng.next(); v.ph2[(size_t)u] = 0.5 + 0.5 * rng.next(); }
             v.drift = rng.next() * 0.5; v.driftTarget = rng.next();
             for (auto& l : v.lad) l.reset(); for (auto& s : v.svf) s.reset();
-            v.age = 0; v.fEnv.v = 0; v.aEnv.v = 0;
+            v.age = 0; v.fEnv.v = 0; v.aEnv.v = 0; v.velG = -1;
         }
         v.pan = (note % 2 ? 1 : -1) * 0.18 + (note - 60) / 48.0 * 0.15;
         v.active = true; v.gate = true; v.pedalHeld = false;
@@ -175,7 +183,7 @@ private:
     void render(Voice& v, float* L, float* R, int n) {
         const int U = clampv(p.unison, 1, kUni);
         const double glideRate = p.glideMs > 0.5 ? 1.0 / (p.glideMs * 0.001 * sr) : 1.0;
-        const double velA = 1 - p.velAmp * (1 - v.vel);
+        const double velA = 1 - p.velAmp * (1 - v.vel), velEase = 1 - std::exp(-1.0 / (0.003 * sr));
         const double uniNorm = 1.0 / std::sqrt((double)U);
         const double o2 = 12 * p.oct2 + p.semi2 + p.detune2 / 100.0;
         const double l1 = std::sqrt(1 - clampv(p.mix2, 0.0, 1.0)), l2 = std::sqrt(clampv(p.mix2, 0.0, 1.0));
@@ -245,7 +253,9 @@ private:
             // amp
             const double ae = v.aEnv.next();
             const double trem = 1 - p.lfoAmp * 0.5 * (1 + lfo);
-            const double gain = ae * velA * trem * 0.44;
+            if (v.velG < 0) v.velG = velA;
+            v.velG += (velA - v.velG) * velEase;
+            const double gain = ae * v.velG * trem * 0.44;
             L[i] += (float)(yL * gain * panL); R[i] += (float)(yR * gain * panR);
             if (v.aEnv.stage == hz::Adsr::idle) { v.active = false; v.gate = false; break; }
         }

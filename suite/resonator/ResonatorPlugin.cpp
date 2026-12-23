@@ -93,7 +93,7 @@ public:
     bool acceptsMidi() const override { return true; }
     void prepareToPlay(double sr, int) override { sampleRate = sr; bank.prepare(sr); held.fill(false); midiMask = 0; }
     void reset() override { bank.reset(); }
-    void processBlock(juce::AudioBuffer<float>& buf, juce::MidiBuffer& midi) override {
+    void processAudio(juce::AudioBuffer<float>& buf, juce::MidiBuffer& midi) override {
         juce::ScopedNoDenormals nd;
         const int n = buf.getNumSamples(), ch = juce::jmin(2, getTotalNumInputChannels());
         for (int c = getTotalNumInputChannels(); c < getTotalNumOutputChannels(); c++) buf.clear(c, 0, n);

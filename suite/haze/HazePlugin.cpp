@@ -168,7 +168,8 @@ public:
     bool acceptsMidi() const override { return true; }
     void prepareToPlay(double sr, int) override { dsp.set(params()); dsp.prepare(sr); }
     void reset() override { dsp.allNotesOff(); }
-    void processBlock(juce::AudioBuffer<float>& buf, juce::MidiBuffer& midi) override {
+    bool fadeOnChange(const juce::String& id) const override { return !(id.startsWithChar('s') && id.length() > 1 && juce::CharacterFunctions::isDigit(id[1])); }
+    void processAudio(juce::AudioBuffer<float>& buf, juce::MidiBuffer& midi) override {
         juce::ScopedNoDenormals nd;
         const int n = buf.getNumSamples();
         buf.clear();

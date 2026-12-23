@@ -244,6 +244,8 @@ public:
         sampleRate = sr; engine.prepare(sr);
         for (auto& f : tone) f.reset();
         exprS.setTime(sr, 0.02); exprS.reset(1);
+        for (auto* sm : { &volS, &widthS, &driveS }) sm->setTime(sr, 0.02);
+        volS.reset(dbToGain(p("volume")) * sectionGain()); widthS.reset(p("width") / 100.0); driveS.reset(p("drive") / 100.0);
         verb.prepare(sr);
         if (samplerConfig().synth && !synthL) synthL = samplerConfig().synth();
         if (synthL) synthL->prepare(sr, juce::jmax(maxBlock, 4096));
@@ -259,7 +261,7 @@ public:
     int playerIndex() const { return juce::jlimit(0, (int)samplerConfig().players.size() - 1, juce::roundToInt(p("player"))); }
     bool isKeyswitch(int note) const { const int lo = samplerConfig().keyswitchLow; return numArts() > 1 && note >= lo && note < lo + numArts(); }
 
-    void processBlock(juce::AudioBuffer<float>& buf, juce::MidiBuffer& midi) override {
+    void processAudio(juce::AudioBuffer<float>& buf, juce::MidiBuffer& midi) override {
         juce::ScopedNoDenormals nd;
         const int n = buf.getNumSamples();
         buf.clear();
@@ -328,14 +330,19 @@ public:
         engine.setExpression(exprS.next(ex));
         render(n);
         // drive (warm saturation, level-matched), tone tilt, room, width, volume, soft ceiling
-        const double drive = p("drive") / 100.0;
-        const double k = 1.0 + 7.0 * drive * drive, comp = 1.0 / std::tanh(std::min(k * 0.35, 3.0)) * 0.35;
+        // drive, width and volume glide per sample (20 ms), so turning or automating them never zippers
+        const double driveT = p("drive") / 100.0;
         const double t = p("tone") / 100.0;
         const double shelf = (t - 0.5) * 18.0 - (1.0 - ex) * 6.0;
         if (std::abs(shelf - lastShelf) > 0.01) { for (auto& f : tone) f.set(Svf::highShelf, sampleRate, 2200, 0.6, shelf); lastShelf = shelf; }
         for (int i = 0; i < n; i++) {
             double l = L[i], r = RR[i];
-            if (drive > 0.005) { l = std::tanh(l * k) * comp; r = std::tanh(r * k) * comp; }
+            const double drive = driveS.next(driveT);
+            if (drive > 0.005) {
+                const double k = 1.0 + 7.0 * drive * drive, comp = 1.0 / std::tanh(std::min(k * 0.35, 3.0)) * 0.35;
+                const double wet = std::min(1.0, drive / 0.02);   // fades the shaper in from zero, no jump at the threshold
+                l = l + (std::tanh(l * k) * comp - l) * wet; r = r + (std::tanh(r * k) * comp - r) * wet;
+            }
             L[i] = (float)tone[0].process(l); RR[i] = (float)tone[1].process(r);
         }
         const double room = p("room") / 100.0;
@@ -347,9 +354,10 @@ public:
             verb.process(ch, 2, n);
             verbOn = room > 0.005 || engine.activeVoices() > 0 || (synthL && synthL->activeVoices() > 0);
         }
-        const double w = p("width") / 100.0, vol = dbToGain(p("volume")) * sectionGain();
+        const double wT = p("width") / 100.0, volT = dbToGain(p("volume")) * sectionGain();
         for (int i = 0; i < n; i++) {
             double l = L[i], r = RR[i];
+            const double w = widthS.next(wT), vol = volS.next(volT);
             const double mid = 0.5 * (l + r), side = 0.5 * (l - r) * w;
             l = (mid + side) * vol; r = (mid - side) * vol;
             auto soft = [](double x) { const double a = std::abs(x); return a < 0.7 ? x : std::copysign(0.7 + 0.29 * std::tanh((a - 0.7) / 0.29), x); };
@@ -373,7 +381,7 @@ private:
     const void* lastSnap = nullptr; uint64_t haveMask = 0;
     double sampleRate = 44100, wheelValue = 1, cc11 = 1, lastShelf = 1e9;
     std::array<Svf, 2> tone{};
-    Smooth exprS;
+    Smooth exprS, volS, widthS, driveS;
     VerbDsp verb; bool verbOn = false;
     std::unique_ptr<SynthLayer> synthL;
     std::vector<float> scratch;

@@ -96,7 +96,7 @@ public:
     bool acceptsMidi() const override { return true; }
     void prepareToPlay(double sr, int) override { sampleRate = sr; bass.prepare(sr); rebuild(); }
     void reset() override { bass.kill(); }
-    void processBlock(juce::AudioBuffer<float>& buf, juce::MidiBuffer& midi) override {
+    void processAudio(juce::AudioBuffer<float>& buf, juce::MidiBuffer& midi) override {
         juce::ScopedNoDenormals nd;
         const int n = buf.getNumSamples();
         buf.clear();
@@ -128,8 +128,10 @@ public:
             uiBeat = -1;
         }
         wasRunning = running;
-        const float g = juce::Decibels::decibelsToGain(p("volume"));
-        buf.applyGain(0, 0, n, g); if (R) buf.applyGain(1, 0, n, g);
+        const float g = juce::Decibels::decibelsToGain(p("volume"));   // ramped from the last block's value: no zipper
+        if (lastVol < 0) lastVol = g;
+        buf.applyGainRamp(0, 0, n, lastVol, g); if (R) buf.applyGainRamp(1, 0, n, lastVol, g);
+        lastVol = g;
         meterOutput(buf, n);
     }
     double getTailLengthSeconds() const override { return 4.0; }
@@ -205,7 +207,7 @@ private:
     juce::int64 linkStamp = 0, linkModified = 0; double paramHash = -1; int polls = 0;
     harmony::Shared shared; harmony::PlayData play; uint64_t seen = 0;
     harmony::Clock clock; bool wasRunning = false;
-    Preview808 bass; double sampleRate = 48000; std::vector<float> scratch;
+    Preview808 bass; double sampleRate = 48000; float lastVol = -1; std::vector<float> scratch;
 };
 
 // ---------------------------------------------------------------- chord strip (click a chord to change it)

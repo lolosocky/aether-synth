@@ -137,7 +137,7 @@ public:
     bool acceptsMidi() const override { return true; }
     void prepareToPlay(double sr, int) override { sampleRate = sr; keys.prepare(sr); guitar.set(guitarParams()); guitar.prepare(sr); heldSlot.fill(-1); auditionLeft = 0; auditionCount = 0; rebuild(); }
     void reset() override { keys.kill(); guitar.allNotesOff(); }
-    void processBlock(juce::AudioBuffer<float>& buf, juce::MidiBuffer& midi) override {
+    void processAudio(juce::AudioBuffer<float>& buf, juce::MidiBuffer& midi) override {
         juce::ScopedNoDenormals nd;
         const int n = buf.getNumSamples();
         buf.clear();

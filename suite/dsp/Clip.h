@@ -102,8 +102,9 @@ public:
         for (auto& c : chans) { c.lp1.reset(); c.lp2.reset(); c.hp1.reset(); c.hp2.reset(); }
         configureSplit();
         // latency: run an impulse through a linear copy of the chain and find where it lands
-        lat = measureLatency();
-        for (auto& c : chans) { c.dry.assign((size_t)std::max(1, lat), 0.0f); }
+        // the dry delay is sized once for the deepest oversampling, so changing it later never allocates
+        { const int keep = p.os; p.os = kMaxStages; const int most = measureLatency(); p.os = keep; for (auto& c : chans) c.dry.assign((size_t)std::max(1, most) + 1, 0.0f); }
+        lat = measureLatency(); dryLen = std::max(1, lat);
         dpos = 0;
         inS.setTime(sr, 0.02); inS.reset(dbToGain(p.inputDb));
         outS.setTime(sr, 0.02); outS.reset(dbToGain(p.outputDb));
@@ -113,8 +114,18 @@ public:
     void set(const ClipParams& np) {
         const bool resplit = std::abs(np.splitHz - p.splitHz) > 1e-6, reos = np.os != p.os;
         p = np;
-        if (resplit && sr > 0) configureSplit();
-        if (reos && sr > 0) { lat = measureLatency(); for (auto& c : chans) { c.dry.assign((size_t)std::max(1, lat), 0.0f); } dpos = 0; }
+        if (resplit && sr > 0) {
+            configureSplit();
+            // the bands start from silence (stale state from an earlier split bursts), then fade in
+            for (auto& c : chans) { for (auto& u : c.band[1].up) u.reset(); for (auto& d : c.band[1].down) d.reset(); c.band[1].dc = DcBlock{}; c.lp1.reset(); c.lp2.reset(); c.hp1.reset(); c.hp2.reset(); }
+            warmLeft = std::max(warmLeft, 8); warm = 0;
+        }
+        if (reos && sr > 0) {
+            // a different number of stages: start them from silence (stale filter state from an earlier setting bursts)
+            for (auto& c : chans) { for (auto& b : c.band) { for (auto& u : b.up) u.reset(); for (auto& d : b.down) d.reset(); b.dc = DcBlock{}; } std::fill(c.dry.begin(), c.dry.end(), 0.0f); }
+            lat = measureLatency(); dryLen = std::max(1, std::min(lat, (int)chans[0].dry.size())); dpos = 0;
+            warmLeft = lat + 8; warm = 0;   // silent while the emptied stages fill, then fade in
+        }
     }
     int latency() const { return lat; }
     // how far the drive pushes past the ceiling (dB, peak over the last block), and block peaks for the scope
@@ -129,8 +140,11 @@ public:
         const bool split = p.splitHz > 0;
         const double inT = dbToGain(p.inputDb), outT = dbToGain(p.outputDb);
         double over = 0, pin = 0, pout = 0;
+        const double warmStep = 1.0 / std::max(1.0, 0.004 * sr);
         for (int i = 0; i < n; i++) {
             const double gin = inS.next(inT), gout = outS.next(outT), mix = mixS.next(p.mix);
+            double warmG = 1;
+            if (warmLeft > 0) { warmLeft--; warmG = 0; } else if (warm < 1) { warm = std::min(1.0, warm + warmStep); warmG = warm * warm * (3 - 2 * warm); }
             for (int c = 0; c < nch; c++) {
                 auto& C = chans[(size_t)c];
                 const double x = ch[c][i] * gin;
@@ -151,11 +165,11 @@ public:
                 if (lat > 0) { auto& d = C.dry; dry = d[(size_t)dpos]; d[(size_t)dpos] = (float)raw; }
                 const double agc = p.autoGain ? 1.0 / gin : 1.0;   // auto gain undoes the drive on the clipped path only
                 double outv = p.delta ? (dry * gin - y) * agc : dry + (y * agc - dry) * mix;
-                outv *= gout;
+                outv *= gout * warmG;
                 ch[c][i] = (float)outv;
                 pout = std::max(pout, std::abs(outv));
             }
-            if (++dpos >= (int)chans[0].dry.size()) dpos = 0;
+            if (++dpos >= dryLen) dpos = 0;
         }
         clipDb = over > 1 ? gainToDb(over) : 0.0;
         inPeak = pin; outPeak = pout;
@@ -224,7 +238,7 @@ private:
     ClipParams p; double sr = 0;
     std::array<Chan, 2> chans;
 
-    int lat = 0, dpos = 0;
+    int lat = 0, dpos = 0, dryLen = 1, warmLeft = 0; double warm = 1;
     Smooth inS, outS, mixS;
     double clipDb = 0, inPeak = 0, outPeak = 0;
 };

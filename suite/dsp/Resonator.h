@@ -61,7 +61,9 @@ public:
 
     // In place, stereo (R may equal L for mono).
     void process(float* L, float* R, int n) {
-        const double inG = std::pow(10.0, st.inputDb / 20.0), outG = std::pow(10.0, st.outputDb / 20.0);
+        const double inT = std::pow(10.0, st.inputDb / 20.0), outT = std::pow(10.0, st.outputDb / 20.0);
+        if (inNow < 0) { inNow = inT; outNow = outT; }
+        const double gEase = 1 - std::exp(-1.0 / (0.02 * sr));   // input and output levels glide (20 ms)
         const double glide = 1.0 - std::exp(-1.0 / (std::max(0.001, st.glideSec) * sr / 3.0));
         const double ampRate = 1.0 - std::exp(-1.0 / (0.03 * sr));
         // loop low-pass: brighter keeps more harmonics ringing
@@ -72,6 +74,8 @@ public:
         const int mode = st.mode;
         for (int i = 0; i < n; i++) {
             const double dryL = L[i], dryR = R[i];
+            inNow += (inT - inNow) * gEase; outNow += (outT - outNow) * gEase;
+            const double inG = inNow, outG = outNow;
             double x = 0.5 * (dryL + dryR) * inG;
             // high-pass the excitation so low end doesn't pile up in the strings
             const double hp = hpA * (hpY + x - hpX); hpX = x; hpY = hp; x = hp;
@@ -149,7 +153,7 @@ private:
     };
     std::array<Voice, kMax> voices{};
     Settings st;
-    double sr = 48000, hpX = 0, hpY = 0, wetEnv = 0; int count = 0;
+    double sr = 48000, hpX = 0, hpY = 0, wetEnv = 0, inNow = -1, outNow = 1; int count = 0;
 };
 
 // Notes for a chord's pitch classes: each pitch class from `base` up, repeated over `octaves` octaves.

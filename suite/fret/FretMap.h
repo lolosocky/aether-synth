@@ -7,6 +7,7 @@ template <typename Proc> inline lgn::GuitarParams fretParamsFrom(const Proc& pro
     using namespace lgn;
     auto p = [&](const char* id) { return proc.p(id); };
         GuitarParams g;
+        g.source = juce::roundToInt(p("source"));
         g.mode = juce::roundToInt(p("mode")); g.strumMs = p("strum"); g.strumDir = juce::roundToInt(p("strumdir")); g.humanize = p("humanize") / 100.0;
         g.glideMs = p("glide"); g.bendSemis = p("bend"); g.vibCents = p("vib"); g.vibHz = p("vibrate"); g.tuning = juce::roundToInt(p("tuning"));
         g.pick = juce::roundToInt(p("pick")); g.pickHard = p("hard") / 100.0; g.pickPos = p("pickpos") / 100.0; g.pickNoise = p("noise") / 100.0;

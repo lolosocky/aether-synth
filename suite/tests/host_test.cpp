@@ -8,6 +8,8 @@
 #include <chrono>
 #include <map>
 #include <set>
+#include <deque>
+#include <fstream>
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter();
 
@@ -80,7 +82,7 @@ double run(juce::AudioProcessor& p, double sr, int chans, std::function<int()> b
     if (!lay.inputBuses.isEmpty()) lay.inputBuses.getReference(0) = chans == 1 ? juce::AudioChannelSet::mono() : juce::AudioChannelSet::stereo();
     lay.outputBuses.getReference(0) = chans == 1 ? juce::AudioChannelSet::mono() : juce::AudioChannelSet::stereo();
     check(p.setBusesLayout(lay), "layout " + juce::String(chans) + " ch");
-    p.prepareToPlay(sr, 1024);
+    p.setRateAndBufferSizeDetails(sr, 1024); p.prepareToPlay(sr, 1024);
     Signal sig; sig.sr = sr; juce::Random rng{ 3 }; KickTrack kick; kick.sr = sr; ChordMidi notes; notes.sr = sr;
     const int bufCh = juce::jmax(p.getTotalNumInputChannels(), p.getTotalNumOutputChannels());   // includes any sidechain
     juce::AudioBuffer<float> buf(bufCh, 1024); juce::MidiBuffer midi;
@@ -192,6 +194,215 @@ int drumDemos(const juce::String& dir, const juce::String& filter) {
         if (auto* w = wav.createWriterFor(os.get(), sr, 2, 24, {}, 0)) { os.release(); std::unique_ptr<juce::AudioFormatWriter> wr(w); wr->writeFromAudioSampleBuffer(all, 0, N); }
         std::cout << "  " << f.getFileName() << " peak " << juce::Decibels::gainToDecibels(all.getMagnitude(0, N)) << " dB\n";
     }
+    return 0;
+}
+
+// ---------------------------------------------------------------- click / pop detector
+// A click is a sudden jump in the signal: a spike in the second difference that stands well above the same measure in
+// the 1-20 ms on either side (so the steady edges of a bright waveform or noise don't count), and is big next to the
+// signal itself. Every hit is tagged with the nearest event so the cause is plain.
+struct ClickEvent { long long at; juce::String what; };
+struct ClickHit { double t; double size; juce::String cause; };
+std::vector<ClickHit> findClicks(const std::vector<float>& x, double sr, const std::vector<ClickEvent>& ev) {
+    const int n = (int)x.size(), W1 = (int)(0.001 * sr), W2 = (int)(0.020 * sr), L = W2 - W1 + 1;
+    std::vector<float> e((size_t)n, 0.0f), a((size_t)n, 0.0f);
+    for (int i = 2; i < n; i++) e[(size_t)i] = std::abs(x[(size_t)i] - 2 * x[(size_t)i - 1] + x[(size_t)i - 2]);
+    for (int i = 0; i < n; i++) a[(size_t)i] = std::abs(x[(size_t)i]);
+    // sliding maxima over windows of length L, starting at each index
+    auto slideMax = [&](const std::vector<float>& v, int len) {
+        std::vector<float> m((size_t)n, 0.0f); std::deque<int> q;
+        for (int i = n - 1; i >= 0; i--) {
+            while (!q.empty() && v[(size_t)q.back()] <= v[(size_t)i]) q.pop_back();
+            q.push_back(i);
+            while (q.front() >= i + len) q.pop_front();
+            m[(size_t)i] = v[(size_t)q.front()];
+        }
+        return m;
+    };
+    const auto me = slideMax(e, L), ma = slideMax(a, 2 * W2);
+    std::vector<ClickHit> hits; long long lastAt = -1000000;
+    for (int i = W2 + 2; i < n - W2; i++) {
+        const float s = e[(size_t)i];
+        if (s < 0.002f) continue;
+        const float around = std::max(me[(size_t)(i - W2)], me[(size_t)(i + W1)]);
+        const float level = ma[(size_t)(i - W2)];
+        if (s > 4.0f * around && s > 0.05f * level) {
+            if (i - lastAt < (long long)(0.005 * sr)) { hits.back().size = std::max(hits.back().size, (double)s); continue; }
+            lastAt = i;
+            juce::String cause = "?"; long long best = (long long)(0.004 * sr);
+            for (auto& v : ev) { const long long d = std::llabs(v.at - i); if (d <= best) { best = d; cause = v.what; } }
+            hits.push_back({ i / sr, (double)s, cause });
+        }
+    }
+    return hits;
+}
+
+// Plays one scenario through the processor at 48 kHz / 256, collecting the output (both channels, one after the other
+// for the detector) and the events. `script(blockStart, n, midi, events)` adds MIDI and makes changes.
+struct ClickRun { std::vector<float> l, r; std::vector<ClickEvent> ev; };
+ClickRun playScenario(juce::AudioProcessor& p, double seconds, std::function<void(long long, int, juce::MidiBuffer&, std::vector<ClickEvent>&, TestHead&)> script) {
+    const double sr = 48000; const int B = 256;
+    auto lay = p.getBusesLayout();
+    if (!lay.inputBuses.isEmpty()) lay.inputBuses.getReference(0) = juce::AudioChannelSet::stereo();
+    lay.outputBuses.getReference(0) = juce::AudioChannelSet::stereo();
+    p.setBusesLayout(lay);
+    TestHead head; p.setPlayHead(&head); p.setRateAndBufferSizeDetails(sr, B); p.prepareToPlay(sr, B);
+    const int ch = juce::jmax(p.getTotalNumInputChannels(), p.getTotalNumOutputChannels());
+    juce::AudioBuffer<float> buf(ch, B); juce::MidiBuffer midi; KickTrack kick;
+    ClickRun out; const long long N = (long long)(seconds * sr);
+    double ph[3] = {};
+    for (long long o = 0; o < N; o += B) {
+        midi.clear(); buf.clear();
+        // effects hear a clean chord (no noise, so a click can't hide), swelling slowly
+        if (p.getTotalNumInputChannels() > 0)
+            for (int i = 0; i < B; i++) {
+                const double t = (o + i) / sr; double v = 0; const double f[3] = { 110, 277.2, 415.3 };
+                for (int k = 0; k < 3; k++) { ph[k] += f[k] / sr; v += std::sin(juce::MathConstants<double>::twoPi * ph[k]) * 0.16; }
+                v *= 0.75 + 0.25 * std::sin(t * 2.1);
+                for (int c = 0; c < juce::jmin(2, ch); c++) buf.setSample(c, i, (float)v);
+            }
+        if (ch > 2) kick.fill(buf, 2, B);
+        script(o, B, midi, out.ev, head);
+        p.processBlock(buf, midi);
+        if (head.playing) head.ppq += B * 2.0 / sr;
+        for (int i = 0; i < B; i++) { out.l.push_back(buf.getSample(0, i)); out.r.push_back(buf.getSample(p.getTotalNumOutputChannels() > 1 ? 1 : 0, i)); }
+    }
+    p.releaseResources(); p.setPlayHead(nullptr);
+    return out;
+}
+
+// The note scenario for instruments: stacked chords that run out of voices, fast retriggers of one note, a legato line,
+// very short notes, pitch bend and mod wheel sweeps, the sustain pedal, and All Notes Off over a held chord.
+void noteScript(long long o, int B, juce::MidiBuffer& m, std::vector<ClickEvent>& ev, TestHead&) {
+    const double sr = 48000;
+    struct E { double t; int type, a, b; const char* what; };   // type 0 on, 1 off, 2 bend, 3 cc
+    static std::vector<E> list = [] {
+        std::vector<E> v;
+        for (int nn : { 48, 55, 60, 64, 67 }) v.push_back({ 0.02, 0, nn, 100, "note on" });
+        for (int nn : { 70, 72, 76, 79, 84, 86, 88, 91 }) v.push_back({ 0.30, 0, nn, 90, "voice steal" });
+        for (int nn : { 48, 55, 60, 64, 67, 70, 72, 76, 79, 84, 86, 88, 91 }) v.push_back({ 0.62, 1, nn, 0, "note off" });
+        for (int k = 0; k < 10; k++) { v.push_back({ 0.75 + k * 0.06, 0, 60, 80 + k * 4, "retrigger" }); v.push_back({ 0.79 + k * 0.06, 1, 60, 0, "note off" }); }
+        const int line[5] = { 60, 62, 64, 65, 67 };
+        for (int k = 0; k < 5; k++) { v.push_back({ 1.40 + k * 0.05, 0, line[k], 100, "legato" }); v.push_back({ 1.46 + k * 0.05, 1, line[k], 0, "legato off" }); }
+        for (int k = 0; k < 4; k++) { v.push_back({ 1.75 + k * 0.05, 0, 72, 110, "short note" }); v.push_back({ 1.755 + k * 0.05, 1, 72, 0, "short note off" }); }
+        for (int nn : { 52, 59, 64 }) v.push_back({ 2.0, 0, nn, 100, "note on" });
+        for (int k = 0; k <= 40; k++) { const double t = 2.1 + k * 0.01; const double u = k <= 20 ? k / 20.0 : (40 - k) / 20.0;
+            v.push_back({ t, 2, (int)(8192 + u * 8191), 0, "pitch bend" }); v.push_back({ t + 0.001, 3, 1, (int)(u * 127), "mod wheel" }); }
+        v.push_back({ 2.55, 3, 64, 127, "pedal down" });
+        for (int nn : { 52, 59, 64 }) v.push_back({ 2.6, 1, nn, 0, "note off (pedal)" });
+        v.push_back({ 2.65, 0, 67, 90, "note on (pedal)" }); v.push_back({ 2.70, 1, 67, 0, "note off (pedal)" });
+        v.push_back({ 2.90, 3, 64, 0, "pedal up" });
+        for (int nn : { 48, 60, 64 }) v.push_back({ 3.0, 0, nn, 100, "note on" });
+        v.push_back({ 3.2, 3, 123, 0, "all notes off" });
+        for (int nn : { 48, 60, 64 }) v.push_back({ 3.3, 1, nn, 0, "note off" });
+        return v;
+    }();
+    for (auto& e : list) {
+        const long long at = (long long)(e.t * sr);
+        if (at < o || at >= o + B) continue;
+        const int off = (int)(at - o);
+        if (e.type == 0) m.addEvent(juce::MidiMessage::noteOn(1, e.a, (juce::uint8)juce::jlimit(1, 127, e.b)), off);
+        else if (e.type == 1) m.addEvent(juce::MidiMessage::noteOff(1, e.a), off);
+        else if (e.type == 2) m.addEvent(juce::MidiMessage::pitchWheel(1, juce::jlimit(0, 16383, e.a)), off);
+        else m.addEvent(juce::MidiMessage::controllerEvent(1, e.a, e.b), off);
+        ev.push_back({ at, e.what });
+    }
+}
+
+bool isDrumPlugin(const juce::String& name) { return name == "LGN Strike" || name == "LGN Snap"; }
+
+void report(std::ostream& os, const juce::String& plugin, const juce::String& where, const ClickRun& r, int& count, bool drums) {
+    for (const auto* ch : { &r.l, &r.r }) {
+        for (auto& h : findClicks(*ch, 48000, r.ev)) {
+            if (drums && (h.cause == "note on" || h.cause == "voice steal" || h.cause == "retrigger" || h.cause == "legato" || h.cause == "short note" || h.cause == "note on (pedal)")) continue;
+            os << plugin << "\t" << where << "\t" << juce::String(h.t, 4) << "\t" << juce::String(h.size, 4) << "\t" << h.cause << "\n";
+            count++;
+        }
+        if (r.l == r.r) break;
+    }
+}
+
+void writeWav(const juce::String& path, const ClickRun& r) {
+    juce::AudioBuffer<float> b(2, (int)r.l.size());
+    for (int i = 0; i < b.getNumSamples(); i++) { b.setSample(0, i, r.l[(size_t)i]); b.setSample(1, i, r.r[(size_t)i]); }
+    juce::File f(juce::File::getCurrentWorkingDirectory().getChildFile(path)); f.deleteFile();
+    std::unique_ptr<juce::OutputStream> os(f.createOutputStream().release()); juce::WavAudioFormat wav;
+    if (auto* w = wav.createWriterFor(os.get(), 48000, 2, 32, {}, 0)) { os.release(); std::unique_ptr<juce::AudioFormatWriter> wr(w); wr->writeFromAudioSampleBuffer(b, 0, b.getNumSamples()); }
+}
+int clickTest(const juce::String& outFile, const juce::String& only) {
+    std::unique_ptr<juce::AudioProcessor> p(createPluginFilter());
+    auto* lp = dynamic_cast<lgn::Processor*>(p.get());
+    const juce::String name = p->getName();
+    const bool inst = p->acceptsMidi() && p->getTotalNumInputChannels() == 0, drums = isDrumPlugin(name);
+    std::ofstream os(outFile.toStdString(), std::ios::app);
+    int count = 0;
+    const int np = lp ? lp->getNumPrograms() : 1;
+    // 1. every preset plays the scenario (instruments: the note script; effects: the chord, with the transport
+    // stopping and starting)
+    if (only.isEmpty() || only == "presets")
+        for (int i = 0; i < np; i++) {
+            if (const int w = juce::SystemStats::getEnvironmentVariable("LGN_CLICK_WAV", {}).getIntValue(); w > 0 && w != i + 1) continue;
+            if (lp) lp->setCurrentProgram(i);
+            auto r = playScenario(*p, inst ? 3.6 : 2.6, [&](long long o, int B, juce::MidiBuffer& m, std::vector<ClickEvent>& ev, TestHead& head) {
+                if (p->acceptsMidi()) noteScript(o, B, m, ev, head);
+                const long long stop = (long long)(1.0 * 48000), start = (long long)(1.5 * 48000);
+                if (!inst && stop >= o && stop < o + B) { head.playing = false; ev.push_back({ o, "transport stop" }); }
+                if (!inst && start >= o && start < o + B) { head.playing = true; ev.push_back({ o, "transport start" }); }
+            });
+            report(os, name, "preset " + juce::String(i) + " " + (lp ? lp->presets()[(size_t)i].category + "/" + lp->getProgramName(i) : juce::String()), r, count, drums);
+            if (juce::SystemStats::getEnvironmentVariable("LGN_CLICK_WAV", {}).getIntValue() == i + 1) writeWav("click_" + juce::String(i) + ".wav", r);
+        }
+    // 2. every parameter is automated on the default preset while sound plays: smooth ramps for continuous ones, steps
+    // through the choices for switches. Hosts send automation once per block, so that is what this does.
+    if (only.isEmpty() || only == "params") {
+        if (lp) lp->setCurrentProgram(0);
+        for (auto* prm : p->getParameters()) {
+            auto* rp = dynamic_cast<juce::RangedAudioParameter*>(prm);
+            if (!rp) continue;
+            const juce::String id = rp->getParameterID();
+            const bool stepped = rp->getNumSteps() <= 32 || dynamic_cast<juce::AudioParameterChoice*>(rp) || dynamic_cast<juce::AudioParameterBool*>(rp);
+            const float def = rp->getValue();
+            const double secs = 0.9;
+            auto r = playScenario(*p, secs, [&](long long o, int B, juce::MidiBuffer& m, std::vector<ClickEvent>& ev, TestHead&) {
+                const double t = o / 48000.0;
+                if (inst && o == 0) for (int nn : { 48, 60, 64, 67 }) m.addEvent(juce::MidiMessage::noteOn(1, nn, (juce::uint8)100), 0);
+                if (t < 0.15 || t > 0.75) return;
+                const double u = (t - 0.15) / 0.6;   // 0..1 across the sweep
+                float v;
+                if (stepped) { const int steps = juce::jmax(1, rp->getNumSteps() - 1); v = (float)((int)(u * 6 * steps) % (steps + 1)) / (float)steps; }
+                else v = (float)(u < 0.5 ? u * 2 : 2 - u * 2);
+                if (v != rp->getValue()) { rp->setValueNotifyingHost(v); ev.push_back({ o, "param " + id }); }
+            });
+            rp->setValueNotifyingHost(def);
+            if (juce::SystemStats::getEnvironmentVariable("LGN_CLICK_PARAM", {}) == id) writeWav("param_" + id + ".wav", r);
+            // only blame the parameter for clicks inside its sweep (note-on at the start is covered above)
+            ClickRun cut = r; cut.ev.erase(std::remove_if(cut.ev.begin(), cut.ev.end(), [](auto& e) { return !e.what.startsWith("param"); }), cut.ev.end());
+            for (const auto* ch : { &r.l, &r.r }) {
+                for (auto& h : findClicks(*ch, 48000, cut.ev)) {
+                    if (h.t < 0.14 || h.t > 0.80) continue;
+                    os << name << "\tparam " << id << "\t" << juce::String(h.t, 4) << "\t" << juce::String(h.size, 4) << "\t" << (h.cause == "?" ? "param " + id : h.cause) << "\n";
+                    count++;
+                }
+                if (r.l == r.r) break;
+            }
+        }
+    }
+    // 3. switching presets while sound plays
+    if (lp && np > 2 && (only.isEmpty() || only == "switch")) {
+        auto r = playScenario(*p, 0.25 * juce::jmin(np, 24) + 0.3, [&](long long o, int B, juce::MidiBuffer& m, std::vector<ClickEvent>& ev, TestHead&) {
+            const long long per = (long long)(0.25 * 48000);
+            if (inst && o % per < B) { m.addEvent(juce::MidiMessage::allNotesOff(1), 0); for (int nn : { 48, 60, 64 }) m.addEvent(juce::MidiMessage::noteOn(1, nn, (juce::uint8)100), 1); }
+            const int k = (int)(o / per);
+            if (o % per < B && o > 0 && k < np) { lp->setCurrentProgram(k); ev.push_back({ o, "preset switch" }); }
+        });
+        ClickRun cut = r; cut.ev.erase(std::remove_if(cut.ev.begin(), cut.ev.end(), [](auto& e) { return e.what != "preset switch"; }), cut.ev.end());
+        for (const auto* ch : { &r.l, &r.r }) {
+            for (auto& h : findClicks(*ch, 48000, cut.ev)) if (h.cause == "preset switch") { os << name << "\tswitch\t" << juce::String(h.t, 4) << "\t" << juce::String(h.size, 4) << "\tpreset switch\n"; count++; }
+            if (r.l == r.r) break;
+        }
+        lp->setCurrentProgram(0);
+    }
+    std::cout << name << ": " << count << " clicks\n";
     return 0;
 }
 
@@ -537,6 +748,7 @@ int main(int argc, char** argv) {
     if (argc > 2 && juce::String(argv[1]) == "--mpcdump") return mpcDump(argv[2]);
     if (argc > 2 && juce::String(argv[1]) == "--bench") return bench(argv[2]);
     if (argc > 2 && juce::String(argv[1]) == "--demos") return demos(argv[2]);
+    if (argc > 2 && juce::String(argv[1]) == "--clicks") return clickTest(argv[2], argc > 3 ? juce::String(argv[3]) : juce::String());
     if (argc > 3 && juce::String(argv[1]) == "--drums") return drumDemos(argv[2], argv[3]);
     if (argc > 3 && juce::String(argv[1]) == "--after") return snapshotAfter(juce::String(argv[2]).getDoubleValue(), argv[3]);
     if (argc > 1 && juce::String(argv[1]) == "--mpk") return mpkTest();
@@ -553,6 +765,9 @@ int main(int argc, char** argv) {
         juce::Random r(sr); run(*p, sr, 2, [&r] { return 1 + r.nextInt(900); }, 2.0, false, peak);
     }
     run(*p, 48000, 1, [] { return 128; }, 1.5, false, peak);
+    // what some hosts do: 192 kHz, and blocks of a single sample or two (render and freeze passes, some ASIO drivers)
+    run(*p, 192000, 2, [] { return 512; }, 1.0, false, peak);
+    { juce::Random r(5); run(*p, 44100, 2, [&r] { return 1 + r.nextInt(3); }, 0.4, false, peak); }
     std::cout << "  defaults: peak " << juce::Decibels::gainToDecibels(peak) << " dBFS, cpu " << cpu * 100 << "% of one core, latency " << p->getLatencySamples() << " samples\n";
 
     // parameter fuzz and extremes

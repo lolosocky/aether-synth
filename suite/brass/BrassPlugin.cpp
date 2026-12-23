@@ -188,6 +188,7 @@ public:
         sampleRate = sr; engine.prepare(sr);
         for (auto& f : tone) f.reset();
         exprS.setTime(sr, 0.02); exprS.reset(1);
+        volS.setTime(sr, 0.02); widthS.setTime(sr, 0.02); volS.reset(dbToGain(p("volume")) * sectionGain()); widthS.reset(p("width") / 100.0);
     }
     void reset() override { engine.reset(); }
 
@@ -199,7 +200,7 @@ public:
     }
     int playerIndex() const { return juce::jlimit(0, (int)players().size() - 1, juce::roundToInt(p("player"))); }
 
-    void processBlock(juce::AudioBuffer<float>& buf, juce::MidiBuffer& midi) override {
+    void processAudio(juce::AudioBuffer<float>& buf, juce::MidiBuffer& midi) override {
         juce::ScopedNoDenormals nd;
         const int n = buf.getNumSamples();
         buf.clear();
@@ -264,8 +265,9 @@ public:
         const double exprDark = (1.0 - ex) * 6.0;
         const double shelf = (t - 0.5) * 18.0 - exprDark;
         if (std::abs(shelf - lastShelf) > 0.01) { for (auto& f : tone) f.set(Svf::highShelf, sampleRate, 2200, 0.6, shelf); lastShelf = shelf; }
-        const double w = p("width") / 100.0, vol = dbToGain(p("volume")) * sectionGain();
+        const double wT = p("width") / 100.0, volT = dbToGain(p("volume")) * sectionGain();
         for (int i = 0; i < n; i++) {
+            const double w = widthS.next(wT), vol = volS.next(volT);   // glide (20 ms): no zipper when turned or automated
             double l = tone[0].process(L[i]), r = tone[1].process(RR[i]);
             const double mid = 0.5 * (l + r), side = 0.5 * (l - r) * w;
             l = (mid + side) * vol; r = (mid - side) * vol;
@@ -290,7 +292,7 @@ private:
     const void* lastSnap = nullptr; uint32_t haveMask = 0;
     double sampleRate = 44100, wheelValue = 1, cc11 = 1, lastShelf = 1e9;
     std::array<Svf, 2> tone{};
-    Smooth exprS;
+    Smooth exprS, volS, widthS;
     std::vector<float> scratch;
     std::array<float, 128> keys{};
 };

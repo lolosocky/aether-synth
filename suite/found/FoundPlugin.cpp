@@ -174,7 +174,7 @@ public:
         ps.tone = p("tone") / 100.0f; ps.crush = p("crush") / 100.0f;
         return ps;
     }
-    void processBlock(juce::AudioBuffer<float>& buf, juce::MidiBuffer& midi) override {
+    void processAudio(juce::AudioBuffer<float>& buf, juce::MidiBuffer& midi) override {
         juce::ScopedNoDenormals nd;
         const int n = buf.getNumSamples();
         buf.clear();

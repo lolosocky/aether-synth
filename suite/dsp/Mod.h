@@ -30,7 +30,12 @@ public:
         mixS.setTime(sr, 0.02); mixS.reset(p.mix); outS.setTime(sr, 0.02); outS.reset(dbToGain(p.outputDb));
         dS.setTime(sr, 0.05); dS.reset(p.delayMs);
     }
-    void set(const ModParams& np) { p = np; }
+    void set(const ModParams& np) {
+        // a new mode (or a different voice count) starts its stages from silence: state left from an earlier setting
+        // would burst (the host fades the output around the switch)
+        if (np.mode != p.mode || np.voices != p.voices) { for (auto& c : ap) for (auto& v : c) v = 0; fb[0] = fb[1] = 0; for (auto& t : tone) t.reset(); }
+        p = np;
+    }
     double lfoPhase() const { return phase; }
 
     void process(float* const* ch, int nch, int n) {
@@ -70,6 +75,7 @@ public:
                         break;
                     }
                     case ModMode::phaser: {
+                        line[(size_t)c].push((float)x);   // keep the delay line fed, so a switch to the other modes never reads stale audio
                         // sweep 200 Hz .. 200 Hz * 2^(depth * 6) exponentially
                         const double l = 0.5 + 0.5 * sine(ph);
                         const double f = clampv(200.0 * std::pow(2.0, p.depth * 6.0 * l), 30.0, sr * 0.45);

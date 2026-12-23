@@ -81,7 +81,7 @@ public:
         dsp.setGlobal(globals());
     }
     StrikeGlobal globals() const { return strikeGlobalFrom(*this); }
-    void processBlock(juce::AudioBuffer<float>& buf, juce::MidiBuffer& midi) override {
+    void processAudio(juce::AudioBuffer<float>& buf, juce::MidiBuffer& midi) override {
         juce::ScopedNoDenormals nd;
         const int n = buf.getNumSamples();
         buf.clear();

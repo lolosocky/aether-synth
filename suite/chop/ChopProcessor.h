@@ -188,7 +188,7 @@ public:
     void reset() override { engine.allOff(); }
     double getTailLengthSeconds() const override { return 2.0; }
 
-    void processBlock(juce::AudioBuffer<float>& buf, juce::MidiBuffer& midi) override {
+    void processAudio(juce::AudioBuffer<float>& buf, juce::MidiBuffer& midi) override {
         audioGen.fetch_add(1, std::memory_order_acq_rel);   // odd while inside a block
         juce::ScopedNoDenormals nd;
         const int n = buf.getNumSamples();

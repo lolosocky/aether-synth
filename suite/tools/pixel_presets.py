@@ -138,8 +138,33 @@ FX = [
     ("Warp Drop",          X(env(1, 900, 0, 400), vib(50, 10, 0), awave=P50, sweep=24, sweeptime=700)),
 ]
 
+DRUMS = [
+    ("NES Kick",           X(env(1, 220, 0, 70), awave=TRI, aoct=1, sweep=24, sweeptime=50)),
+    ("Game Boy Kick",      X(env(1, 260, 0, 90), awave=P50, aoct=0, console=2, sweep=24, sweeptime=70)),
+    ("Noise Snare",        X(env(1, 160, 0, 90), awave=NOISE, aoct=3)),
+    ("Tone Snare",         X(env(1, 200, 0, 100), B(P50, 30, oct=2), awave=NOISE, aoct=3, sweep=8, sweeptime=40)),
+    ("Metal Hat",          X(env(1, 40, 0, 25), awave=METAL, aoct=4)),
+    ("Noise Clap",         X(env(1, 220, 0, 120), awave=NOISE, aoct=3, verb=15)),
+    ("Chip Tom",           X(env(1, 300, 0, 120), awave=TRI, aoct=2, sweep=12, sweeptime=120)),
+    ("Crash Noise",        X(env(1, 1200, 0, 600), awave=NOISE, aoct=4, verb=20)),
+    ("C64 Kick",           X(env(1, 240, 0, 80), awave=TRI, console=3, aoct=1, sweep=24, sweeptime=60)),
+    ("Arcade Rim",         X(env(1, 60, 0, 30), awave=P12, aoct=3, console=4)),
+]
+SEQ = [
+    ("Up Arp 1/16",        X(env(2, 300, 60, 120), arp(1, 3, 60, 1), awave=P50)),
+    ("Down Arp 1/16",      X(env(2, 300, 60, 120), arp(2, 3, 60, 1), awave=P25)),
+    ("Up-Down 1/8",        X(env(2, 400, 60, 150), arp(3, 6, 70, 1), awave=P50, echo=15)),
+    ("Random Arp",         X(env(2, 300, 60, 120), arp(4, 3, 55, 2), awave=P25, echo=18)),
+    ("Swing Arp",          X(env(2, 300, 60, 120), arp(1, 3, 60, 1, 30), awave=ORGAN)),
+    ("Triplet Arp",        X(env(2, 300, 60, 120), arp(3, 5, 60, 1), awave=P12, echo=15)),
+    ("Played Order Arp",   X(env(2, 300, 60, 120), arp(5, 3, 60, 0), awave=P50)),
+    ("Fast 1/32 Arp",      X(env(1, 200, 50, 80), arp(1, 1, 50, 2), awave=P25, console=1)),
+    ("Bell Arp",           X(env(2, 800, 30, 300), arp(3, 6, 50, 1), awave=BELL, echo=20, verb=20)),
+    ("Bass Arp",           X(env(2, 300, 70, 100), arp(1, 6, 70, 0), awave=TRI, aoct=1, mode=0)),
+]
+
 PIXEL = []
-for cat, lst in (("Lead", LEAD), ("Arp", ARP), ("Pluck", PLUCK), ("Chords", CHORDS), ("Bass", BASS), ("Keys", KEYS), ("Pad", PAD), ("FX", FX)):
+for cat, lst in (("Lead", LEAD), ("Arp", ARP), ("Pluck", PLUCK), ("Chords", CHORDS), ("Bass", BASS), ("Keys", KEYS), ("Pad", PAD), ("FX", FX), ("Drums", DRUMS), ("Sequences", SEQ)):
     for name, vals in lst:
         v = dict(vals)
         vol = PIXEL_VOLUME.get(f"{cat}/{name}")

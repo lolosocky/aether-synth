@@ -137,6 +137,9 @@ KEYS = [
 ]
 
 
+import sampler_more
+sampler_more.extend(sp, STRINGS, WOODWINDS, MALLETS, BASS, KEYS)
+
 # per-preset level offsets measured by tools/sampler_level.py, so every preset plays at the same loudness
 try:
     from sampler_volume import VOLUME

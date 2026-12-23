@@ -88,6 +88,17 @@ inline std::vector<lgn::Processor::Preset> factoryPresets() {
         {"source",2.0f}, {"body",0.0f}, {"pickup",0.0f}, {"amp",0.0f}, {"cab",0.0f}, {"vmix",12.0f}, {"age",30.0f}, {"width",45.0f}, {"release",0.6f}, {"strum",30.0f}, {"volume",0.0f},
         {"source",2.0f}, {"body",0.0f}, {"pickup",0.0f}, {"amp",0.0f}, {"cab",0.0f}, {"vmix",30.0f}, {"vsize",70.0f}, {"dmix",14.0f}, {"ddiv",3.0f}, {"dfb",25.0f}, {"release",1.2f}, {"width",80.0f}, {"volume",0.0f},
         {"source",2.0f}, {"body",0.0f}, {"pickup",0.0f}, {"amp",0.0f}, {"cab",0.0f}, {"vmix",18.0f}, {"mode",1.0f}, {"strum",0.0f}, {"release",1.4f}, {"volume",0.0f},
+        {"body",3.0f}, {"pick",1.0f}, {"bright",42.0f}, {"stiff",5.0f}, {"noise",12.0f}, {"hard",45.0f}, {"pickup",0.0f}, {"amp",0.0f}, {"cab",0.0f}, {"decay",6.0f}, {"release",1.5f}, {"vmix",28.0f}, {"vsize",65.0f}, {"strum",40.0f}, {"volume",0.0f},
+        {"body",3.0f}, {"pick",1.0f}, {"bright",42.0f}, {"stiff",5.0f}, {"noise",12.0f}, {"hard",45.0f}, {"pickup",0.0f}, {"amp",0.0f}, {"cab",0.0f}, {"mute",35.0f}, {"release",0.15f}, {"strum",15.0f}, {"vmix",10.0f}, {"volume",0.0f},
+        {"body",0.0f}, {"pickup",2.0f}, {"pupos",80.0f}, {"amp",2.0f}, {"drive",20.0f}, {"cab",2.0f}, {"vmix",12.0f}, {"noise",20.0f}, {"age",15.0f}, {"volume",-2.0f},
+        {"body",0.0f}, {"pickup",1.0f}, {"pupos",70.0f}, {"amp",2.0f}, {"drive",14.0f}, {"cab",1.0f}, {"vmix",10.0f}, {"noise",20.0f}, {"mute",20.0f}, {"release",0.1f}, {"volume",-1.0f},
+        {"body",0.0f}, {"pickup",1.0f}, {"pupos",90.0f}, {"amp",2.0f}, {"drive",16.0f}, {"cab",2.0f}, {"vmix",12.0f}, {"noise",20.0f}, {"mode",2.0f}, {"glide",30.0f}, {"mid",4.0f}, {"bright",70.0f}, {"volume",-2.0f},
+        {"body",0.0f}, {"pickup",1.0f}, {"pupos",30.0f}, {"amp",1.0f}, {"drive",6.0f}, {"cab",1.0f}, {"vmix",20.0f}, {"noise",20.0f}, {"mode",1.0f}, {"strum",0.0f}, {"age",50.0f}, {"chorus",15.0f}, {"dmix",18.0f}, {"ddiv",3.0f}, {"volume",-2.0f},
+        {"body",0.0f}, {"pickup",1.0f}, {"pupos",30.0f}, {"amp",1.0f}, {"drive",6.0f}, {"cab",1.0f}, {"vmix",60.0f}, {"noise",20.0f}, {"hard",20.0f}, {"pick",1.0f}, {"decay",16.0f}, {"release",4.0f}, {"vsize",95.0f}, {"dmix",25.0f}, {"ddiv",6.0f}, {"dfb",50.0f}, {"chorus",30.0f}, {"volume",-3.0f},
+        {"body",0.0f}, {"pickup",3.0f}, {"pupos",50.0f}, {"amp",1.0f}, {"drive",6.0f}, {"cab",1.0f}, {"vmix",55.0f}, {"noise",20.0f}, {"bright",80.0f}, {"stiff",35.0f}, {"pickpos",8.0f}, {"pick",1.0f}, {"hard",25.0f}, {"decay",14.0f}, {"release",4.0f}, {"vsize",90.0f}, {"volume",-4.0f},
+        {"body",3.0f}, {"pick",1.0f}, {"bright",42.0f}, {"stiff",5.0f}, {"noise",12.0f}, {"hard",45.0f}, {"pickup",0.0f}, {"amp",0.0f}, {"cab",0.0f}, {"course",1.0f}, {"detune",7.0f}, {"width",100.0f}, {"vmix",18.0f}, {"volume",-1.0f},
+        {"body",1.0f}, {"pickup",0.0f}, {"amp",0.0f}, {"cab",0.0f}, {"vmix",30.0f}, {"course",2.0f}, {"detune",5.0f}, {"chorus",20.0f}, {"vsize",70.0f}, {"release",1.2f}, {"volume",-1.0f},
+        {"body",0.0f}, {"pickup",2.0f}, {"pupos",50.0f}, {"amp",2.0f}, {"drive",18.0f}, {"cab",2.0f}, {"vmix",10.0f}, {"noise",20.0f}, {"course",1.0f}, {"detune",8.0f}, {"width",100.0f}, {"volume",-3.0f},
     };
     static const P heads[] = {
         { "Acoustic", "Steel Strummer", 0, 10 },
@@ -175,6 +186,17 @@ inline std::vector<lgn::Processor::Preset> factoryPresets() {
         { "Real Nylon", "Real Boom Bap Nylon", 1030, 11 },
         { "Real Nylon", "Real Sad Trap Nylon", 1041, 13 },
         { "Real Nylon", "Real Fingerpicked", 1054, 10 },
+        { "Nylon", "Nylon Ballad", 1064, 15 },
+        { "Nylon", "Nylon Muted Bounce", 1079, 14 },
+        { "Crunch", "Garage Crunch", 1093, 10 },
+        { "Crunch", "Soul Crunch Stabs", 1103, 11 },
+        { "Lead", "Wah-ish Funk Lead", 1114, 13 },
+        { "Lo-Fi & Soul", "Tape Soul Arps", 1127, 15 },
+        { "Ambient", "Swell Pads", 1142, 18 },
+        { "Ambient", "Frozen Harmonics", 1160, 17 },
+        { "12-String & Doubles", "Nylon Doubles", 1177, 14 },
+        { "12-String & Doubles", "12-String Shimmer", 1191, 11 },
+        { "12-String & Doubles", "Crunch Doubles", 1202, 12 },
     };
     (void) vals;
     std::vector<lgn::Processor::Preset> out;

@@ -836,6 +836,12 @@ FILTER = [
     ("Mix Utility", "Sub Only",                  fl(1, 90, 10)),
 ]
 
+import presets_more
+presets_more.extend(globals())
+# Brass presets added later are level-matched by tools/sampler_level.py <build> brass (offsets on top of their own volume)
+_bv = smp_presets.VOLUME.get('brass', {})
+BRASS = [(c, n, dict(d, volume=round(max(-30.0, min(12.0, d['volume'] + _bv.get(f"{c}/{n}", 0.0))), 1))) for c, n, d in BRASS]
+
 PLUGINS = {
     "eq": (EQ, ["spectrum"]),
     "comp": (COMP, []),

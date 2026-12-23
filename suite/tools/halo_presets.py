@@ -76,6 +76,48 @@ HALO = [
     ("Leads", "Mono Synth Bass",      h(mode=1, glide=30, wave1=2, wave2=3, oct2=1, mix2=40, sub=40, cutoff=500, res=25, envamt=50, fd=300, fs=20, aa=1, ad=400, sus=70, ar=150, chorus=0, verbmix=0, width=30)),
 ]
 
+HALO += [
+    # ---- top-ups
+    ("String Machine", "Polysix Strings",  h(wave1=2, wave2=2, detune2=10, cutoff=2800, envamt=0, aa=350, ar=1300, chorus=3, verbmix=30)),
+    ("String Machine", "Dark Ensemble",    h(wave1=2, wave2=3, pw=30, oct2=2, mix2=40, cutoff=1400, envamt=0, aa=500, ar=1500, chorus=3, verbmix=35)),
+    ("String Machine", "Bright Strings 80s", h(wave1=2, wave2=2, oct2=3, mix2=35, cutoff=6000, envamt=0, aa=250, ar=900, chorus=2, verbmix=25)),
+    ("Lo-Fi", "Lo-Fi Lead",                h(mode=2, glide=60, wave1=1, cutoff=1500, envamt=10, aa=20, ar=400, drift=90, vib=8, lforate=5, lfodelay=200, drive=20, chorus=3, verbmix=25)),
+    ("Lo-Fi", "Tape Stop Pad",             h(wave1=2, wave2=1, cutoff=800, aa=600, ar=1500, drift=100, vib=10, lforate=0.3, lfodelay=0, drive=25, chorus=3, verbmix=30, width=70)),
+    ("Bells", "Trap Bell",                 h(wave1=0, wave2=0, semi2=12, oct2=3, mix2=35, cutoff=6000, envamt=0, aa=1, ad=900, sus=0, ar=900, chorus=1, delaymix=20, delaydiv=2, verbmix=30)),
+    ("Bells", "Pluggnb Pluck",             h(wave1=1, wave2=2, mix2=30, cutoff=1500, res=20, envamt=50, fd=300, fs=0, fr=300, aa=1, ad=500, sus=0, ar=500, chorus=2, delaymix=20, delaydiv=2, verbmix=35)),
+    ("Leads", "Trap Lead",                 h(mode=2, glide=40, wave1=2, wave2=3, cutoff=3000, res=15, envamt=10, aa=5, ar=300, vib=10, lfodelay=300, chorus=1, delaymix=15, delaydiv=1, verbmix=20)),
+    ("Leads", "Moog-ish Lead",             h(mode=2, glide=70, wave1=2, wave2=2, oct2=1, mix2=40, cutoff=1500, res=30, envamt=40, fd=400, fs=50, aa=5, ar=250, drive=20, chorus=0, verbmix=12)),
+    ("Leads", "Sine Lead",                 h(mode=2, glide=80, wave1=0, cutoff=8000, envamt=0, aa=10, ar=400, vib=12, lfodelay=400, chorus=1, delaymix=15, verbmix=25)),
+    ("Leads", "Rage Lead",                 h(mode=2, glide=20, wave1=2, wave2=2, unison=3, spread=60, cutoff=4500, res=10, aa=1, ar=250, drive=40, chorus=0, verbmix=15, volume=-3)),
+    # ---- bass
+    ("Bass", "Analog Bass",                h(mode=1, glide=20, wave1=2, wave2=3, oct2=1, mix2=40, cutoff=600, res=20, envamt=45, fd=250, fs=20, aa=1, ad=300, sus=80, ar=120, chorus=0, verbmix=0, width=0)),
+    ("Bass", "Sub Sine Bass",              h(mode=1, glide=30, wave1=0, cutoff=2000, envamt=0, aa=2, ar=150, chorus=0, verbmix=0, width=0)),
+    ("Bass", "Funk Synth Bass",            h(mode=1, glide=15, wave1=3, pw=35, cutoff=500, res=35, envamt=60, fd=180, fs=10, aa=1, ad=250, sus=60, ar=100, chorus=0, verbmix=0, width=0)),
+    ("Bass", "G-Funk Bass",                h(mode=1, glide=60, wave1=1, wave2=0, mix2=40, cutoff=900, res=15, envamt=20, aa=2, ar=150, chorus=0, verbmix=0, width=0)),
+    ("Bass", "Reese",                      h(mode=1, glide=20, wave1=2, wave2=2, detune2=20, cutoff=900, res=10, envamt=10, aa=2, ar=200, drive=20, chorus=0, verbmix=0, width=60)),
+    ("Bass", "Acid Bass",                  h(mode=1, glide=40, wave1=2, cutoff=350, res=70, envamt=70, fd=200, fs=0, aa=1, ad=250, sus=70, ar=100, drive=30, chorus=0, verbmix=0, width=0)),
+    ("Bass", "Pluck Bass",                 h(mode=1, wave1=2, wave2=3, oct2=1, mix2=30, cutoff=400, res=20, envamt=60, fd=150, fs=0, aa=1, ad=300, sus=0, ar=120, chorus=0, verbmix=0, width=0)),
+    ("Bass", "Soft Round Bass",            h(mode=1, glide=25, wave1=1, cutoff=700, res=5, envamt=15, aa=4, ar=180, chorus=0, verbmix=0, width=0)),
+    # ---- keys
+    ("Keys", "Synth Rhodes",               h(wave1=0, wave2=1, oct2=3, mix2=25, cutoff=2500, envamt=25, fd=900, fs=20, aa=2, ad=1500, sus=25, ar=500, lfoamp=15, lforate=4.5, lfodelay=0, chorus=2, verbmix=20)),
+    ("Keys", "DX-ish EP",                  h(wave1=0, wave2=0, semi2=12, oct2=3, mix2=30, cutoff=5000, envamt=0, aa=1, ad=1200, sus=20, ar=500, chorus=2, verbmix=20)),
+    ("Keys", "Clav Synth",                 h(wave1=3, pw=20, cutoff=2000, res=25, envamt=50, fd=200, fs=10, aa=1, ad=300, sus=20, ar=100, chorus=0, verbmix=10)),
+    ("Keys", "Organ Synth",                h(wave1=3, wave2=0, oct2=3, mix2=40, pw=50, cutoff=3500, envamt=0, aa=3, ar=120, lfoamp=10, lforate=6, lfodelay=0, chorus=1, verbmix=20)),
+    ("Keys", "Soft Synth Piano",           h(wave1=1, wave2=2, mix2=20, cutoff=1800, envamt=40, fd=700, fs=10, aa=2, ad=1500, sus=10, ar=500, chorus=1, verbmix=25)),
+    ("Keys", "Lo-Fi EP",                   h(wave1=0, wave2=1, oct2=3, mix2=25, cutoff=1500, envamt=20, aa=3, ad=1300, sus=25, ar=500, drift=80, drive=20, chorus=3, verbmix=25, width=70)),
+    ("Keys", "Glass Keys",                 h(wave1=3, pw=15, wave2=0, oct2=3, mix2=40, cutoff=4500, res=20, envamt=20, aa=1, ad=1000, sus=30, ar=600, chorus=2, verbmix=30)),
+    ("Keys", "Wurli Synth",                h(wave1=3, pw=40, wave2=1, mix2=40, cutoff=1600, res=10, envamt=30, aa=2, ad=900, sus=40, ar=300, lfoamp=25, lforate=5.5, lfodelay=0, chorus=1, verbmix=15)),
+    # ---- arps & sequences
+    ("Arps & Motion", "Arp Saw",           h(wave1=2, cutoff=1200, res=30, envamt=50, fd=180, fs=10, aa=1, ad=250, sus=10, ar=150, chorus=1, delaymix=25, delaydiv=2, verbmix=20)),
+    ("Arps & Motion", "Arp Square",        h(wave1=3, pw=35, cutoff=1500, res=25, envamt=45, fd=200, fs=10, aa=1, ad=250, sus=10, ar=150, chorus=1, delaymix=25, delaydiv=1, verbmix=20)),
+    ("Arps & Motion", "Wobble Bass Pad",   h(wave1=2, wave2=2, oct2=1, cutoff=600, res=35, lfofilter=50, lforate=2, lfodelay=0, aa=50, ar=600, chorus=1, verbmix=20)),
+    ("Arps & Motion", "PWM Shimmer",       h(wave1=3, wave2=3, pw=30, lfopwm=60, lforate=3, lfodelay=0, cutoff=3000, aa=200, ar=1200, chorus=2, verbmix=35)),
+    ("Arps & Motion", "Tremolo Pad",       h(wave1=2, wave2=1, cutoff=1800, aa=300, ar=1200, lfoamp=50, lforate=6, lfodelay=0, chorus=2, verbmix=30)),
+    ("Arps & Motion", "Filter Sweep Chords", h(wave1=2, wave2=3, cutoff=500, res=40, lfofilter=55, lforate=0.25, lfodelay=0, lfoshape=1, aa=20, ar=600, chorus=2, verbmix=25)),
+    ("Arps & Motion", "Echo Pluck",        h(wave1=2, cutoff=900, res=25, envamt=60, fd=200, fs=0, fr=200, aa=1, ad=300, sus=0, ar=300, delaymix=35, delaydiv=2, delayfb=55, verbmix=25)),
+    ("Arps & Motion", "Random Filter Keys", h(wave1=2, wave2=2, cutoff=1200, res=35, lfofilter=40, lforate=6, lfodelay=0, lfoshape=4, aa=2, ar=300, chorus=1, verbmix=20)),
+]
+
 # per-preset level offsets measured by tools/sampler_level.py <build> halo
 try:
     from sampler_volume import VOLUME as _V

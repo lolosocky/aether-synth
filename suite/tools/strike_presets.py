@@ -456,16 +456,26 @@ kit("Hip-Hop", "West Coast", ["808 Kick Classic", "Clap Snare", "808 Clap", "808
 kit("Hip-Hop", "Jersey Club", ["Jersey Kick", "Jersey Snare", "Jersey Clap", "Tight Hat", "Pedal Hat", "808 Boom Short", "Rim High", "Noise Burst"], char=7, amount=35)
 kit("Hip-Hop", "Lo-Fi Hip-Hop", ["Lo-Fi Kick", "Lo-Fi Snare", "Snap Low", "Lo-Fi Hat", "Lo-Fi Open Hat", "Shaker Soft", "Rim Wood", "Ride Bell"], char=5, amount=90, human=40)
 kit("Hip-Hop", "Southern Soul", ["Acoustic Kick Dry", "Funk Snare", "Snap Big", "Shuffle Hat", "Pedal Hat", "Tambourine", "Rim Wood", "Ride"], char=6, amount=60, human=35)
+kit("Hip-Hop", "Golden Era Knock", ["Knock Kick", "Boom Bap Snare", "Snap Big", "Dusty Hat", "Lo-Fi Open Hat", "Tambourine", "Rim Wood", "Ride"], char=3, amount=70, glue=35, human=30)
+kit("Hip-Hop", "G-Funk Bounce", ["808 Kick Long", "Clap Snare", "808 Clap", "808 Hat Closed", "808 Open Hat", "Shaker", "808 Rim", "808 Cymbal"], char=1, amount=35, human=15)
+kit("Hip-Hop", "Jazz Rap", ["Jazz Kick", "Brush Snare", "Finger Snap", "Shuffle Hat", "Pedal Hat", "Bongo", "Side Stick", "Ride"], char=6, amount=65, human=40, vsize=45)
 # electronic
 kit("House", "House Classic", ["House Kick", "909 Snare Short", "909 Clap", "House Hat", "House Open Hat", "Shaker", "Rim High", "Ride"], char=1, amount=30)
 kit("House", "Deep House", ["Deep House Kick", "808 Snare Tight", "808 Clap", "House Hat", "House Open Hat", "Conga High", "Rim Wood", "Ride"], char=1, amount=30, vsize=45)
 kit("House", "Garage 2-Step", ["House Kick", "Garage Snare", "Tight Clap", "Shuffle Hat", "House Open Hat", "808 Boom Short", "Rim High", "Shaker"], char=7, amount=25, human=25)
 kit("House", "Disco", ["Acoustic Kick Dry", "Funk Snare", "Big Room Clap", "House Hat", "Sizzle Hat", "Conga High", "Tambourine", "Crash"], char=6, amount=40, human=30)
 kit("House", "Afro House", ["Afro Kick", "808 Snare Tight", "Tight Clap", "Shaker", "House Open Hat", "Conga Low", "Agogo High", "Bongo"], char=1, amount=30, human=30)
+kit("House", "Chicago Jack", ["909 Kick Classic", "909 Snare Classic", "909 Clap", "909 Hat Closed", "909 Open Hat", "808 Cowbell", "Rim High", "Ride"], char=4, amount=50, human=10)
+kit("House", "Tech House", ["House Kick", "808 Snare Tight", "Tight Clap", "Tight Hat", "House Open Hat", "Shaker", "Rim Wood", "Noise Burst"], char=1, amount=25, glue=30)
+kit("House", "Soulful House", ["Deep House Kick", "Funk Snare", "Gospel Clap", "House Hat", "House Open Hat", "Tambourine", "Conga High", "Ride"], char=6, amount=40, human=20, vsize=45)
 kit("Techno", "Techno Warehouse", ["909 Kick Techno", "909 Snare Fat", "909 Clap", "909 Hat Closed", "909 Open Hat", "Techno Rumble Kick", "Rim High", "Ride"], char=7, amount=40, glue=35, vsize=55)
 kit("Techno", "Berlin Minimal", ["Minimal Kick", "808 Snare Tight", "Tight Clap", "Metallic Hat", "Pedal Hat", "FM Woodblock", "808 Clave", "FM Metal"], char=1, amount=30)
 kit("Techno", "Industrial", ["Industrial Kick", "Industrial Snare", "Distorted Clap", "Rage Hat", "Sizzle Hat", "Distorted Cowbell", "FM Metal", "Trash Crash"], char=7, amount=70, glue=50, clip=55, vsize=60)
 kit("Techno", "Acid Techno", ["909 Kick Punchy", "909 Snare Bright", "909 Clap", "909 Hat Closed", "909 Open Hat", "909 Tom High", "Rim High", "Electro Zap"], char=7, amount=40, glue=35)
+kit("Techno", "Detroit Techno", ["909 Kick Classic", "909 Snare Classic", "909 Clap", "909 Hat Closed", "909 Open Hat", "808 Clave", "Rim High", "Ride"], char=4, amount=50)
+kit("Techno", "Hard Techno", ["909 Kick Hard", "Industrial Snare", "Distorted Clap", "Metallic Hat", "Sizzle Hat", "Techno Rumble Kick", "Rim High", "Trash Crash"], char=7, amount=55, clip=50, glue=40)
+kit("Techno", "Dub Techno", ["909 Kick Soft", "808 Snare Low", "808 Clap", "Noise Hat", "909 Open Hat", "Rim Wood", "808 Rim", "Dark Ride"], char=1, amount=30, vsize=80)
+kit("Techno", "Rumble Techno", ["Techno Rumble Kick", "909 Snare Short", "909 Clap", "909 Hat Closed", "909 Open Hat", "FM Metal", "Rim High", "Ride Bell"], char=1, amount=35, glue=35)
 kit("Electronic", "EDM Festival", ["EDM Kick", "Pop Snare", "Big Room Clap", "Trap Hat", "Trap Open Hat", "Noise Sweep", "Rim High", "Crash"], char=7, amount=60, glue=40, clip=35)
 kit("Electronic", "Hardstyle", ["Hardstyle Kick", "Industrial Snare", "Big Room Clap", "Noise Hat", "Sizzle Hat", "White Crash", "Pew", "Crash"], char=7, amount=80, glue=45, clip=60)
 kit("Electronic", "Synthwave", ["Synthwave Kick", "Synthwave Snare", "Big Room Clap", "House Hat", "House Open Hat", "Simmons Tom Low", "Simmons Tom High", "Crash"], char=1, amount=30, vsize=60)
@@ -481,17 +491,25 @@ kit("World", "Reggaeton", ["Reggaeton Kick", "Reggaeton Snare", "Tight Clap", "T
 kit("World", "Dancehall", ["808 Kick Tight", "Reggaeton Snare", "Jersey Clap", "Tight Hat", "Pedal Hat", "Timbale", "808 Rim", "Laser Zap"], char=1, amount=35, human=20)
 kit("World", "Latin Percussion", ["Acoustic Kick Dry", "Rimshot Snare", "Finger Snap", "Shaker", "Pedal Hat", "Conga High", "Agogo High", "Bongo"], char=6, amount=40, human=40)
 kit("World", "Baile Funk", ["808 Kick Short", "Clap Snare", "Jersey Clap", "Trap Hat", "Pedal Hat", "Conga Low", "Agogo Low", "Pew"], char=7, amount=40)
+kit("World", "Afro Swing", ["Afro Kick", "Pop Snare", "Snap Tight", "Shaker", "House Open Hat", "Conga Low", "Rim Wood", "Agogo High"], char=1, amount=30, human=20)
+kit("World", "Gqom", ["Afro Kick", "Industrial Snare", "Tight Clap", "Tight Hat", "House Open Hat", "Timbale", "FM Log Drum", "Woodblock"], char=7, amount=40, glue=35)
 kit("Pop", "Pop Radio", ["Pop Kick", "Pop Snare", "Big Room Clap", "Trap Hat", "Trap Open Hat", "808 Boom Short", "Finger Snap", "Crash"], char=7, amount=30, glue=30)
 kit("Pop", "Pop Ballad", ["Acoustic Kick Open", "Acoustic Snare Fat", "Hall Clap", "House Hat", "Pedal Hat", "Acoustic Tom Floor", "Rim Wood", "Crash"], char=1, amount=30, vsize=60, human=30)
 kit("Pop", "R&B Smooth", ["808 Kick Short", "Clap Snare", "Finger Snap", "Trap Hat", "Pedal Hat", "808 Boom Long", "Rim Wood", "FM Bell"], char=1, amount=30, vsize=45, human=20)
 kit("Pop", "Rock Room", ["Rock Kick", "Rock Snare", "Big Room Clap", "Shuffle Hat", "Sizzle Hat", "Acoustic Tom Floor", "Acoustic Tom Rack", "Crash"], char=1, amount=40, vsize=45, human=35, glue=40)
 kit("Pop", "Funk Live", ["Funk Kick", "Funk Snare", "Snap Big", "Shuffle Hat", "Pedal Hat", "Acoustic Tom Rack", "Rimshot Snare", "Ride"], char=6, amount=40, human=40)
+kit("Pop", "Hyperpop", ["Hyperpop Kick", "Hyperpop Snare", "Big Room Clap", "Tight Hat", "Trap Open Hat", "808 Boom Punch", "Pew", "White Crash"], char=7, amount=50, clip=50)
+kit("Pop", "Indie Pop", ["Acoustic Kick Dry", "Acoustic Snare Tight", "Finger Snap", "Real Hat Closed", "Real Hat Open", "Tambourine", "Side Stick", "Real Crash"], char=6, amount=40, human=25)
+kit("Pop", "Synth Pop", ["Synthwave Kick", "Gated Snare", "Big Room Clap", "House Hat", "House Open Hat", "Simmons Tom Mid", "808 Clave", "Crash"], char=4, amount=45)
 # kick-led melodic kits: the 808 boom plays chromatically from C3
 kit("Melodic", "Trap 808 Keys", ["Trap Kick", "Trap Snare", "Trap Clap", "Trap Hat", "Trap Open Hat", "808 Boom Long", "Rim High", "Crash"], char=7, amount=40, glue=30, melodic=6)
 kit("Melodic", "Rage 808 Keys", ["Rage Kick", "Rage Snare", "Distorted Clap", "Rage Hat", "Trap Open Hat", "Rage 808 Boom", "Electro Zap", "Trash Crash"], char=7, amount=60, glue=40, clip=45, melodic=6)
 kit("Melodic", "Simmons Tom Keys", ["Synthwave Kick", "Gated Snare", "Big Room Clap", "House Hat", "House Open Hat", "Simmons Tom Mid", "Electro Tom", "Crash"], char=1, amount=30, vsize=55, melodic=6)
 kit("Melodic", "Log Drum Keys", ["Afro Kick", "808 Snare Tight", "Tight Clap", "Shaker", "House Open Hat", "FM Log Drum", "Woodblock", "Cabasa"], char=1, amount=30, melodic=6)
 kit("Melodic", "FM Bell Keys", ["Deep House Kick", "Brush Snare", "Snap Big", "Shaker Soft", "Long Open Hat", "FM Bell", "FM Marimba", "Noise Sweep"], char=5, amount=40, vsize=85, melodic=6)
+kit("Melodic", "Glide 808 Keys", ["Silk Kick", "Velvet Snare", "Wet Snap", "Silk Hat", "Silk Open Hat", "Glide 808", "Glass Rim", "Reverse Tail"], char=7, amount=30, glue=30, vsize=70, melodic=6)
+kit("Melodic", "Sub Boom Keys", ["808 Kick Deep", "808 Snare Classic", "808 Clap", "808 Hat Closed", "808 Open Hat", "Sub Boom", "808 Rim", "808 Cymbal"], char=1, amount=30, melodic=6)
+kit("Melodic", "Taiko Tom Keys", ["Acoustic Kick Open", "Gated Snare", "Big Room Clap", "Shaker", "Long Open Hat", "Taiko Tom", "Woodblock", "Crash"], char=1, amount=35, vsize=60, melodic=6)
 # ---------------------------------------------------------------- artist style tabs (hand-tuned, not multiplied through the machines)
 G = "Griselda Style"
 kit(G, "Grime Season", ["Grime Kick", "Concrete Snare", "Basement Snap", "Rust Hat", "Rust Open Hat", "Villain Tom", "Gutter Rim", "Dark Ride"], char=3, amount=70, glue=40, clip=30, vsize=30, human=25)
@@ -691,7 +709,6 @@ MACHINES = [("SP-1200", 3, 80), ("MPC60", 2, 80), ("Cassette", 5, 80), ("Vinyl",
 for cat, name, vals in list(STRIKE):
     if cat in ("Melodic",) + ARTIST_TABS: continue
     for mname, mchar, mamt in MACHINES:
-        if vals["character"] == mchar: continue
         if cat in ("Vintage",) and mname in ("Modern",): continue
         if cat in ("Trap", "Electronic", "Techno") and mname in ("LinnDrum",): continue
         v = dict(vals); v["character"] = mchar; v["amount"] = mamt

@@ -5,8 +5,9 @@ per-preset level offsets so they all play at the same loudness. Run from the sui
 import os, subprocess, sys, tempfile, importlib
 here = os.path.dirname(os.path.abspath(__file__)); suite = os.path.dirname(here)
 sys.path.insert(0, here)
+TARGETS = {'brass': -21.0}   # Brass plays quieter by design (its volume tops out at +6 dB)
 TARGET, PEAK_MAX = -15.0, -1.5   # LUFS; peaks stay under this (the output's soft ceiling starts at -3 dBFS)
-NAMES = {'strings': 'Strings', 'woodwinds': 'Woodwinds', 'mallets': 'Mallets', 'bass': 'Bass', 'keys': 'Keys', 'halo': 'Halo'}
+NAMES = {'strings': 'Strings', 'woodwinds': 'Woodwinds', 'mallets': 'Mallets', 'bass': 'Bass', 'keys': 'Keys', 'halo': 'Halo', 'brass': 'Brass'}
 build = sys.argv[1]
 plugins = sys.argv[2:] or ['strings', 'woodwinds', 'mallets', 'bass']
 
@@ -24,14 +25,14 @@ for it in range(3):
         n = NAMES[pl]
         host = os.path.join(build, f"LGN_{n}_host_artefacts", "Release", f"LGN_{n}_host")
         out = os.path.join(tempfile.gettempdir(), f"{pl}_levels.txt")
-        env = dict(os.environ, LGN_SAMPLER_SYNC="1", **{f"LGN_{n.upper()}_SAMPLES": os.path.join(suite, pl, "samples", f"LGN {n} Samples.bin")})
+        env = dict(os.environ, LGN_SAMPLER_SYNC="1", LGN_BRASS_SYNC="1", **{f"LGN_{n.upper()}_SAMPLES": os.path.join(suite, pl, "samples", f"LGN {n} Samples.bin")})
         subprocess.run([host, "--levels", out], check=True, stdout=subprocess.DEVNULL, env=env)
         v = vol.setdefault(pl, {})
         for line in open(out):
             key, lufs, peak, cur = line.rstrip("\n").split("\t")
             lufs, peak = float(lufs), float(peak)
             if lufs < -90: continue
-            delta = min(TARGET - lufs, PEAK_MAX - peak + 2.0)
+            delta = min(TARGETS.get(pl, TARGET) - lufs, PEAK_MAX - peak + 2.0)
             worst = max(worst, abs(delta))
             v[key] = round(max(-24.0, min(24.0, v.get(key, 0.0) + delta)), 1)
     with open(os.path.join(here, "sampler_volume.py"), "w") as f:

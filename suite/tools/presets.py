@@ -690,6 +690,152 @@ BRASS = [
     ("Solo", "French Horn Stabs",        br(2, 2, tone=55, vol=-5)),
 ]
 
+# ---------------------------------------------------------------- LGN Filter
+# models: 0 LP12 1 LP24 2 Ladder 3 Diode 4 MS-20 5 HP12 6 HP24 7 BP12 8 BP24 9 Notch 10 Peak 11 Comb+ 12 Comb- 13 Vowel 14 Phase
+# divisions: 0 4 bars 1 2 bars 2 1 bar 3 1/2 4 1/4 5 1/8 6 1/16 7 1/32 8 1/2T 9 1/4T 10 1/8T 11 1/16T 12 1/2D 13 1/4D 14 1/8D
+# routing: 0 single 1 serial 2 parallel 3 stereo 4 mid/side;  LFO shapes: 0 sine 1 tri 2 saw up 3 saw down 4 square 5 S&H 6 smooth
+def fl(model=2, cut=1200, res=30, drive=0, **kw):
+    d = dict(atype=model, acut=cut, ares=res, adrive=drive); d.update(kw); return d
+def steps(vals, **kw):
+    d = {f"s{i + 1}": v for i, v in enumerate(vals)}; d.update(kw); return d
+def dj(pos, **kw): d = dict(mode=1, dj=pos, ares=25); d.update(kw); return d
+FILTER = [
+    ("DJ Sweeps", "DJ Open",                     dj(0)),
+    ("DJ Sweeps", "DJ Low Cut Build",            dj(45, ares=35)),
+    ("DJ Sweeps", "DJ Muffled Breakdown",        dj(-60, ares=20)),
+    ("DJ Sweeps", "DJ Club Kill",                dj(-80, ares=45)),
+    ("DJ Sweeps", "DJ Thin Out",                 dj(70, ares=40)),
+    ("DJ Sweeps", "DJ Resonant Sweep",           dj(-40, ares=70)),
+    ("DJ Sweeps", "DJ Slow Wobble",              dj(-35, ares=40, lfodepth=18, lfodiv=1, lfoshape=0)),
+    ("DJ Sweeps", "DJ Radio Edge",               dj(55, ares=55, adrive=20)),
+
+    ("Sample Flips", "Bass Out (Flip Prep)",     fl(6, 180, 10)),
+    ("Sample Flips", "Hi Cut Warmth",            fl(1, 5200, 10)),
+    ("Sample Flips", "Muffled Soul Loop",        fl(2, 900, 25, 10)),
+    ("Sample Flips", "Filtered Intro Loop",      fl(2, 600, 35, lfodepth=0)),
+    ("Sample Flips", "Mid Only Sample",          fl(1, 3800, 15, routing=1, bon=1, btype=6, bcut=280, bres=10)),
+    ("Sample Flips", "Pete Rock Filter",         fl(6, 140, 20, routing=1, bon=1, btype=1, bcut=6500, bres=15)),
+    ("Sample Flips", "Dilla Low Pass",           fl(2, 1400, 30, 15)),
+    ("Sample Flips", "Bassline From Sample",     fl(1, 220, 20, 10)),
+
+    ("Lo-Fi & Dusty", "Dusty Cassette",          fl(2, 3200, 20, 25, routing=1, bon=1, btype=5, bcut=110)),
+    ("Lo-Fi & Dusty", "Old Radio",               fl(8, 1500, 35, 35)),
+    ("Lo-Fi & Dusty", "Behind The Wall",         fl(1, 450, 15, 5)),
+    ("Lo-Fi & Dusty", "Wobbly Tape Filter",      fl(2, 2600, 20, 20, lfodepth=6, lfosync=0, lforate=0.6, lfoshape=6)),
+    ("Lo-Fi & Dusty", "Phone Speaker",           fl(8, 1800, 25, 30, routing=1, bon=1, btype=6, bcut=500)),
+    ("Lo-Fi & Dusty", "Late Night Muffle",       fl(2, 700, 20, 10, lfodepth=4, lfosync=0, lforate=0.15, lfoshape=6)),
+    ("Lo-Fi & Dusty", "Crackle Room",            fl(4, 2400, 30, 35)),
+    ("Lo-Fi & Dusty", "VHS Haze",                fl(2, 1900, 15, 30, lfodepth=8, lfosync=0, lforate=0.35, lfoshape=6, spread=0.3)),
+
+    ("Rhythmic LFO", "Quarter Pump",             fl(2, 600, 35, lfodepth=35, lfodiv=4, lfoshape=3)),
+    ("Rhythmic LFO", "Eighth Chop",              fl(1, 500, 25, lfodepth=40, lfodiv=5, lfoshape=4)),
+    ("Rhythmic LFO", "Sixteenth Shimmer",        fl(2, 1500, 40, lfodepth=25, lfodiv=6, lfoshape=1)),
+    ("Rhythmic LFO", "Triplet Wobble",           fl(2, 400, 55, 20, lfodepth=45, lfodiv=10, lfoshape=0)),
+    ("Rhythmic LFO", "Dubstep Wub 1/8T",         fl(4, 300, 60, 35, lfodepth=55, lfodiv=10, lfoshape=0)),
+    ("Rhythmic LFO", "Random Steps 1/16",        fl(2, 1200, 45, lfodepth=35, lfodiv=6, lfoshape=5)),
+    ("Rhythmic LFO", "Saw Rise Bar",             fl(2, 300, 40, lfodepth=40, lfodiv=2, lfoshape=2)),
+    ("Rhythmic LFO", "Stereo Swirl",             fl(1, 1000, 45, lfodepth=30, lfodiv=3, lfoshape=0, lfostereo=90)),
+
+    ("Step Sequences", "Classic 16 Steps",       steps([90, -40, 20, -80, 60, -60, 30, -90, 90, -40, 20, -80, 60, -20, 40, -100], **fl(2, 700, 55), seqdepth=55, seqdiv=6, seqglide=10)),
+    ("Step Sequences", "Acid Gate",              steps([100, -100, 60, -100, 100, -100, -100, 80, 100, -100, 60, -100, 40, 70, -100, 100], **fl(3, 500, 70, 30), seqdepth=60, seqdiv=6, seqglide=5)),
+    ("Step Sequences", "Rising Stairs",          steps([-100, -75, -50, -25, 0, 25, 50, 75, 100, 75, 50, 25, 0, -25, -50, -75], **fl(2, 900, 45), seqdepth=45, seqdiv=6, seqglide=40)),
+    ("Step Sequences", "Bounce Eighths",         steps([80, -60, 80, -60, 40, -80, 80, -60], **fl(1, 800, 40), seqsteps=7, seqdepth=45, seqdiv=5, seqglide=20)),
+    ("Step Sequences", "Trap Hat Filter",        steps([100, -50, 30, -50, 100, -50, 70, 20, 100, -50, 30, -50, 100, 60, -20, 80], **fl(6, 2500, 30), seqdepth=40, seqdiv=7, seqglide=5)),
+    ("Step Sequences", "Triplet Pattern",        steps([90, -30, -90, 90, -30, -90, 60, 0, -60, 90, -30, -90], **fl(2, 900, 50), seqsteps=11, seqdepth=50, seqdiv=11, seqglide=15)),
+    ("Step Sequences", "Slow Bar Steps",         steps([-80, 20, -40, 80], **fl(1, 1000, 35), seqsteps=3, seqdepth=50, seqdiv=4, seqglide=60)),
+    ("Step Sequences", "Glitch Steps",           steps([100, -100, -20, 90, -100, 40, -80, 100, -60, 100, -100, 20, 80, -100, 60, -40], **fl(7, 1500, 60, 20), seqdepth=55, seqdiv=7, seqglide=0)),
+
+    ("Envelope & Auto-Wah", "Funk Auto-Wah",     fl(7, 500, 70, envdepth=55, envatk=3, envrel=120, envsens=60)),
+    ("Envelope & Auto-Wah", "Bass Quack",        fl(2, 250, 65, 20, envdepth=60, envatk=2, envrel=90, envsens=55)),
+    ("Envelope & Auto-Wah", "Clav Wah",          fl(8, 600, 65, envdepth=50, envatk=4, envrel=150, envsens=55)),
+    ("Envelope & Auto-Wah", "Guitar Envelope",   fl(1, 400, 55, envdepth=55, envatk=5, envrel=200, envsens=50)),
+    ("Envelope & Auto-Wah", "Reverse Wah",       fl(2, 3000, 55, envdepth=-50, envatk=5, envrel=200, envsens=55)),
+    ("Envelope & Auto-Wah", "Drum Breath",       fl(1, 900, 30, envdepth=40, envatk=1, envrel=80, envsens=45)),
+    ("Envelope & Auto-Wah", "Slow Bloom",        fl(2, 300, 35, envdepth=45, envatk=80, envrel=900, envsens=50)),
+    ("Envelope & Auto-Wah", "Vowel Talk",        fl(13, 400, 55, envdepth=45, envatk=10, envrel=160, envsens=55)),
+
+    ("Sidechain Pump", "Kick Duck Filter",       fl(2, 8000, 20, envside=1, envdepth=-55, envatk=1, envrel=180, envsens=60)),
+    ("Sidechain Pump", "Pump High-Pass",         fl(6, 40, 20, envside=1, envdepth=60, envatk=1, envrel=200, envsens=60)),
+    ("Sidechain Pump", "Loop Breathe",           fl(1, 6000, 25, envside=1, envdepth=-45, envatk=2, envrel=260, envsens=55)),
+    ("Sidechain Pump", "Bass Makes Room",        fl(6, 30, 15, envside=1, envdepth=50, envatk=1, envrel=150, envsens=65)),
+    ("Sidechain Pump", "Hat Follows Kick",       fl(1, 12000, 20, envside=1, envdepth=-35, envatk=1, envrel=120, envsens=55)),
+    ("Sidechain Pump", "Pump Quarter (No SC)",   fl(1, 6000, 25, lfodepth=-40, lfodiv=4, lfoshape=3)),
+    ("Sidechain Pump", "Pump Eighth (No SC)",    fl(1, 5000, 25, lfodepth=-35, lfodiv=5, lfoshape=3)),
+    ("Sidechain Pump", "Ghost Sidechain Wah",    fl(7, 700, 55, envside=1, envdepth=45, envatk=3, envrel=140, envsens=55)),
+
+    ("Acid & Squelch", "303 Squelch",            fl(3, 350, 80, 35, keytrack=50, adsrdepth=55, adsra=1, adsrd=220, adsrs=0, adsrr=150)),
+    ("Acid & Squelch", "Acid Screamer",          fl(3, 500, 90, 60, keytrack=50, adsrdepth=60, adsra=1, adsrd=160, adsrr=100, hq=1)),
+    ("Acid & Squelch", "Rubber Bass",            fl(2, 260, 60, 30, keytrack=60, adsrdepth=40, adsrd=300, adsrs=10)),
+    ("Acid & Squelch", "MS-20 Growl",            fl(4, 400, 80, 55, keytrack=40, adsrdepth=45, adsrd=250, hq=1)),
+    ("Acid & Squelch", "Snappy Pluck Filter",    fl(2, 300, 50, 15, adsrdepth=65, adsra=1, adsrd=150, adsrs=0, adsrr=120)),
+    ("Acid & Squelch", "Slow Opening Pad",       fl(1, 300, 30, adsrdepth=55, adsra=900, adsrd=2000, adsrs=60, adsrr=1500)),
+    ("Acid & Squelch", "Keytracked Low-Pass",    fl(2, 900, 35, keytrack=100)),
+    ("Acid & Squelch", "Acid Steps",             steps([100, 20, -60, 80, -100, 40, 100, -20, 60, -80, 100, 0, -40, 80, -100, 60], **fl(3, 450, 85, 40), seqdepth=50, seqdiv=6, seqglide=25)),
+
+    ("Formant & Vowel", "Vowel Morph",           fl(13, 400, 55, lfodepth=25, lfodiv=2, lfoshape=1)),
+    ("Formant & Vowel", "Talk Box Steps",        steps([-60, 20, 80, -20, 40, -80, 60, 0], **fl(13, 500, 60), seqsteps=7, seqdepth=45, seqdiv=5, seqglide=35)),
+    ("Formant & Vowel", "Robot Mouth",           fl(13, 600, 70, 30, lfodepth=30, lfodiv=6, lfoshape=5)),
+    ("Formant & Vowel", "Ooh Pad",               fl(13, 120, 45)),
+    ("Formant & Vowel", "Aah Pad",               fl(13, 60, 45)),
+    ("Formant & Vowel", "Yoi Wobble",            fl(13, 300, 60, lfodepth=30, lfodiv=10, lfoshape=0)),
+    ("Formant & Vowel", "Formant Wah",           fl(13, 200, 60, envdepth=50, envatk=5, envrel=150, envsens=55)),
+    ("Formant & Vowel", "Stereo Choir Vowels",   fl(13, 400, 50, lfodepth=20, lfodiv=1, lfoshape=0, lfostereo=120)),
+
+    ("Comb & Metal", "Metallic Comb",            fl(11, 220, 75)),
+    ("Comb & Metal", "Hollow Tube",              fl(12, 180, 70)),
+    ("Comb & Metal", "Comb Sweep",               fl(11, 150, 70, lfodepth=30, lfodiv=1, lfoshape=1)),
+    ("Comb & Metal", "Tuned Drum Ring",          fl(11, 110, 85, keytrack=100)),
+    ("Comb & Metal", "Flanged Hats",             fl(12, 2000, 60, lfodepth=20, lfodiv=2, lfoshape=0)),
+    ("Comb & Metal", "Robot Voice Comb",         fl(11, 140, 80, 20, lfodepth=10, lfodiv=6, lfoshape=5)),
+    ("Comb & Metal", "Spring Box",               fl(12, 400, 80, 20, envdepth=25, envsens=50)),
+    ("Comb & Metal", "Bell Resonator",           fl(11, 330, 92)),
+
+    ("Stereo & Mid/Side", "Wide Side Air",       fl(1, 20000, 10, routing=4, bon=1, btype=6, bcut=600, bres=10)),
+    ("Stereo & Mid/Side", "Mono Bass Side Cut",  fl(1, 20000, 10, routing=4, bon=1, btype=6, bcut=180, bres=5)),
+    ("Stereo & Mid/Side", "Dark Sides",          fl(1, 20000, 10, routing=4, bon=1, btype=1, bcut=2500, bres=10)),
+    ("Stereo & Mid/Side", "Ping-Pong Filters",   fl(2, 600, 50, routing=3, bon=1, btype=2, bcut=600, bres=50, bmod=-100, lfodepth=35, lfodiv=4, lfoshape=0)),
+    ("Stereo & Mid/Side", "Stereo Spread Sweep", fl(2, 900, 40, spread=1.2, lfodepth=25, lfodiv=1, lfoshape=0)),
+    ("Stereo & Mid/Side", "L/R Split Colours",   fl(1, 1500, 40, routing=3, bon=1, btype=8, bcut=1500, bres=45)),
+    ("Stereo & Mid/Side", "Mid Focus",           fl(8, 1500, 20, routing=4, bon=0)),
+    ("Stereo & Mid/Side", "Wide Phase Swirl",    fl(14, 800, 50, lfodepth=30, lfodiv=1, lfoshape=0, lfostereo=180)),
+
+    ("Drive & Grit", "Ladder Overdrive",         fl(2, 2500, 35, 55, hq=1)),
+    ("Drive & Grit", "Diode Crunch",             fl(3, 1800, 40, 60, hq=1)),
+    ("Drive & Grit", "MS-20 Scream",             fl(4, 1500, 85, 70, hq=1)),
+    ("Drive & Grit", "Hot Band",                 fl(8, 1200, 40, 70)),
+    ("Drive & Grit", "Grit Bass",                fl(2, 500, 40, 65, routing=1, bon=1, btype=5, bcut=40)),
+    ("Drive & Grit", "Saturated Peak",           fl(10, 900, 45, 40)),
+    ("Drive & Grit", "Fuzz Filter",              fl(4, 3000, 60, 85, hq=1)),
+    ("Drive & Grit", "Warm Glue Low-Pass",       fl(2, 12000, 15, 25)),
+
+    ("Build-Ups & Drops", "4-Bar High-Pass Riser", fl(6, 40, 45, lfodepth=55, lfodiv=0, lfoshape=2)),
+    ("Build-Ups & Drops", "2-Bar Riser",         fl(6, 60, 50, lfodepth=55, lfodiv=1, lfoshape=2)),
+    ("Build-Ups & Drops", "4-Bar Low-Pass Fall",  fl(2, 15000, 40, lfodepth=-55, lfodiv=0, lfoshape=2)),
+    ("Build-Ups & Drops", "Resonant Rise",       fl(2, 200, 75, lfodepth=60, lfodiv=0, lfoshape=2)),
+    ("Build-Ups & Drops", "Tension Wobble Rise", fl(6, 100, 55, lfodepth=45, lfodiv=1, lfoshape=2, spread=0.5)),
+    ("Build-Ups & Drops", "Drop Muffle",         fl(1, 350, 20)),
+    ("Build-Ups & Drops", "Breakdown Underwater", fl(2, 280, 45, lfodepth=8, lfodiv=1, lfoshape=0)),
+    ("Build-Ups & Drops", "Transition Sweep Down", fl(6, 3000, 50, lfodepth=-50, lfodiv=1, lfoshape=2)),
+
+    ("Phase & Movement", "Classic Phase",        fl(14, 700, 55, lfodepth=30, lfosync=0, lforate=0.4, lfoshape=0)),
+    ("Phase & Movement", "Slow Jet",             fl(14, 600, 70, lfodepth=35, lfodiv=0, lfoshape=1)),
+    ("Phase & Movement", "Keys Swirl",           fl(14, 900, 45, lfodepth=25, lfosync=0, lforate=0.8, lfoshape=0, lfostereo=90)),
+    ("Phase & Movement", "Notch Sweep",          fl(9, 800, 45, lfodepth=35, lfodiv=2, lfoshape=1)),
+    ("Phase & Movement", "Breathing Band",       fl(7, 900, 35, lfodepth=25, lfosync=0, lforate=0.25, lfoshape=6)),
+    ("Phase & Movement", "Drifting Low-Pass",    fl(2, 1600, 30, lfodepth=15, lfosync=0, lforate=0.1, lfoshape=6)),
+    ("Phase & Movement", "Peak Ripple",          fl(10, 1200, 50, lfodepth=25, lfodiv=3, lfoshape=0)),
+    ("Phase & Movement", "Wah Pedal Rock",       fl(7, 600, 65, lfodepth=30, lfodiv=4, lfoshape=1)),
+
+    ("Mix Utility", "Clean High-Pass 30",        fl(6, 30, 5, autogain=0)),
+    ("Mix Utility", "Clean High-Pass 100",       fl(6, 100, 5, autogain=0)),
+    ("Mix Utility", "Clean Low-Pass 12k",        fl(1, 12000, 5, autogain=0)),
+    ("Mix Utility", "Band 300-3k",               fl(6, 300, 5, routing=1, bon=1, btype=1, bcut=3000, bres=5, autogain=0)),
+    ("Mix Utility", "Notch Out Ring",            fl(9, 1000, 60, autogain=0)),
+    ("Mix Utility", "Telephone",                 fl(8, 1400, 30, 20)),
+    ("Mix Utility", "Walkie Talkie",             fl(8, 1800, 45, 50)),
+    ("Mix Utility", "Sub Only",                  fl(1, 90, 10)),
+]
+
 PLUGINS = {
     "eq": (EQ, ["spectrum"]),
     "comp": (COMP, []),
@@ -727,6 +873,7 @@ PLUGINS = {
     "bass": (smp_presets.BASS, smp_presets.KEEP),
     "keys": (smp_presets.KEYS, smp_presets.KEEP),
     "halo": (HALO, []),
+    "filter": (FILTER, []),
 }
 
 def num(x):

@@ -531,6 +531,7 @@ kit(D_, "Cardigan Groove", ["Pop Kick", "Velvet Snare", "Finger Snap", "Silk Hat
 kit(D_, "After Party Snaps", ["Silk Kick", "Snap Tight", "Wet Snap", "Silk Hat", "Silk Open Hat", "Glide 808", "Glass Rim", "FM Bell"], char=7, amount=30, glue=30, vsize=70, human=6, melodic=6)
 kit(D_, "Love Sick Room", ["Silk Kick", "Velvet Snare", "Heartbreak Clap", "Silk Hat", "Silk Open Hat", "Glide 808", "Simmons Tom High", "Reverse Tail"], char=1, amount=40, glue=25, vsize=90, human=8, melodic=6)
 kit(D_, "Melodic Pluck Kit", ["Silk Kick", "Velvet Snare", "Wet Snap", "Silk Hat", "Silk Open Hat", "Bounce Perc", "Glass Rim", "FM Pluck"], char=7, amount=30, glue=30, vsize=70, human=6, melodic=6)
+kit(D_, "Hardstone Slide", ["Pop Kick", "Velvet Snare", "Haze Clap", "Trap Hat", "Silk Open Hat", "Glide 808", "Bounce Perc", "Noise Sweep"], char=5, amount=40, glue=30, vsize=75, human=8, melodic=6)
 
 M = "MF DOOM Style"
 kit(M, "Villain Crate", ["Crate Kick", "Library Snare", "Snap Low", "Loose Hat", "Library Open Hat", "Villain Tom", "Tape Rim", "Ride"], char=6, amount=75, glue=35, human=35)
@@ -540,6 +541,7 @@ kit(M, "Rhinestone Loop", ["Crate Kick", "Thin Crunch Snare", "Snap Low", "Shuff
 kit(M, "Cartoon Library", ["Jazz Kick", "Brush Snare", "Finger Snap", "Loose Hat", "Pedal Hat", "Conga High", "Woodblock", "Ride"], char=6, amount=70, glue=25, vsize=45, human=40)
 kit(M, "Supervillain SP", ["Crate Kick", "Thin Crunch Snare", "Lo-Fi Clap", "Loose Hat", "Library Open Hat", "Villain Tom", "Tape Rim", "Vinyl Scratch"], char=3, amount=90, glue=40, clip=40, human=30, tunes=[-2, -2, -2, 0, 0, -2, 0, 0])
 kit(M, "Basement Tape", ["Crate Kick", "Library Snare", "Snap Low", "Loose Hat", "Library Open Hat", "Villain Tom", "Tape Rim", "Ride"], char=5, amount=80, glue=35, human=35)
+kit(M, "Doomsday Soul", ["Dusty Kick", "Thin Crunch Snare", "Snap Low", "Shuffle Hat", "Lo-Fi Open Hat", "Dusty Bongo", "Tape Rim", "Ride Bell"], char=3, amount=85, glue=40, clip=30, human=35, tunes=[-1, -1, 0, 0, 0, 0, 0, 0])
 
 B = "Lil Baby Style"
 kit(B, "ATL Hard", ["ATL Kick", "ATL Snare", "ATL Clap", "ATL Hat", "ATL Open Hat", "ATL 808", "ATL Rim", "Crash"], char=7, amount=45, glue=40, clip=40, vsize=30, human=4, melodic=6)
@@ -549,6 +551,7 @@ kit(B, "Southside Slide", ["Trap Kick", "ATL Snare", "ATL Clap", "Trap Hat", "Tr
 kit(B, "Harder Than Ever", ["ATL Kick", "Drill Snare", "Distorted Clap", "ATL Hat", "ATL Open Hat", "ATL 808", "ATL Rim", "Trash Crash"], char=7, amount=60, glue=45, clip=55, human=3, melodic=6)
 kit(B, "Melodic Pain", ["ATL Kick", "ATL Snare", "Haze Clap", "ATL Hat", "ATL Open Hat", "Glide 808", "Triplet Knock", "FM Bell"], char=1, amount=35, glue=30, vsize=60, human=5, melodic=6)
 kit(B, "Clean Drip", ["ATL Kick", "ATL Snare", "ATL Clap", "ATL Hat", "ATL Open Hat", "ATL 808", "ATL Rim", "Crash"], char=0, amount=0, glue=30, clip=25, human=3, melodic=6)
+kit(B, "4PF Stadium", ["ATL Kick", "ATL Snare", "ATL Clap", "ATL Hat", "ATL Open Hat", "ATL 808", "Triplet Knock", "Crash"], char=7, amount=45, glue=45, clip=45, vsize=55, human=4, melodic=6)
 ARTIST_TABS = (G, T, K, D_, M, B)
 
 # ---------------------------------------------------------------- crate-digger tabs: all sixteen pads on the Real models
@@ -562,6 +565,16 @@ kit(DL, "Slum Village Knock", ["Dilla Knock Kick", "Dilla Ghost Snare", "Dilla C
     extras=real_extras("Real Kick Open", "Dilla Loose Snare", "Dilla Shaker"))
 kit(DL, "Detroit Filter", ["Dilla Knock Kick", "Dilla Loose Snare", "Dilla Clap", "Dilla Hat", "Dilla Open Hat", "Dilla Shaker", "Dilla Side Stick", "Real Ride"], char=6, amount=70, glue=35, vsize=35, human=40,
     tunes=[-1, -1, -1, 0, 0, 0, -1, 0], extras=real_extras("Real Kick Dry", "Dilla Ghost Snare", "Real Conga", "Real Crash"))
+kit(DL, "Drunk Swing", ["Dilla Knock Kick", "Dilla Ghost Snare", "Dilla Clap", "Dilla Hat", "Dilla Open Hat", "Dilla Shaker", "Dilla Side Stick", "Real Ride Bell"], char=3, amount=80, glue=40, clip=25, vsize=25, human=60,
+    extras=real_extras("Real Kick Open", "Dilla Loose Snare", "Real Bongo", "Real Ride"))
+kit(DL, "Ruff Draft", ["Real Kick Dry", "Dilla Loose Snare", "Dilla Clap", "Dilla Hat", "Dilla Open Hat", "Real Conga", "Dilla Side Stick", "Real Crash"], char=5, amount=85, glue=45, clip=40, vsize=30, human=40,
+    extras=real_extras("Dilla Knock Kick", "Real Snare Rimshot", "Dilla Shaker", "Real Ride"))
+kit(DL, "Welcome 2 Detroit", ["Dilla Knock Kick", "Real Snare Tight", "Dilla Clap", "Dilla Hat", "Dilla Open Hat", "Real Bongo", "Dilla Side Stick", "Real Ride"], char=2, amount=70, glue=40, vsize=35, human=35,
+    extras=real_extras("Real Kick Dry", "Dilla Ghost Snare", "Real Conga", "Real Ride Bell"))
+kit(DL, "Fantastic Room", ["Real Kick Open", "Dilla Loose Snare", "Dilla Clap", "Dilla Hat", "Dilla Open Hat", "Dilla Shaker", "Dilla Side Stick", "Real Ride"], char=6, amount=60, glue=30, vsize=60, human=40,
+    tunes=[-1, 0, 0, 0, 0, 0, 0, 0], extras=real_extras("Dilla Knock Kick", "Real Snare Fat", "Real Conga", "Real Crash"))
+kit(DL, "Lightworks Bounce", ["Dilla Knock Kick", "Dilla Ghost Snare", "Dilla Clap", "Dilla Hat", "Dilla Open Hat", "Real Conga", "Dilla Side Stick", "Real Ride Bell"], char=7, amount=40, glue=40, clip=30, vsize=25, human=35,
+    extras=real_extras("Real Kick Dry", "Real Snare Tight", "Dilla Shaker", "Real Ride"))
 
 PR = "Pete Rock Style"
 kit(PR, "SP Soul Brother", ["Pete Rock SP Kick", "Pete Rock Crack Snare", "Dilla Clap", "Pete Rock Hat", "Pete Rock Open Hat", "Pete Rock Tambourine", "Mecca Rim", "Real Ride"], char=3, amount=80, glue=40, clip=30, vsize=30, human=25,
@@ -570,6 +583,16 @@ kit(PR, "Mecca Swing", ["Pete Rock SP Kick", "Real Snare Rimshot", "9th Clap Lay
     extras=real_extras("Real Kick Open", "Pete Rock Crack Snare", "Real Bongo", "Real Ride"))
 kit(PR, "Horn Loop Drums", ["Real Kick Dry", "Pete Rock Crack Snare", "Dilla Clap", "Pete Rock Hat", "Pete Rock Open Hat", "Real Conga", "Mecca Rim", "Real Crash"], char=3, amount=70, glue=35, vsize=40, human=25,
     extras=real_extras("Pete Rock SP Kick", "Real Snare Tight", "Pete Rock Tambourine", "Real Ride"))
+kit(PR, "Reminisce Break", ["Pete Rock SP Kick", "Pete Rock Crack Snare", "9th Clap Layer", "Pete Rock Hat", "Pete Rock Open Hat", "Pete Rock Tambourine", "Mecca Rim", "Real Ride"], char=3, amount=85, glue=45, clip=35, vsize=35, human=30,
+    tunes=[-1, -1, -1, 0, 0, 0, 0, 0], extras=real_extras("Real Kick Open", "Real Snare Fat", "Real Bongo", "Real Crash"))
+kit(PR, "Mainline Swing", ["Real Kick Open", "Pete Rock Crack Snare", "Dilla Clap", "Pete Rock Hat", "Pete Rock Open Hat", "Real Bongo", "Mecca Rim", "Real Ride Bell"], char=2, amount=75, glue=40, vsize=30, human=30,
+    extras=real_extras("Pete Rock SP Kick", "Real Snare Rimshot", "Pete Rock Tambourine", "Real Ride"))
+kit(PR, "Tears Filtered", ["Pete Rock SP Kick", "Real Snare Tight", "Dilla Clap", "Pete Rock Hat", "Pete Rock Open Hat", "Pete Rock Tambourine", "Mecca Rim", "Real Ride"], char=6, amount=80, glue=40, vsize=45, human=25,
+    extras=real_extras("Real Kick Dry", "Pete Rock Crack Snare", "Real Conga", "Real Crash"))
+kit(PR, "Chocolate Boy Knock", ["Pete Rock SP Kick", "Pete Rock Crack Snare", "9th Clap Layer", "Pete Rock Hat", "Pete Rock Open Hat", "Real Conga", "Mecca Rim", "Real Crash"], char=3, amount=95, glue=50, clip=45, vsize=25, human=25,
+    extras=real_extras("Real Kick Open", "Real Snare Rimshot", "Pete Rock Tambourine", "Real Ride Bell"))
+kit(PR, "Basement Mecca", ["Real Kick Dry", "Real Snare Fat", "Dilla Clap", "Pete Rock Hat", "Pete Rock Open Hat", "Pete Rock Tambourine", "Mecca Rim", "Real Ride"], char=5, amount=80, glue=40, vsize=40, human=30,
+    extras=real_extras("Pete Rock SP Kick", "Pete Rock Crack Snare", "Real Bongo", "Real Crash"))
 
 AL = "Alchemist Style"
 kit(AL, "Dusty Fingers", ["Alc Dust Kick", "Alc Thud Snare", "Dilla Clap", "Alc Hat", "Alc Open Hat", "Real Conga", "Alc Side Stick", "Alc Dark Ride"], char=2, amount=80, glue=40, vsize=40, human=25,
@@ -578,6 +601,16 @@ kit(AL, "No Hats Alchemy", ["Alc Dust Kick", "Alc Thud Snare", "Alc Side Stick",
     levels=[0, 0, -4, -10, -8, 0, 0, -4], extras=real_extras("Real Kick Open", "Real Snare Fat", "Real Conga", "Real Crash"))
 kit(AL, "Rapture Room", ["Alc Dust Kick", "Real Snare Fat", "Dilla Clap", "Alc Hat", "Alc Open Hat", "Real Bongo", "Alc Side Stick", "Alc Dark Ride"], char=2, amount=75, glue=35, vsize=60, human=25,
     tunes=[-2, -2, -2, 0, 0, -2, -2, 0], extras=real_extras("Real Kick Dry", "Alc Thud Snare", "Real Conga", "Real Ride Bell"))
+kit(AL, "Craters Dark", ["Alc Dust Kick", "Alc Thud Snare", "Alc Side Stick", "Alc Hat", "Alc Open Hat", "Real Tom Floor", "Alc Side Stick", "Alc Dark Ride"], char=6, amount=90, glue=45, clip=30, vsize=55, human=25,
+    tunes=[-2, -3, -2, 0, 0, -2, -2, 0], extras=real_extras("Real Kick Open", "Real Snare Fat", "Real Conga", "Real Crash"))
+kit(AL, "Russian Roulette", ["Real Kick Open", "Alc Thud Snare", "Dilla Clap", "Alc Hat", "Alc Open Hat", "Real Bongo", "Alc Side Stick", "Alc Dark Ride"], char=2, amount=80, glue=40, vsize=50, human=25,
+    extras=real_extras("Alc Dust Kick", "Real Snare Rimshot", "Real Conga", "Real Ride Bell"))
+kit(AL, "Mobb Dust", ["Alc Dust Kick", "Real Snare Fat", "Dilla Clap", "Alc Hat", "Alc Open Hat", "Real Conga", "Alc Side Stick", "Real Crash"], char=3, amount=85, glue=45, clip=40, vsize=30, human=20,
+    extras=real_extras("Real Kick Dry", "Alc Thud Snare", "Real Bongo", "Alc Dark Ride"))
+kit(AL, "Chemical Loops", ["Alc Dust Kick", "Alc Thud Snare", "Alc Side Stick", "Alc Hat", "Alc Open Hat", "Real Conga", "Alc Side Stick", "Alc Dark Ride"], char=5, amount=85, glue=35, vsize=45, human=30,
+    extras=real_extras("Real Kick Open", "Real Snare Tight", "Real Bongo", "Real Ride"))
+kit(AL, "Ugly Room", ["Real Kick Dry", "Alc Thud Snare", "Dilla Clap", "Alc Hat", "Alc Open Hat", "Real Tom Floor", "Alc Side Stick", "Real Ride"], char=7, amount=40, glue=45, clip=35, vsize=55, human=20,
+    extras=real_extras("Alc Dust Kick", "Real Snare Fat", "Real Conga", "Alc Dark Ride"))
 
 ML = "Madlib Style"
 kit(ML, "Beat Konducta", ["Madlib Crunch Kick", "Madlib Crunch Snare", "Dilla Clap", "Madlib Hat", "Madlib Open Hat", "Madlib Bongo", "Dilla Side Stick", "Real Ride"], char=6, amount=90, glue=40, clip=35, human=40,
@@ -586,6 +619,16 @@ kit(ML, "Quasimoto Tape", ["Madlib Crunch Kick", "Madlib Crunch Snare", "Dilla C
     tunes=[0, 1, 0, 0, 0, 0, 0, 0], extras=real_extras("Real Kick Open", "Dilla Ghost Snare", "Madlib Bongo", "Real Ride"))
 kit(ML, "Crate Loop 303", ["Madlib Crunch Kick", "Real Snare Tight", "Madlib Crunch Snare", "Madlib Hat", "Madlib Open Hat", "Madlib Bongo", "Dilla Side Stick", "Real Ride"], char=3, amount=85, glue=45, clip=40, human=40,
     extras=real_extras("Real Kick Dry", "Real Snare Fat", "Madlib Conga", "Real Crash"))
+kit(ML, "Madvillain Room", ["Madlib Crunch Kick", "Madlib Crunch Snare", "Dilla Clap", "Madlib Hat", "Madlib Open Hat", "Madlib Bongo", "Knx Rim", "Real Ride"], char=6, amount=90, glue=40, vsize=40, human=45,
+    tunes=[-1, -1, 0, 0, 0, 0, 0, 0], extras=real_extras("Real Kick Open", "Real Snare Fat", "Madlib Conga", "Real Crash"))
+kit(ML, "Medicine Show", ["Real Kick Dry", "Madlib Crunch Snare", "Dilla Clap", "Madlib Hat", "Madlib Open Hat", "Madlib Conga", "Dilla Side Stick", "Real Ride Bell"], char=2, amount=85, glue=40, clip=30, human=40,
+    extras=real_extras("Madlib Crunch Kick", "Real Snare Rimshot", "Madlib Bongo", "Real Ride"))
+kit(ML, "Brazil Diggin", ["Madlib Crunch Kick", "Real Snare Tight", "Dilla Clap", "Madlib Hat", "Madlib Open Hat", "Madlib Conga", "Dilla Side Stick", "Real Ride"], char=6, amount=80, glue=35, vsize=45, human=50,
+    extras=real_extras("Real Kick Dry", "Madlib Crunch Snare", "Madlib Bongo", "Real Crash"))
+kit(ML, "Yesterdays Jazz", ["Real Kick Open", "Dilla Ghost Snare", "Dilla Clap", "Madlib Hat", "Madlib Open Hat", "Madlib Bongo", "Dilla Side Stick", "Real Ride"], char=6, amount=75, glue=30, vsize=55, human=50,
+    extras=real_extras("Madlib Crunch Kick", "Real Snare Fat", "Madlib Conga", "Real Ride Bell"))
+kit(ML, "Bad Neighbor Crunch", ["Madlib Crunch Kick", "Madlib Crunch Snare", "Madlib Crunch Snare", "Madlib Hat", "Madlib Open Hat", "Madlib Conga", "Knx Rim", "Real Crash"], char=3, amount=95, glue=50, clip=50, human=35,
+    extras=real_extras("Real Kick Dry", "Real Snare Rimshot", "Madlib Bongo", "Real Ride"))
 
 NW = "9th Wonder Style"
 kit(NW, "Little Brother Soul", ["9th Soul Kick", "9th Hard Snare", "9th Clap Layer", "9th Hat", "9th Open Hat", "Pete Rock Tambourine", "Side Stick", "Real Ride"], char=6, amount=45, glue=40, vsize=30, human=15,
@@ -594,6 +637,16 @@ kit(NW, "Fruity Chop", ["9th Soul Kick", "9th Hard Snare", "9th Clap Layer", "9t
     extras=real_extras("Real Kick Open", "Real Snare Rimshot", "Pete Rock Tambourine", "Real Crash"))
 kit(NW, "Jamla Clap Snare", ["9th Soul Kick", "9th Clap Layer", "9th Hard Snare", "9th Hat", "9th Open Hat", "Pete Rock Tambourine", "Side Stick", "Real Crash"], char=2, amount=55, glue=40, vsize=35, human=15,
     extras=real_extras("Real Kick Dry", "Real Snare Fat", "Real Bongo", "Real Ride"))
+kit(NW, "Minstrel Soul", ["9th Soul Kick", "9th Hard Snare", "9th Clap Layer", "9th Hat", "9th Open Hat", "Pete Rock Tambourine", "Side Stick", "Real Ride"], char=2, amount=60, glue=45, vsize=30, human=15,
+    tunes=[-1, 0, 0, 0, 0, 0, 0, 0], extras=real_extras("Real Kick Open", "Real Snare Tight", "Real Conga", "Real Crash"))
+kit(NW, "Black Album Bounce", ["9th Soul Kick", "9th Clap Layer", "9th Hard Snare", "9th Hat", "9th Open Hat", "Real Conga", "Side Stick", "Real Crash"], char=7, amount=40, glue=45, clip=35, vsize=25, human=10,
+    extras=real_extras("Real Kick Dry", "Real Snare Rimshot", "Pete Rock Tambourine", "Real Ride"))
+kit(NW, "Dream Merchant", ["9th Soul Kick", "9th Hard Snare", "9th Clap Layer", "9th Hat", "9th Open Hat", "Pete Rock Tambourine", "Side Stick", "Real Ride Bell"], char=6, amount=55, glue=40, vsize=40, human=15,
+    extras=real_extras("Real Kick Open", "Real Snare Fat", "Real Bongo", "Real Ride"))
+kit(NW, "Chopped Soul 85", ["9th Soul Kick", "9th Hard Snare", "Dilla Clap", "9th Hat", "9th Open Hat", "Real Bongo", "Side Stick", "Real Ride"], char=3, amount=70, glue=45, clip=30, vsize=30, human=15,
+    extras=real_extras("Real Kick Dry", "Real Snare Tight", "Pete Rock Tambourine", "Real Crash"))
+kit(NW, "Clean Fruity", ["9th Soul Kick", "9th Hard Snare", "9th Clap Layer", "9th Hat", "9th Open Hat", "Pete Rock Tambourine", "Side Stick", "Real Crash"], char=0, amount=0, glue=40, clip=25, vsize=20, human=8,
+    extras=real_extras("Real Kick Open", "Real Snare Rimshot", "Real Conga", "Real Ride Bell"))
 
 AB = "Apollo Brown Style"
 kit(AB, "Brick Knock", ["Apollo Brick Kick", "Apollo Thick Snare", "Dilla Clap", "Apollo Hat", "Apollo Open Hat", "Real Conga", "Side Stick", "Real Ride"], char=2, amount=85, glue=45, clip=35, vsize=35, human=20,
@@ -602,6 +655,16 @@ kit(AB, "Motor City Soul", ["Apollo Brick Kick", "Apollo Thick Snare", "9th Clap
     extras=real_extras("Real Kick Dry", "Real Snare Rimshot", "Real Conga", "Real Ride"))
 kit(AB, "Heavy Dust", ["Apollo Brick Kick", "Real Snare Fat", "Dilla Clap", "Apollo Hat", "Apollo Open Hat", "Real Tom Floor", "Alc Side Stick", "Alc Dark Ride"], char=6, amount=85, glue=45, clip=30, vsize=40, human=20,
     tunes=[-1, -2, -2, 0, 0, -1, -2, 0], extras=real_extras("Real Kick Open", "Apollo Thick Snare", "Real Bongo", "Real Crash"))
+kit(AB, "Thirty Eight Knock", ["Apollo Brick Kick", "Apollo Thick Snare", "Dilla Clap", "Apollo Hat", "Apollo Open Hat", "Real Conga", "Mecca Rim", "Real Ride"], char=3, amount=90, glue=50, clip=40, vsize=30, human=20,
+    extras=real_extras("Real Kick Open", "Real Snare Rimshot", "Real Bongo", "Real Crash"))
+kit(AB, "Clouds In The Sky", ["Apollo Brick Kick", "Real Snare Fat", "9th Clap Layer", "Apollo Hat", "Apollo Open Hat", "Pete Rock Tambourine", "Side Stick", "Real Ride Bell"], char=6, amount=80, glue=40, vsize=50, human=20,
+    extras=real_extras("Real Kick Dry", "Apollo Thick Snare", "Real Conga", "Real Ride"))
+kit(AB, "Grandeur Room", ["Real Kick Open", "Apollo Thick Snare", "Dilla Clap", "Apollo Hat", "Apollo Open Hat", "Real Tom Floor", "Side Stick", "Real Crash"], char=2, amount=75, glue=45, vsize=55, human=20,
+    tunes=[-1, -1, -1, 0, 0, -1, 0, 0], extras=real_extras("Apollo Brick Kick", "Real Snare Fat", "Real Bongo", "Real Ride"))
+kit(AB, "Detroit Grit", ["Apollo Brick Kick", "Apollo Thick Snare", "Apollo Thick Snare", "Apollo Hat", "Apollo Open Hat", "Real Conga", "Alc Side Stick", "Alc Dark Ride"], char=5, amount=90, glue=50, clip=45, vsize=30, human=20,
+    extras=real_extras("Real Kick Dry", "Real Snare Rimshot", "Real Bongo", "Real Crash"))
+kit(AB, "Crate Gospel", ["Apollo Brick Kick", "Real Snare Tight", "9th Clap Layer", "Apollo Hat", "Apollo Open Hat", "Pete Rock Tambourine", "Mecca Rim", "Real Ride"], char=3, amount=80, glue=45, clip=30, vsize=35, human=25,
+    extras=real_extras("Real Kick Open", "Apollo Thick Snare", "Real Conga", "Real Ride Bell"))
 
 KX = "Knxwledge Style"
 kit(KX, "Tape Warm", ["Knx Tape Kick", "Knx Soft Snare", "Dilla Clap", "Knx Hat", "Knx Open Hat", "Dilla Shaker", "Knx Rim", "Real Ride"], char=5, amount=80, glue=30, vsize=35, human=35,
@@ -610,6 +673,16 @@ kit(KX, "Hud Dreams", ["Knx Tape Kick", "Knx Soft Snare", "Dilla Clap", "Knx Hat
     tunes=[-1, -1, -1, 0, 0, 0, 0, 0], extras=real_extras("Real Kick Open", "Real Snare Fat", "Dilla Shaker", "Real Ride"))
 kit(KX, "Soft Loop", ["Knx Tape Kick", "Dilla Ghost Snare", "Knx Soft Snare", "Knx Hat", "Knx Open Hat", "Dilla Shaker", "Knx Rim", "Real Ride"], char=6, amount=70, glue=30, vsize=40, human=35,
     extras=real_extras("Real Kick Dry", "Real Snare Tight", "Real Bongo", "Real Crash"))
+kit(KX, "Meek Vol", ["Knx Tape Kick", "Knx Soft Snare", "Dilla Clap", "Knx Hat", "Knx Open Hat", "Dilla Shaker", "Knx Rim", "Real Ride Bell"], char=5, amount=95, glue=35, vsize=40, human=45,
+    tunes=[-1, -1, 0, 0, 0, 0, 0, 0], extras=real_extras("Real Kick Dry", "Dilla Ghost Snare", "Real Conga", "Real Ride"))
+kit(KX, "Stones Throw Wobble", ["Knx Tape Kick", "Dilla Ghost Snare", "Dilla Clap", "Knx Hat", "Knx Open Hat", "Real Bongo", "Knx Rim", "Real Ride"], char=6, amount=85, glue=30, vsize=45, human=50,
+    extras=real_extras("Real Kick Open", "Knx Soft Snare", "Dilla Shaker", "Real Crash"))
+kit(KX, "Gentle Chop", ["Real Kick Dry", "Knx Soft Snare", "Dilla Clap", "Knx Hat", "Knx Open Hat", "Dilla Shaker", "Knx Rim", "Real Ride Bell"], char=2, amount=70, glue=30, vsize=35, human=35,
+    extras=real_extras("Knx Tape Kick", "Real Snare Tight", "Real Conga", "Real Ride"))
+kit(KX, "Bedroom Session", ["Knx Tape Kick", "Knx Soft Snare", "Knx Soft Snare", "Knx Hat", "Knx Open Hat", "Real Conga", "Knx Rim", "Real Ride"], char=5, amount=75, glue=25, vsize=55, human=40,
+    extras=real_extras("Real Kick Open", "Dilla Ghost Snare", "Dilla Shaker", "Real Ride Bell"))
+kit(KX, "Warped Loop", ["Knx Tape Kick", "Dilla Ghost Snare", "Dilla Clap", "Knx Hat", "Knx Open Hat", "Dilla Shaker", "Knx Rim", "Real Crash"], char=6, amount=95, glue=35, vsize=40, human=45,
+    tunes=[-2, -1, -1, 0, 0, 0, 0, 0], extras=real_extras("Real Kick Dry", "Real Snare Fat", "Real Bongo", "Real Ride"))
 
 ARTIST_TABS = ARTIST_TABS + (DL, PR, AL, ML, NW, AB, KX)
 

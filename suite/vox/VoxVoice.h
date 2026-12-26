@@ -110,7 +110,7 @@ public:
         decMul = (float)std::pow(0.001, 1.0 / juce::jmax(1.0, (double)ps.decay * hostSr));
         relMul = (float)std::pow(0.001, 1.0 / juce::jmax(1.0, (double)ps.release * hostSr));
         fadeLen = juce::jmax(1.0, 0.004 * s.sr);
-        lp[0] = lp[1] = 0; hold[0] = hold[1] = 0; holdCount = 0;
+        lp[0] = lp[1] = hp[0] = hp[1] = 0; hold[0] = hold[1] = 0; holdCount = 0;
         for (auto& g : grains) g.on = false;
         nextGrain = 0; markIdx = findMark(pos);
     }
@@ -124,8 +124,11 @@ public:
         const auto& s = *snd;
         const bool looping = s.loop && ps.loop && held && !rev;
         const int lS = juce::jmax(a0, s.loopStart), lE = juce::jmin(a1, s.loopEnd);
-        const float fc = ps.tone < 0 ? 18000.0f * std::pow(0.012f, -ps.tone) : 20.0f * std::pow(250.0f, ps.tone);
-        const float k = 1.0f - std::exp(-2.0f * juce::MathConstants<float>::pi * juce::jmin(fc, (float)hr * 0.45f) / (float)hr);
+        // tone: a low-pass (darker) and a high-pass (thinner), each with its own state and both always running, so
+        // sweeping through the middle is seamless
+        const float fcD = ps.tone < 0 ? 18000.0f * std::pow(0.012f, -ps.tone) : 18000.0f, fcH = ps.tone > 0 ? 20.0f * std::pow(250.0f, ps.tone) : 20.0f;
+        const float kD = 1.0f - std::exp(-2.0f * juce::MathConstants<float>::pi * juce::jmin(fcD, (float)hr * 0.45f) / (float)hr);
+        const float kH = 1.0f - std::exp(-2.0f * juce::MathConstants<float>::pi * juce::jmin(fcH, (float)hr * 0.45f) / (float)hr);
         const int holdN = 1 + (int)(ps.crush * ps.crush * 24.0f);
         const float bits = ps.crush > 0 ? std::pow(2.0f, 16.0f - 12.0f * ps.crush) : 0.0f;
         const float pg = 0.5f * (1.0f - pan), pgR = 0.5f * (1.0f + pan);
@@ -163,8 +166,9 @@ public:
                 if (holdCount-- <= 0) { hold[0] = std::round(l * bits) / bits; hold[1] = std::round(r * bits) / bits; holdCount = holdN - 1; }
                 l = hold[0]; r = hold[1];
             }
-            lp[0] += k * (l - lp[0]); lp[1] += k * (r - lp[1]);
-            if (ps.tone < 0) { l = lp[0]; r = lp[1]; } else if (ps.tone > 0) { l -= lp[0]; r -= lp[1]; }
+            lp[0] += kD * (l - lp[0]); lp[1] += kD * (r - lp[1]);
+            hp[0] += kH * (l - hp[0]); hp[1] += kH * (r - hp[1]);
+            if (ps.tone < 0) { l = lp[0]; r = lp[1]; } else if (ps.tone > 0) { l -= hp[0]; r -= hp[1]; }
             const float g = gain * env * layerGain;
             L[i] += l * g * panL; R[i] += r * g * panR;
             if (looping && lE > lS + 64) {
@@ -200,7 +204,10 @@ private:
         g->on = true; g->src = s.marks[(size_t)m]; g->t = 0; g->rate = fmt * s.sr / hr;
         if (per > 0) {
             // one pitch period either side, laid down every (period / ratio)
-            g->half = per * hostPerSrc / fmt; g->g = 1.0f;
+            // window: two periods, narrowed to two of the new (shorter) periods when the pitch goes up so the grains
+            // keep a steady 50 % overlap; going down they spread apart, so they are lifted to hold the level
+            g->half = per * hostPerSrc / fmt * juce::jmin(1.0, fmt / ratio);
+            g->g = ratio < fmt ? (float)juce::jmin(1.8, std::pow(ratio / fmt, -0.5)) : 1.0f;
             nextGrain = per * hostPerSrc / ratio;
         } else {
             // unvoiced: steady 50 % overlap; the noise keeps its colour
@@ -225,8 +232,8 @@ private:
     int a0 = 0, a1 = 1, stage = 0, holdCount = 0, markIdx = 0;
     bool rev = false;
     float gain = 1, env = 0, attStep = 1, decMul = 0.999f, relMul = 0.99f;
-    float lp[2]{}, hold[2]{};
-    std::array<Grain, 6> grains;
+    float lp[2]{}, hp[2]{}, hold[2]{};
+    std::array<Grain, 32> grains;   // enough for the overlap at +3 octaves
 };
 
 } // namespace lgn::vox

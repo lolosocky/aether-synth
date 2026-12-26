@@ -31,7 +31,7 @@ juce::String noteName(double midi) {
     static const char* n[] = { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
     const int m = (int)std::lround(midi);
     const int cents = (int)std::lround((midi - m) * 100);
-    return juce::String(n[((m % 12) + 12) % 12]) + juce::String(m / 12 - 2) + (cents != 0 ? (cents > 0 ? " +" : " ") + juce::String(cents) + "c" : juce::String());
+    return juce::String(n[((m % 12) + 12) % 12]) + juce::String(m / 12) + (cents != 0 ? (cents > 0 ? " +" : " ") + juce::String(cents) + "c" : juce::String());
 }
 
 juce::Array<juce::File> packDirs() {
@@ -202,7 +202,8 @@ public:
         rate = sr; for (auto& v : voices) v.kill();
         scratchL.assign((size_t)juce::jmax(block, 512), 0.0f); scratchR.assign((size_t)juce::jmax(block, 512), 0.0f);
         for (auto& f : filt) f.reset();
-        chorus.prepare(sr); delay.prepare(sr); verb.prepare(sr);
+        { ModParams mp; mp.mix = 0; chorus.set(mp); DelayParams dp; dp.mix = 0; delay.set(dp); VerbParams vp; vp.mix = 0; verb.set(vp); }   // start dry
+        chorus.prepare(sr); delay.prepare(sr); verb.prepare(sr); lastVol = -1;
         held.clear(); fCut = -1;
     }
     void reset() override { for (auto& v : voices) v.kill(); held.clear(); for (auto& f : filt) f.reset(); }
@@ -268,23 +269,28 @@ public:
             }
         }
         float* ch[2] = { L, R };
-        if (const float c = p("chorus") / 100.0f; c > 0.001f) {
+        // the effects always run (at zero mix when off) so turning one up never jumps
+        {
+            const float c = p("chorus") / 100.0f;
             ModParams mp; mp.mode = ModMode::chorus; mp.voices = 3; mp.rateHz = 0.35 + c * 0.6; mp.depth = 0.25 + c * 0.5; mp.delayMs = 14;
             mp.spreadDeg = 120; mp.mix = c * 0.5; chorus.set(mp); chorus.process(ch, 2, n);
         }
-        if (const float d = p("delay") / 100.0f; d > 0.001f) {
+        {
+            const float d = p("delay") / 100.0f;
             double bpm = 90;
             if (auto* ph = getPlayHead()) if (auto pos = ph->getPosition()) if (auto b = pos->getBpm()) bpm = *b;
             DelayParams dp; dp.timeMs = 60000.0 / juce::jlimit(30.0, 300.0, bpm) * kDivBeats[juce::jlimit(0, 7, (int)p("ddiv"))];
             dp.feedback = p("dfeed") / 100.0 * 0.92; dp.mix = d * 0.6; dp.lowCutHz = 180; dp.highCutHz = 7000; dp.warmth = 0.3; dp.wow = 0.08; dp.mode = 1;
             delay.set(dp); delay.process(ch, 2, n);
         }
-        if (const float v = p("verb") / 100.0f; v > 0.001f) {
+        {
+            const float v = p("verb") / 100.0f;
             VerbParams vp; vp.sizePct = p("vsize"); vp.decayS = p("vdecay"); vp.mix = v * 0.7; vp.preMs = 18; vp.dampHz = 7500; vp.lowCutHz = 150;
             verb.set(vp); verb.process(ch, 2, n);
         }
         if (buf.getNumChannels() == 1) for (int i = 0; i < n; i++) L[i] = 0.5f * (L[i] + scratchR[(size_t)i]);
-        buf.applyGain(juce::Decibels::decibelsToGain(p("volume")));
+        const float vol = juce::Decibels::decibelsToGain(p("volume"));
+        buf.applyGainRamp(0, n, lastVol < 0 ? vol : lastVol, vol); lastVol = vol;
         int playing = -1; for (auto& v : voices) if (v.active) { playing = v.sound; break; }
         nowPlaying.store(playing);
         meterOutput(buf, n);
@@ -346,7 +352,7 @@ private:
     }
     float rnd() { return dist(rng); }
     double rate = 48000;
-    std::array<Voice, 64> voices;
+    std::array<Voice, 128> voices;
     std::vector<int> held;
     std::vector<float> scratchL, scratchR;
     std::array<Svf, 2> filt; double fCut = -1, fQ = -1; int fType = -1;
@@ -354,6 +360,7 @@ private:
     std::atomic<int> audition{ -1 };
     bool auditionOn = false; int auditionLeft = 0, auditionKey = 60;
     uint32_t stamp = 0;
+    float lastVol = -1;
     std::mt19937 rng{ 0x10c5u }; std::uniform_real_distribution<float> dist{ 0.0f, 1.0f };
 };
 

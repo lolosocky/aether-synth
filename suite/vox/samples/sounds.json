@@ -1,0 +1,2837 @@
+[
+{
+"name": "Ana C",
+"cat": "Notes",
+"root": 59.692,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Ana C#",
+"cat": "Notes",
+"root": 61.292,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Ana D",
+"cat": "Notes",
+"root": 61.992,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Ana D#",
+"cat": "Notes",
+"root": 63.292,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Ana E",
+"cat": "Notes",
+"root": 64.042,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Ana F",
+"cat": "Notes",
+"root": 53.392,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Ana F#",
+"cat": "Notes",
+"root": 54.492,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Ana G",
+"cat": "Notes",
+"root": 55.292,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Ana G#",
+"cat": "Notes",
+"root": 56.492,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Ana A",
+"cat": "Notes",
+"root": 57.192,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Ana A#",
+"cat": "Notes",
+"root": 58.192,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Ana B",
+"cat": "Notes",
+"root": 58.992,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Ana C Soft",
+"cat": "Notes",
+"root": 72.292,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Ana C# Soft",
+"cat": "Notes",
+"root": 73.592,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Ana D Soft",
+"cat": "Notes",
+"root": 74.292,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Ana E Soft",
+"cat": "Notes",
+"root": 75.992,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Ana F Soft",
+"cat": "Notes",
+"root": 64.892,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Ana G Soft",
+"cat": "Notes",
+"root": 67.092,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Ana A Soft",
+"cat": "Notes",
+"root": 69.392,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Ana B Soft",
+"cat": "Notes",
+"root": 71.392,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Long Note",
+"cat": "Notes",
+"root": 55.992,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Long Notes Mid 1",
+"cat": "Notes",
+"root": 59.692,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Long Notes Mid 2",
+"cat": "Notes",
+"root": 55.892,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Long Notes High",
+"cat": "Notes",
+"root": 68.392,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Long Notes Low 1",
+"cat": "Notes",
+"root": 64.092,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Long Notes Low 2",
+"cat": "Notes",
+"root": 65.292,
+"pitched": true,
+"loop": true
+},
+{
+"name": "C# Long",
+"cat": "Notes",
+"root": 72.992,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Long Improv Note 1",
+"cat": "Notes",
+"root": 67.192,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Long Improv Note 2",
+"cat": "Notes",
+"root": 62.492,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Snippet Note 1",
+"cat": "Notes",
+"root": 61.892,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Snippet Note 2",
+"cat": "Notes",
+"root": 57.292,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Snippet Note 3",
+"cat": "Notes",
+"root": 66.992,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Snippet Note 4",
+"cat": "Notes",
+"root": 59.592,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Air F",
+"cat": "Notes",
+"root": 77.192,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Air C#",
+"cat": "Notes",
+"root": 73.092,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Air E",
+"cat": "Notes",
+"root": 76.092,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Air D#",
+"cat": "Notes",
+"root": 74.992,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Angel High Note",
+"cat": "Notes",
+"root": 79.392,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Aaahh",
+"cat": "Notes",
+"root": 68.192,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Uuuhh",
+"cat": "Notes",
+"root": 65.792,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Duuu",
+"cat": "Notes",
+"root": 61.592,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Laa",
+"cat": "Notes",
+"root": 67.592,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Scale Note 1",
+"cat": "Notes",
+"root": 59.692,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Scale Note 2",
+"cat": "Notes",
+"root": 61.192,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Scale Note 3",
+"cat": "Notes",
+"root": 62.092,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Scale Note 4",
+"cat": "Notes",
+"root": 64.192,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Scale Note 5",
+"cat": "Notes",
+"root": 62.392,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Scale Note 6",
+"cat": "Notes",
+"root": 60.892,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Scale Note 7",
+"cat": "Notes",
+"root": 59.392,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Scale Note 8",
+"cat": "Notes",
+"root": 57.092,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Low Male Ah",
+"cat": "Notes",
+"root": 44.692,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Low Male Oh",
+"cat": "Notes",
+"root": 44.892,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Low Male Oo",
+"cat": "Notes",
+"root": 44.692,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Low Male Eh",
+"cat": "Notes",
+"root": 44.892,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Low Male Ee",
+"cat": "Notes",
+"root": 44.792,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Male Ahh",
+"cat": "Notes",
+"root": 52.192,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Opera High",
+"cat": "Notes",
+"root": 82.992,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Deep D Arh",
+"cat": "Notes",
+"root": 38.092,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Tenor Vowels",
+"cat": "Notes",
+"root": 57.992,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Baritone Eb2",
+"cat": "Notes",
+"root": 39.092,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Baritone D2",
+"cat": "Notes",
+"root": 38.092,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Baritone B2",
+"cat": "Notes",
+"root": 46.592,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Tenor Db3",
+"cat": "Notes",
+"root": 49.392,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Tenor A3",
+"cat": "Notes",
+"root": 56.692,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Tenor B3",
+"cat": "Notes",
+"root": 58.792,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Tenor Db4",
+"cat": "Notes",
+"root": 60.592,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Desert C#",
+"cat": "Notes",
+"root": 68.092,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Just Be Yourself",
+"cat": "Phrases",
+"root": 60.392,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Bye Bye",
+"cat": "Phrases",
+"root": 58.192,
+"pitched": true,
+"loop": false
+},
+{
+"name": "My Life",
+"cat": "Phrases",
+"root": 63.392,
+"pitched": true,
+"loop": false
+},
+{
+"name": "My Life 2",
+"cat": "Phrases",
+"root": 59.592,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Better Not",
+"cat": "Phrases",
+"root": 59.892,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Who Is Waiting",
+"cat": "Phrases",
+"root": 61.692,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Improv Line",
+"cat": "Phrases",
+"root": 69.792,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Bravest Decisions",
+"cat": "Phrases",
+"root": 62.392,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Bravest Decisions 2",
+"cat": "Phrases",
+"root": 66.992,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Questions Inside",
+"cat": "Phrases",
+"root": 57.692,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Oh No",
+"cat": "Phrases",
+"root": 58.992,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Hey (Sung)",
+"cat": "Phrases",
+"root": 58.992,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Hey (Sung) 2",
+"cat": "Phrases",
+"root": 63.442,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Of",
+"cat": "Phrases",
+"root": 57.992,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Of Me",
+"cat": "Phrases",
+"root": 64.092,
+"pitched": true,
+"loop": false
+},
+{
+"name": "You Know The People",
+"cat": "Phrases",
+"root": 62.592,
+"pitched": true,
+"loop": false
+},
+{
+"name": "You Know Just",
+"cat": "Phrases",
+"root": 62.292,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Flowers",
+"cat": "Phrases",
+"root": 57.892,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Losing Some Part",
+"cat": "Phrases",
+"root": 58.292,
+"pitched": true,
+"loop": false
+},
+{
+"name": "In The Corner",
+"cat": "Phrases",
+"root": 57.942,
+"pitched": true,
+"loop": false
+},
+{
+"name": "It's Not Mine",
+"cat": "Phrases",
+"root": 59.692,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Waiting For Miracle",
+"cat": "Phrases",
+"root": 60.492,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Irreversible",
+"cat": "Phrases",
+"root": 57.792,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Mine",
+"cat": "Phrases",
+"root": 57.842,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Just",
+"cat": "Phrases",
+"root": 57.192,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Doodle 1",
+"cat": "Phrases",
+"root": 64.492,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Doodle 2",
+"cat": "Phrases",
+"root": 58.392,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Doodle 3",
+"cat": "Phrases",
+"root": 64.892,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Doodle 4",
+"cat": "Phrases",
+"root": 70.392,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Doodle 5",
+"cat": "Phrases",
+"root": 70.092,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Doodle 7",
+"cat": "Phrases",
+"root": 65.992,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Doodle 10",
+"cat": "Phrases",
+"root": 67.992,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Doodle 11",
+"cat": "Phrases",
+"root": 63.192,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Doodle 12",
+"cat": "Phrases",
+"root": 70.492,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Doodle 13",
+"cat": "Phrases",
+"root": 71.092,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Doodle 14",
+"cat": "Phrases",
+"root": 71.292,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Doodle 15",
+"cat": "Phrases",
+"root": 72.092,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Doodle Long 1",
+"cat": "Phrases",
+"root": 68.092,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Doodle Long 2",
+"cat": "Phrases",
+"root": 70.092,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Doodle Long 3",
+"cat": "Phrases",
+"root": 70.592,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Doodle Run 1",
+"cat": "Phrases",
+"root": 71.792,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Doodle Run 2",
+"cat": "Phrases",
+"root": 69.092,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Doodle Run 3",
+"cat": "Phrases",
+"root": 65.692,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Riff 1",
+"cat": "Phrases",
+"root": 55.892,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Riff 2",
+"cat": "Phrases",
+"root": 57.992,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Riff 3",
+"cat": "Phrases",
+"root": 70.892,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Melody 1",
+"cat": "Phrases",
+"root": 59.592,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Melody Two 1",
+"cat": "Phrases",
+"root": 64.892,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Melody Two 2",
+"cat": "Phrases",
+"root": 62.292,
+"pitched": true,
+"loop": false
+},
+{
+"name": "High Melody",
+"cat": "Phrases",
+"root": 71.992,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Two High Notes",
+"cat": "Phrases",
+"root": 71.792,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Low Line",
+"cat": "Phrases",
+"root": 60.492,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Warm Up",
+"cat": "Phrases",
+"root": 53.292,
+"pitched": true,
+"loop": false
+},
+{
+"name": "No",
+"cat": "Phrases",
+"root": 68.792,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Ciccio",
+"cat": "Phrases",
+"root": 67.492,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Shireau",
+"cat": "Phrases",
+"root": 66.092,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Michael",
+"cat": "Phrases",
+"root": 67.492,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Ahohe",
+"cat": "Phrases",
+"root": 69.992,
+"pitched": true,
+"loop": false
+},
+{
+"name": "You And Me",
+"cat": "Phrases",
+"root": 63.492,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Feeling",
+"cat": "Phrases",
+"root": 57.692,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Feeling Echo",
+"cat": "Phrases",
+"root": 58.792,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Pretty Vocalizing",
+"cat": "Phrases",
+"root": 64.192,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Dry Chops 1",
+"cat": "Phrases",
+"root": 61.992,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Dry Chops 2",
+"cat": "Phrases",
+"root": 59.092,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Dry Chops 3",
+"cat": "Phrases",
+"root": 59.992,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Dry Chops 4",
+"cat": "Phrases",
+"root": 59.192,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Dry Chops 5",
+"cat": "Phrases",
+"root": 57.092,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Dry Chops 6",
+"cat": "Phrases",
+"root": 51.992,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Scat Fast 1",
+"cat": "Phrases",
+"root": 51.192,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Scat Fast 2",
+"cat": "Phrases",
+"root": 50.592,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Scat Fast 3",
+"cat": "Phrases",
+"root": 51.192,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Scat Fast 4",
+"cat": "Phrases",
+"root": 52.592,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Scat Fast 5",
+"cat": "Phrases",
+"root": 53.392,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Scat Happy 1",
+"cat": "Phrases",
+"root": 40.992,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Scat Happy 2",
+"cat": "Phrases",
+"root": 44.892,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Scat Happy 3",
+"cat": "Phrases",
+"root": 51.592,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Scat Happy 4",
+"cat": "Phrases",
+"root": 51.792,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Scat Happy 5",
+"cat": "Phrases",
+"root": 51.392,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Scat Happy 6",
+"cat": "Phrases",
+"root": 42.492,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Scat Happy 7",
+"cat": "Phrases",
+"root": 51.792,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Scat Happy 8",
+"cat": "Phrases",
+"root": 50.192,
+"pitched": true,
+"loop": false
+},
+{
+"name": "High Chant",
+"cat": "Phrases",
+"root": 65.092,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Low Chant 1",
+"cat": "Phrases",
+"root": 48.592,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Low Chant 2",
+"cat": "Phrases",
+"root": 45.292,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Sargam",
+"cat": "Phrases",
+"root": 57.792,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Ecstasy 1",
+"cat": "Phrases",
+"root": 39.292,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Ecstasy 2",
+"cat": "Phrases",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Ecstasy 3",
+"cat": "Phrases",
+"root": 37.992,
+"pitched": true,
+"loop": false
+},
+{
+"name": "One I Want Adlibs 1",
+"cat": "Phrases",
+"root": 54.592,
+"pitched": true,
+"loop": false
+},
+{
+"name": "One I Want Adlibs 2",
+"cat": "Phrases",
+"root": 54.192,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Known Better Adlibs 1",
+"cat": "Phrases",
+"root": 62.192,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Known Better Adlibs 2",
+"cat": "Phrases",
+"root": 63.192,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Take Me Away",
+"cat": "Phrases",
+"root": 63.792,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Take Me Away 2",
+"cat": "Phrases",
+"root": 60.892,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Let It Go Outro 1",
+"cat": "Phrases",
+"root": 54.292,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Let It Go Outro 2",
+"cat": "Phrases",
+"root": 54.192,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Voice Loop",
+"cat": "Phrases",
+"root": 42.192,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Voice Loop 2",
+"cat": "Phrases",
+"root": 56.892,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Triad Ah",
+"cat": "Stacks",
+"root": 40.092,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Cluster Choir",
+"cat": "Stacks",
+"root": 76.392,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Angelic Chords 1",
+"cat": "Stacks",
+"root": 41.192,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Angelic Chords 2",
+"cat": "Stacks",
+"root": 52.292,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Angelic Chords 3",
+"cat": "Stacks",
+"root": 43.792,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Angelic Chords 4",
+"cat": "Stacks",
+"root": 40.992,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Spooky Stack",
+"cat": "Stacks",
+"root": 72.592,
+"pitched": true,
+"loop": true
+},
+{
+"name": "How Long High 1",
+"cat": "Stacks",
+"root": 75.792,
+"pitched": true,
+"loop": true
+},
+{
+"name": "How Long High 2",
+"cat": "Stacks",
+"root": 75.692,
+"pitched": true,
+"loop": true
+},
+{
+"name": "How Long High 3",
+"cat": "Stacks",
+"root": 76.592,
+"pitched": true,
+"loop": true
+},
+{
+"name": "How Long High 2a",
+"cat": "Stacks",
+"root": 72.792,
+"pitched": true,
+"loop": true
+},
+{
+"name": "How Long High 2b",
+"cat": "Stacks",
+"root": 72.792,
+"pitched": true,
+"loop": true
+},
+{
+"name": "How Long High 2c",
+"cat": "Stacks",
+"root": 72.792,
+"pitched": true,
+"loop": true
+},
+{
+"name": "How Long Mid 1",
+"cat": "Stacks",
+"root": 61.992,
+"pitched": true,
+"loop": true
+},
+{
+"name": "How Long Mid 2",
+"cat": "Stacks",
+"root": 63.692,
+"pitched": true,
+"loop": true
+},
+{
+"name": "How Long Mid 3",
+"cat": "Stacks",
+"root": 62.092,
+"pitched": true,
+"loop": true
+},
+{
+"name": "How Long Mid 2a",
+"cat": "Stacks",
+"root": 60.792,
+"pitched": true,
+"loop": true
+},
+{
+"name": "How Long Mid 2b",
+"cat": "Stacks",
+"root": 60.792,
+"pitched": true,
+"loop": true
+},
+{
+"name": "How Long Mid 2c",
+"cat": "Stacks",
+"root": 61.692,
+"pitched": true,
+"loop": true
+},
+{
+"name": "How Long Low 1",
+"cat": "Stacks",
+"root": 52.492,
+"pitched": true,
+"loop": true
+},
+{
+"name": "How Long Low 2",
+"cat": "Stacks",
+"root": 52.492,
+"pitched": true,
+"loop": true
+},
+{
+"name": "How Long Low 3",
+"cat": "Stacks",
+"root": 52.492,
+"pitched": true,
+"loop": true
+},
+{
+"name": "How Long Low 2a",
+"cat": "Stacks",
+"root": 49.792,
+"pitched": true,
+"loop": true
+},
+{
+"name": "How Long Low 2b",
+"cat": "Stacks",
+"root": 49.792,
+"pitched": true,
+"loop": true
+},
+{
+"name": "How Long Low 2c",
+"cat": "Stacks",
+"root": 49.792,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Harmony 80a",
+"cat": "Stacks",
+"root": 41.992,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Harmony 80b",
+"cat": "Stacks",
+"root": 44.992,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Harmony 80c",
+"cat": "Stacks",
+"root": 41.892,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Harmony 80d",
+"cat": "Stacks",
+"root": 44.892,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Harmony 80e",
+"cat": "Stacks",
+"root": 41.792,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Harmony 80f",
+"cat": "Stacks",
+"root": 44.892,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Beatbox Harmonies 1",
+"cat": "Stacks",
+"root": 41.792,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Beatbox Harmonies 2",
+"cat": "Stacks",
+"root": 45.892,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Minor Third Duo",
+"cat": "Stacks",
+"root": 42.192,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Sisters 1",
+"cat": "Stacks",
+"root": 66.042,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Sisters 2",
+"cat": "Stacks",
+"root": 43.992,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Experiment Duet",
+"cat": "Stacks",
+"root": 47.392,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Big Hey Crowd",
+"cat": "Stacks",
+"root": 79.892,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Church Choir 1",
+"cat": "Stacks",
+"root": 68.192,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Church Choir 2",
+"cat": "Stacks",
+"root": 70.692,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Church Choir 3",
+"cat": "Stacks",
+"root": 66.792,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Church Choir 4",
+"cat": "Stacks",
+"root": 54.642,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Chapel Choir 1",
+"cat": "Stacks",
+"root": 58.192,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Chapel Choir 2",
+"cat": "Stacks",
+"root": 57.892,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Chapel Choir 3",
+"cat": "Stacks",
+"root": 57.892,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Chapel Choir 4",
+"cat": "Stacks",
+"root": 58.392,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Prague Choir 1",
+"cat": "Stacks",
+"root": 60.0,
+"pitched": false,
+"loop": true
+},
+{
+"name": "Prague Choir 2",
+"cat": "Stacks",
+"root": 36.492,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Prague Choir 3",
+"cat": "Stacks",
+"root": 60.0,
+"pitched": false,
+"loop": true
+},
+{
+"name": "Prague Choir 4",
+"cat": "Stacks",
+"root": 60.0,
+"pitched": false,
+"loop": true
+},
+{
+"name": "Orthodox Choir 1",
+"cat": "Stacks",
+"root": 68.592,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Orthodox Choir 2",
+"cat": "Stacks",
+"root": 56.992,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Orthodox Choir 3",
+"cat": "Stacks",
+"root": 68.092,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Orthodox Choir 4",
+"cat": "Stacks",
+"root": 68.492,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Women Choir 1",
+"cat": "Stacks",
+"root": 61.142,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Women Choir 2",
+"cat": "Stacks",
+"root": 58.292,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Women Choir 3",
+"cat": "Stacks",
+"root": 60.292,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Women Choir 4",
+"cat": "Stacks",
+"root": 62.192,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Sacrament 1",
+"cat": "Stacks",
+"root": 61.392,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Sacrament 2",
+"cat": "Stacks",
+"root": 46.392,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Sacrament 3",
+"cat": "Stacks",
+"root": 41.592,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Friends Choir 1",
+"cat": "Stacks",
+"root": 50.292,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Friends Choir 2",
+"cat": "Stacks",
+"root": 51.992,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Friends Choir 3",
+"cat": "Stacks",
+"root": 51.192,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Friends Choir 4",
+"cat": "Stacks",
+"root": 60.0,
+"pitched": false,
+"loop": true
+},
+{
+"name": "Fly Away Trio 1",
+"cat": "Stacks",
+"root": 37.992,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Fly Away Trio 2",
+"cat": "Stacks",
+"root": 44.392,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Fly Away Trio 3",
+"cat": "Stacks",
+"root": 49.892,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Choir Octave 1",
+"cat": "Stacks",
+"root": 64.642,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Choir Octave 2",
+"cat": "Stacks",
+"root": 62.092,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Choir Octave 3",
+"cat": "Stacks",
+"root": 64.992,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Choir Octave 4",
+"cat": "Stacks",
+"root": 66.992,
+"pitched": true,
+"loop": true
+},
+{
+"name": "So Long Judas 1",
+"cat": "Stacks",
+"root": 70.592,
+"pitched": true,
+"loop": true
+},
+{
+"name": "So Long Judas 2",
+"cat": "Stacks",
+"root": 46.392,
+"pitched": true,
+"loop": true
+},
+{
+"name": "So Long Judas 3",
+"cat": "Stacks",
+"root": 71.292,
+"pitched": true,
+"loop": true
+},
+{
+"name": "So Long Judas 4",
+"cat": "Stacks",
+"root": 46.492,
+"pitched": true,
+"loop": true
+},
+{
+"name": "So Long Judas 5",
+"cat": "Stacks",
+"root": 70.792,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Known Better Chorus 1",
+"cat": "Stacks",
+"root": 62.192,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Known Better Chorus 2",
+"cat": "Stacks",
+"root": 58.992,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Known Better Chorus 3",
+"cat": "Stacks",
+"root": 62.092,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Known Better Chorus 4",
+"cat": "Stacks",
+"root": 59.892,
+"pitched": true,
+"loop": true
+},
+{
+"name": "One I Want Chorus 1",
+"cat": "Stacks",
+"root": 58.992,
+"pitched": true,
+"loop": true
+},
+{
+"name": "One I Want Chorus 2",
+"cat": "Stacks",
+"root": 54.192,
+"pitched": true,
+"loop": true
+},
+{
+"name": "One I Want Chorus 3",
+"cat": "Stacks",
+"root": 58.992,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Let It Go Chorus 1",
+"cat": "Stacks",
+"root": 54.192,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Let It Go Chorus 2",
+"cat": "Stacks",
+"root": 61.092,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Let It Go Chorus 3",
+"cat": "Stacks",
+"root": 55.392,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Come On Everybody 1",
+"cat": "Stacks",
+"root": 51.092,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Come On Everybody 2",
+"cat": "Stacks",
+"root": 60.092,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Come On Everybody 3",
+"cat": "Stacks",
+"root": 56.992,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Ah Yeah",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Oh Yeah",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Yeah 1",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Yeah 2",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Yeah 3",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Yeah 4",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Yeah 5",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Huh-Haaa",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Are You Ready",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Yo 1",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Yo 2",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Yo 3",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Yo 4",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Yo 5",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Yo 6",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Yo 7",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Yo 8",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Shouts 1",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Shouts 2",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Shouts 3",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Shouts 4",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Shouts 5",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Shouts 6",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Shouts 7",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Shouts 8",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Oh Yeah Low",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Hey Low",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Hah",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Yeah-Uh",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "He-Ah",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Woohoo",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Woo Quiet",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Yeah Stone",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Brrt",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Wah",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Yeaaah",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Alright",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Yes!",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Heyyy",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Yeah Short",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Woo Stack",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Yeow",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Aw Yeah Triumph",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Woo Hoo",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "OH YEAH",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Oh Yeahh 1",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Oh Yeahh 2",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Oh Yeahh 3",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Oh Yeahh 4",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Brraat",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Brraat x2",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Dude",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Yeeeah Yeah",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Aw Yeah",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Aw Yeah 2",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Hey Huge",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Hey Men",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Damn",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Yuhhh",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Ah-Ha",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Oh!",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Ooooh My",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Ooh Male",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Ooh Aah 1",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Ooh Aah 2",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Ooh Aah 3",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Ooh Aah 4",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Ooh Aah 5",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Ooh Aah 6",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Hmm Ahh 1",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Hmm Ahh 2",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Hmm Ahh 3",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Hmm Ahh 4",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Hmm Ahh 5",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Hmm Ahh 6",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Ahs 1",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Ahs 2",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Ahs 3",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Ahs 4",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Oh Wonder",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Hmm?",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Ayy",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Whoot",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Yep",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "What",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Hold Up",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Hoold Up",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Let's Get It",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Let's Go",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Let's Goo",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Let's Ride",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Right Now",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "One More Time",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Bring It Back",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Make Some Noise",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Wait For It",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Turn It Up",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Go Crazy",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Are You Ready 2",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Yeah Crowd 1a",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Yeah Crowd 1b",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Yeah Crowd 2a",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Yeah Crowd 2b",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Yeah Crowd 2c",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Yeah Crowd 2d",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Yeah Crowd 3",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Yeah Crowd 4a",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Yeah Crowd 4b",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Yeah Crowd 4c",
+"cat": "Adlibs",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Girlfriend Hum 1",
+"cat": "Hums",
+"root": 66.492,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Girlfriend Hum 2",
+"cat": "Hums",
+"root": 64.892,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Girlfriend Hum 3",
+"cat": "Hums",
+"root": 66.392,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Girlfriend Hum 4",
+"cat": "Hums",
+"root": 61.692,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Folk Hum 1",
+"cat": "Hums",
+"root": 59.192,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Folk Hum 2",
+"cat": "Hums",
+"root": 63.242,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Folk Hum 3",
+"cat": "Hums",
+"root": 59.492,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Folk Hum 4",
+"cat": "Hums",
+"root": 61.192,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Soft Hum 1",
+"cat": "Hums",
+"root": 66.392,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Soft Hum 2",
+"cat": "Hums",
+"root": 68.092,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Lullaby Hum 1",
+"cat": "Hums",
+"root": 59.292,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Lullaby Hum 2",
+"cat": "Hums",
+"root": 59.992,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Lullaby Hum 3",
+"cat": "Hums",
+"root": 60.192,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Lullaby Hum 4",
+"cat": "Hums",
+"root": 60.392,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Lullaby Hum 5",
+"cat": "Hums",
+"root": 60.392,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Lullaby Hum 6",
+"cat": "Hums",
+"root": 58.292,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Male Hum",
+"cat": "Hums",
+"root": 49.792,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Thinking Hum",
+"cat": "Hums",
+"root": 51.842,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Yes Hum",
+"cat": "Hums",
+"root": 55.092,
+"pitched": true,
+"loop": false
+},
+{
+"name": "No Hum",
+"cat": "Hums",
+"root": 54.692,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Doubt Hum",
+"cat": "Hums",
+"root": 50.892,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Hum",
+"cat": "Hums",
+"root": 60.392,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Hum Notes",
+"cat": "Hums",
+"root": 55.792,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Hum Melody",
+"cat": "Hums",
+"root": 63.792,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Two-Note Hum",
+"cat": "Hums",
+"root": 60.892,
+"pitched": true,
+"loop": true
+},
+{
+"name": "High Hum",
+"cat": "Hums",
+"root": 77.092,
+"pitched": true,
+"loop": true
+},
+{
+"name": "High Hum 2",
+"cat": "Hums",
+"root": 71.992,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Ouuuhh",
+"cat": "Hums",
+"root": 61.292,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Mmh Proud 1",
+"cat": "Hums",
+"root": 41.092,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Mmh Proud 2",
+"cat": "Hums",
+"root": 46.892,
+"pitched": true,
+"loop": true
+},
+{
+"name": "Mmh Proud 3",
+"cat": "Hums",
+"root": 46.842,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Mmh Calling 1",
+"cat": "Hums",
+"root": 49.192,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Mmh Calling 2",
+"cat": "Hums",
+"root": 48.892,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Room Hum 1",
+"cat": "Hums",
+"root": 61.892,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Room Hum 2",
+"cat": "Hums",
+"root": 61.992,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Room Hum 3",
+"cat": "Hums",
+"root": 61.792,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Room Hum 4",
+"cat": "Hums",
+"root": 59.992,
+"pitched": true,
+"loop": false
+},
+{
+"name": "Breath In",
+"cat": "Breaths",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Breath Out",
+"cat": "Breaths",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Sigh",
+"cat": "Breaths",
+"root": 60.0,
+"pitched": false,
+"loop": false
+},
+{
+"name": "Nose Sigh",
+"cat": "Breaths",
+"root": 60.0,
+"pitched": false,
+"loop": false
+}
+]

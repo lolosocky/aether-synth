@@ -1,0 +1,409 @@
+LGN Vox: vocal cuts from real recordings of people singing, humming and shouting. Every source is CC0 1.0
+(public domain dedication) on Freesound.org: free for any use, including commercial music. No credit needed.
+Nothing here was made with AI, text-to-speech or a vocal synthesizer.
+
+  1. Ana C (Notes) - owstu ("Female Vocal SIngle Note C.wav") - https://freesound.org/s/508357/
+  2. Ana C# (Notes) - owstu ("Female Vocal SIngle Note C#.wav") - https://freesound.org/s/508352/
+  3. Ana D (Notes) - owstu ("Female Vocal SIngle Note D.wav") - https://freesound.org/s/508345/
+  4. Ana D# (Notes) - owstu ("Female Vocal SIngle Note D#.wav") - https://freesound.org/s/508340/
+  5. Ana E (Notes) - owstu ("Female Vocal SIngle Note E.wav") - https://freesound.org/s/508344/
+  6. Ana F (Notes) - owstu ("Female Vocal SIngle Note F.wav") - https://freesound.org/s/508364/
+  7. Ana F# (Notes) - owstu ("Female Vocal SIngle Note F#.wav") - https://freesound.org/s/508365/
+  8. Ana G (Notes) - owstu ("Female Vocal SIngle Note G.wav") - https://freesound.org/s/508347/
+  9. Ana G# (Notes) - owstu ("Female Vocal SIngle Note G# .wav") - https://freesound.org/s/508336/
+ 10. Ana A (Notes) - owstu ("Female Vocal SIngle Note A.wav") - https://freesound.org/s/508328/
+ 11. Ana A# (Notes) - owstu ("Female Vocal SIngle Note A#.wav") - https://freesound.org/s/508329/
+ 12. Ana B (Notes) - owstu ("Female Vocal SIngle Note B.wav") - https://freesound.org/s/508350/
+ 13. Ana C Soft (Notes) - owstu ("Female Vocal SIngle Note C (3).wav") - https://freesound.org/s/508348/
+ 14. Ana C# Soft (Notes) - owstu ("Female Vocal SIngle Note C# (3).wav") - https://freesound.org/s/508353/
+ 15. Ana D Soft (Notes) - owstu ("Female Vocal SIngle Note D (3).wav") - https://freesound.org/s/508341/
+ 16. Ana E Soft (Notes) - owstu ("Female Vocal SIngle Note E (3).wav") - https://freesound.org/s/508343/
+ 17. Ana F Soft (Notes) - owstu ("Female Vocal SIngle Note F (2).wav") - https://freesound.org/s/508361/
+ 18. Ana G Soft (Notes) - owstu ("Female Vocal SIngle Note G (2).wav") - https://freesound.org/s/508359/
+ 19. Ana A Soft (Notes) - owstu ("Female Vocal SIngle Note A  (2).wav") - https://freesound.org/s/508327/
+ 20. Ana B Soft (Notes) - owstu ("Female Vocal SIngle Note B (2).wav") - https://freesound.org/s/508332/
+ 21. Long Note (Notes) - owstu ("Female Vocal long note.wav") - https://freesound.org/s/508816/
+ 22. Long Notes Mid 1 (Notes) - owstu ("Female Voc Long Notes Mid.wav") - https://freesound.org/s/639853/
+ 23. Long Notes Mid 2 (Notes) - owstu ("Female Voc Long Notes Mid.wav") - https://freesound.org/s/639853/
+ 24. Long Notes High (Notes) - owstu ("Female Voc Long Notes Higher.wav") - https://freesound.org/s/639851/
+ 25. Long Notes Low 1 (Notes) - owstu ("Female Voc Long Notes Mid 3.wav") - https://freesound.org/s/639849/
+ 26. Long Notes Low 2 (Notes) - owstu ("Female Voc Long Notes Mid 3.wav") - https://freesound.org/s/639849/
+ 27. C# Long (Notes) - owstu ("vocal C sharp long.wav") - https://freesound.org/s/555984/
+ 28. Long Improv Note 1 (Notes) - owstu ("female vocal long.wav") - https://freesound.org/s/628817/
+ 29. Long Improv Note 2 (Notes) - owstu ("female vocal long.wav") - https://freesound.org/s/628817/
+ 30. Snippet Note 1 (Notes) - owstu ("voc snippets 1 note (1).wav") - https://freesound.org/s/628797/
+ 31. Snippet Note 2 (Notes) - owstu ("voc snippets 1 note (2).wav") - https://freesound.org/s/628796/
+ 32. Snippet Note 3 (Notes) - owstu ("voc snippets 1 note (6).wav") - https://freesound.org/s/628800/
+ 33. Snippet Note 4 (Notes) - owstu ("voc snippets 1 note (5).wav") - https://freesound.org/s/628801/
+ 34. Air F (Notes) - bevibeldesign ("female f reverb loop.aiff") - https://freesound.org/s/315855/
+ 35. Air C# (Notes) - bevibeldesign ("female c sharp reverb loop.aiff") - https://freesound.org/s/315850/
+ 36. Air E (Notes) - bevibeldesign ("female e reverb loop.aiff") - https://freesound.org/s/315856/
+ 37. Air D# (Notes) - bevibeldesign ("female d sharp reverb loop.aiff") - https://freesound.org/s/315849/
+ 38. Angel High Note (Notes) - bevibeldesign ("high note.aiff") - https://freesound.org/s/315942/
+ 39. Aaahh (Notes) - maurolupo ("Aaahh") - https://freesound.org/s/211628/
+ 40. Uuuhh (Notes) - maurolupo ("Uuuhh") - https://freesound.org/s/211629/
+ 41. Duuu (Notes) - maurolupo ("Girl sings "Duuu".wav") - https://freesound.org/s/329500/
+ 42. Laa (Notes) - maurolupo ("Girl sings "Laa"") - https://freesound.org/s/213259/
+ 43. Scale Note 1 (Notes) - mooncubedesign ("Singing Scale - A Major") - https://freesound.org/s/442571/
+ 44. Scale Note 2 (Notes) - mooncubedesign ("Singing Scale - A Major") - https://freesound.org/s/442571/
+ 45. Scale Note 3 (Notes) - mooncubedesign ("Singing Scale - A Major") - https://freesound.org/s/442571/
+ 46. Scale Note 4 (Notes) - mooncubedesign ("Singing Scale - A Major") - https://freesound.org/s/442571/
+ 47. Scale Note 5 (Notes) - mooncubedesign ("Singing Scale - A Major") - https://freesound.org/s/442571/
+ 48. Scale Note 6 (Notes) - mooncubedesign ("Singing Scale - A Major") - https://freesound.org/s/442571/
+ 49. Scale Note 7 (Notes) - mooncubedesign ("Singing Scale - A Major") - https://freesound.org/s/442571/
+ 50. Scale Note 8 (Notes) - mooncubedesign ("Singing Scale - A Major") - https://freesound.org/s/442571/
+ 51. Low Male Ah (Notes) - antoinevg ("A-110.wav") - https://freesound.org/s/368728/
+ 52. Low Male Oh (Notes) - antoinevg ("O-110.wav") - https://freesound.org/s/368725/
+ 53. Low Male Oo (Notes) - antoinevg ("U-110.wav") - https://freesound.org/s/368729/
+ 54. Low Male Eh (Notes) - antoinevg ("E-110.wav") - https://freesound.org/s/368727/
+ 55. Low Male Ee (Notes) - antoinevg ("I-110.wav") - https://freesound.org/s/368726/
+ 56. Male Ahh (Notes) - hy96 ("ahh.wav") - https://freesound.org/s/48171/
+ 57. Opera High (Notes) - hiddenpersuader ("Opera voice high note") - https://freesound.org/s/158192/
+ 58. Deep D Arh (Notes) - annannienann ("Low_D_Arh.wav") - https://freesound.org/s/8067/
+ 59. Tenor Vowels (Notes) - TheEndOfACycle ("Vocals - Man Singing Note") - https://freesound.org/s/663189/
+ 60. Baritone Eb2 (Notes) - Ethnographer ("GdlV Voice 1: E♭2") - https://freesound.org/s/627536/
+ 61. Baritone D2 (Notes) - Ethnographer ("GdlV Voice 4: D2") - https://freesound.org/s/627533/
+ 62. Baritone B2 (Notes) - Ethnographer ("GdlV Voice 3: B2") - https://freesound.org/s/627534/
+ 63. Tenor Db3 (Notes) - Ethnographer ("GdlV Voice 2: D♭3") - https://freesound.org/s/627535/
+ 64. Tenor A3 (Notes) - Ethnographer ("GdlV Voice 5: A3") - https://freesound.org/s/627539/
+ 65. Tenor B3 (Notes) - Ethnographer ("GdlV Voice 6: B3") - https://freesound.org/s/627538/
+ 66. Tenor Db4 (Notes) - Ethnographer ("GdlV Voice 2: D♭4") - https://freesound.org/s/627537/
+ 67. Desert C# (Notes) - RastSound ("middle_east__female_vocal_Cs.wav") - https://freesound.org/s/267475/
+ 68. Just Be Yourself (Phrases) - owstu ("just be yourself.wav") - https://freesound.org/s/534713/
+ 69. Bye Bye (Phrases) - owstu ("bye bye.wav") - https://freesound.org/s/534715/
+ 70. My Life (Phrases) - owstu ("my life.wav") - https://freesound.org/s/534719/
+ 71. My Life 2 (Phrases) - owstu ("my life.wav") - https://freesound.org/s/534720/
+ 72. Better Not (Phrases) - owstu ("better not to risk.wav") - https://freesound.org/s/534716/
+ 73. Who Is Waiting (Phrases) - owstu ("who is waiting out there .wav") - https://freesound.org/s/555983/
+ 74. Improv Line (Phrases) - owstu ("impro.wav") - https://freesound.org/s/534714/
+ 75. Bravest Decisions (Phrases) - owstu ("from bravest decisions.wav") - https://freesound.org/s/534717/
+ 76. Bravest Decisions 2 (Phrases) - owstu ("voice from bravest decisions 2.wav") - https://freesound.org/s/534718/
+ 77. Questions Inside (Phrases) - owstu ("with all questions inside you.wav") - https://freesound.org/s/555987/
+ 78. Oh No (Phrases) - owstu ("Female Voc txt _Oh No.wav") - https://freesound.org/s/639860/
+ 79. Hey (Sung) (Phrases) - owstu ("Female Voc txt Hey.wav") - https://freesound.org/s/639858/
+ 80. Hey (Sung) 2 (Phrases) - owstu ("Female Voc txt_ Hey 2.wav") - https://freesound.org/s/639864/
+ 81. Of (Phrases) - owstu ("Female Voc txt _Of.wav") - https://freesound.org/s/639861/
+ 82. Of Me (Phrases) - owstu ("Female Voc txt_ Of Me.wav") - https://freesound.org/s/639872/
+ 83. You Know The People (Phrases) - owstu ("Female Voc txt_ You know the people just from the screen.wav") - https://freesound.org/s/639870/
+ 84. You Know Just (Phrases) - owstu ("Female Voc txt_ You know just.wav") - https://freesound.org/s/639871/
+ 85. Flowers (Phrases) - owstu ("Female Voc txt _Flowers In the middle of the winter.wav") - https://freesound.org/s/639856/
+ 86. Losing Some Part (Phrases) - owstu ("Female Voc txt _I'm loosing some part.wav") - https://freesound.org/s/639855/
+ 87. In The Corner (Phrases) - owstu ("Female Voc txt_ In the Corner.wav") - https://freesound.org/s/639863/
+ 88. It's Not Mine (Phrases) - owstu ("Female Voc txt Its Not Mine.wav") - https://freesound.org/s/639857/
+ 89. Waiting For Miracle (Phrases) - owstu ("Female Voc txt _Waiting For Miracle.wav") - https://freesound.org/s/639859/
+ 90. Irreversible (Phrases) - owstu ("Female Voc txt _Irreversible time.wav") - https://freesound.org/s/639862/
+ 91. Mine (Phrases) - owstu ("female vocal word mine") - https://freesound.org/s/727699/
+ 92. Just (Phrases) - owstu ("just.wav") - https://freesound.org/s/534721/
+ 93. Doodle 1 (Phrases) - owstu ("Female Voice Doodling (1).wav") - https://freesound.org/s/508445/
+ 94. Doodle 2 (Phrases) - owstu ("Female Voice Doodling (2).wav") - https://freesound.org/s/508446/
+ 95. Doodle 3 (Phrases) - owstu ("Female Voice Doodling (3).wav") - https://freesound.org/s/508451/
+ 96. Doodle 4 (Phrases) - owstu ("Female Voice Doodling (4).wav") - https://freesound.org/s/508450/
+ 97. Doodle 5 (Phrases) - owstu ("Female Voice Doodling (5).wav") - https://freesound.org/s/508453/
+ 98. Doodle 7 (Phrases) - owstu ("Female Voice Doodling (7).wav") - https://freesound.org/s/508454/
+ 99. Doodle 10 (Phrases) - owstu ("Female Voice Doodling (10).wav") - https://freesound.org/s/508444/
+100. Doodle 11 (Phrases) - owstu ("Female Voice Doodling (11).wav") - https://freesound.org/s/508443/
+101. Doodle 12 (Phrases) - owstu ("Female Voice Doodling (12).wav") - https://freesound.org/s/508442/
+102. Doodle 13 (Phrases) - owstu ("Female Voice Doodling (13).wav") - https://freesound.org/s/508449/
+103. Doodle 14 (Phrases) - owstu ("Female Voice Doodling (14).wav") - https://freesound.org/s/508448/
+104. Doodle 15 (Phrases) - owstu ("Female Voice Doodling (15).wav") - https://freesound.org/s/508447/
+105. Doodle Long 1 (Phrases) - owstu ("Female Voice Doodling (6).wav") - https://freesound.org/s/508452/
+106. Doodle Long 2 (Phrases) - owstu ("Female Voice Doodling (6).wav") - https://freesound.org/s/508452/
+107. Doodle Long 3 (Phrases) - owstu ("Female Voice Doodling (6).wav") - https://freesound.org/s/508452/
+108. Doodle Run 1 (Phrases) - owstu ("Female Voice Doodling (8).wav") - https://freesound.org/s/508456/
+109. Doodle Run 2 (Phrases) - owstu ("Female Voice Doodling (8).wav") - https://freesound.org/s/508456/
+110. Doodle Run 3 (Phrases) - owstu ("Female Voice Doodling (8).wav") - https://freesound.org/s/508456/
+111. Riff 1 (Phrases) - owstu ("Female Vocal 03.wav") - https://freesound.org/s/508813/
+112. Riff 2 (Phrases) - owstu ("Female Vocal 02.wav") - https://freesound.org/s/508814/
+113. Riff 3 (Phrases) - owstu ("Female Vocal 01.wav") - https://freesound.org/s/508815/
+114. Melody 1 (Phrases) - owstu ("female vocal melody") - https://freesound.org/s/727704/
+115. Melody Two 1 (Phrases) - owstu ("female vocal melody") - https://freesound.org/s/727697/
+116. Melody Two 2 (Phrases) - owstu ("female vocal melody") - https://freesound.org/s/727697/
+117. High Melody (Phrases) - owstu ("high female vocal melody") - https://freesound.org/s/727701/
+118. Two High Notes (Phrases) - owstu ("female vocal 2 higher notes") - https://freesound.org/s/727694/
+119. Low Line (Phrases) - owstu ("female vocal lower pitch") - https://freesound.org/s/727702/
+120. Warm Up (Phrases) - owstu ("female vocal warming up") - https://freesound.org/s/727705/
+121. No (Phrases) - maurolupo ("Girl sings "No"") - https://freesound.org/s/213201/
+122. Ciccio (Phrases) - maurolupo ("Ciccio") - https://freesound.org/s/211627/
+123. Shireau (Phrases) - maurolupo ("Shireau") - https://freesound.org/s/212669/
+124. Michael (Phrases) - maurolupo ("Michael") - https://freesound.org/s/213202/
+125. Ahohe (Phrases) - maurolupo ("Ahohe") - https://freesound.org/s/211961/
+126. You And Me (Phrases) - visual ("Youandme-Tracy.wav") - https://freesound.org/s/381294/
+127. Feeling (Phrases) - visual ("Feeling-4.wav") - https://freesound.org/s/321741/
+128. Feeling Echo (Phrases) - visual ("Feeling-3.wav") - https://freesound.org/s/321742/
+129. Pretty Vocalizing (Phrases) - nayruslove ("girlvocalizing.wav") - https://freesound.org/s/69987/
+130. Dry Chops 1 (Phrases) - f-r-a-g-i-l-e ("Vocal Chops, Female Dry") - https://freesound.org/s/571242/
+131. Dry Chops 2 (Phrases) - f-r-a-g-i-l-e ("Vocal Chops, Female Dry") - https://freesound.org/s/571242/
+132. Dry Chops 3 (Phrases) - f-r-a-g-i-l-e ("Vocal Chops, Female Dry") - https://freesound.org/s/571242/
+133. Dry Chops 4 (Phrases) - f-r-a-g-i-l-e ("Vocal Chops, Female Dry") - https://freesound.org/s/571242/
+134. Dry Chops 5 (Phrases) - f-r-a-g-i-l-e ("Vocal Chops, Female Dry") - https://freesound.org/s/571242/
+135. Dry Chops 6 (Phrases) - f-r-a-g-i-l-e ("Vocal Chops, Female Dry") - https://freesound.org/s/571242/
+136. Scat Fast 1 (Phrases) - unfa ("Scat-01 (fast)") - https://freesound.org/s/180049/
+137. Scat Fast 2 (Phrases) - unfa ("Scat-01 (fast)") - https://freesound.org/s/180049/
+138. Scat Fast 3 (Phrases) - unfa ("Scat-01 (fast)") - https://freesound.org/s/180049/
+139. Scat Fast 4 (Phrases) - unfa ("Scat-01 (fast)") - https://freesound.org/s/180049/
+140. Scat Fast 5 (Phrases) - unfa ("Scat-01 (fast)") - https://freesound.org/s/180049/
+141. Scat Happy 1 (Phrases) - unfa ("Scat-05 (fast happy)") - https://freesound.org/s/184280/
+142. Scat Happy 2 (Phrases) - unfa ("Scat-05 (fast happy)") - https://freesound.org/s/184280/
+143. Scat Happy 3 (Phrases) - unfa ("Scat-05 (fast happy)") - https://freesound.org/s/184280/
+144. Scat Happy 4 (Phrases) - unfa ("Scat-05 (fast happy)") - https://freesound.org/s/184280/
+145. Scat Happy 5 (Phrases) - unfa ("Scat-05 (fast happy)") - https://freesound.org/s/184280/
+146. Scat Happy 6 (Phrases) - unfa ("Scat-05 (fast happy)") - https://freesound.org/s/184280/
+147. Scat Happy 7 (Phrases) - unfa ("Scat-05 (fast happy)") - https://freesound.org/s/184280/
+148. Scat Happy 8 (Phrases) - unfa ("Scat-05 (fast happy)") - https://freesound.org/s/184280/
+149. High Chant (Phrases) - adharca ("High chant.wav") - https://freesound.org/s/319254/
+150. Low Chant 1 (Phrases) - adharca ("Low chant.wav") - https://freesound.org/s/319253/
+151. Low Chant 2 (Phrases) - adharca ("Low chant.wav") - https://freesound.org/s/319253/
+152. Sargam (Phrases) - rachitgupta ("Male singing Indian Sargam") - https://freesound.org/s/412456/
+153. Ecstasy 1 (Phrases) - vocalwarehouse ("Ecstasy_DRY.wav") - https://freesound.org/s/698772/
+154. Ecstasy 2 (Phrases) - vocalwarehouse ("Ecstasy_DRY.wav") - https://freesound.org/s/698772/
+155. Ecstasy 3 (Phrases) - vocalwarehouse ("Ecstasy_DRY.wav") - https://freesound.org/s/698772/
+156. One I Want Adlibs 1 (Phrases) - vocalwarehouse ("One I Want_Ad Lib.wav") - https://freesound.org/s/698353/
+157. One I Want Adlibs 2 (Phrases) - vocalwarehouse ("One I Want_Ad Lib.wav") - https://freesound.org/s/698353/
+158. Known Better Adlibs 1 (Phrases) - vocalwarehouse ("Should Have Known Better_AdLibs.wav") - https://freesound.org/s/698355/
+159. Known Better Adlibs 2 (Phrases) - vocalwarehouse ("Should Have Known Better_AdLibs.wav") - https://freesound.org/s/698355/
+160. Take Me Away (Phrases) - vocalwarehouse ("Take Me Away_Vocal_2") - https://freesound.org/s/684869/
+161. Take Me Away 2 (Phrases) - vocalwarehouse ("Take Me Away_Vocal_3") - https://freesound.org/s/685129/
+162. Let It Go Outro 1 (Phrases) - vocalwarehouse ("Let It Go_Outro.wav") - https://freesound.org/s/698358/
+163. Let It Go Outro 2 (Phrases) - vocalwarehouse ("Let It Go_Outro.wav") - https://freesound.org/s/698358/
+164. Voice Loop (Phrases) - FullMetalJedi ("Voice1.wav") - https://freesound.org/s/339095/
+165. Voice Loop 2 (Phrases) - FullMetalJedi ("Voice3.wav") - https://freesound.org/s/339093/
+166. Triad Ah (Stacks) - bone666138 ("Choir of Voices - Single Chord") - https://freesound.org/s/274121/
+167. Cluster Choir (Stacks) - bevibeldesign ("cluster chord reverb.aiff") - https://freesound.org/s/315852/
+168. Angelic Chords 1 (Stacks) - .Andre_Onate ("Angelic Jesus Chords.wav") - https://freesound.org/s/155748/
+169. Angelic Chords 2 (Stacks) - .Andre_Onate ("Angelic Jesus Chords.wav") - https://freesound.org/s/155748/
+170. Angelic Chords 3 (Stacks) - .Andre_Onate ("Angelic Jesus Chords.wav") - https://freesound.org/s/155748/
+171. Angelic Chords 4 (Stacks) - .Andre_Onate ("Angelic Jesus Chords.wav") - https://freesound.org/s/155748/
+172. Spooky Stack (Stacks) - xSylviaMoonx ("Spooky Singing Choir") - https://freesound.org/s/147881/
+173. How Long High 1 (Stacks) - f-r-a-g-i-l-e ("How Long Choir High 1") - https://freesound.org/s/679482/
+174. How Long High 2 (Stacks) - f-r-a-g-i-l-e ("How Long Choir High 1") - https://freesound.org/s/679482/
+175. How Long High 3 (Stacks) - f-r-a-g-i-l-e ("How Long Choir High 1") - https://freesound.org/s/679482/
+176. How Long High 2a (Stacks) - f-r-a-g-i-l-e ("How Long Choir High 2") - https://freesound.org/s/679479/
+177. How Long High 2b (Stacks) - f-r-a-g-i-l-e ("How Long Choir High 2") - https://freesound.org/s/679479/
+178. How Long High 2c (Stacks) - f-r-a-g-i-l-e ("How Long Choir High 2") - https://freesound.org/s/679479/
+179. How Long Mid 1 (Stacks) - f-r-a-g-i-l-e ("How Long Choir Middle 1") - https://freesound.org/s/679484/
+180. How Long Mid 2 (Stacks) - f-r-a-g-i-l-e ("How Long Choir Middle 1") - https://freesound.org/s/679484/
+181. How Long Mid 3 (Stacks) - f-r-a-g-i-l-e ("How Long Choir Middle 1") - https://freesound.org/s/679484/
+182. How Long Mid 2a (Stacks) - f-r-a-g-i-l-e ("How Long Choir Middle 2") - https://freesound.org/s/679480/
+183. How Long Mid 2b (Stacks) - f-r-a-g-i-l-e ("How Long Choir Middle 2") - https://freesound.org/s/679480/
+184. How Long Mid 2c (Stacks) - f-r-a-g-i-l-e ("How Long Choir Middle 2") - https://freesound.org/s/679480/
+185. How Long Low 1 (Stacks) - f-r-a-g-i-l-e ("How Long Choir Low 1") - https://freesound.org/s/679485/
+186. How Long Low 2 (Stacks) - f-r-a-g-i-l-e ("How Long Choir Low 1") - https://freesound.org/s/679485/
+187. How Long Low 3 (Stacks) - f-r-a-g-i-l-e ("How Long Choir Low 1") - https://freesound.org/s/679485/
+188. How Long Low 2a (Stacks) - f-r-a-g-i-l-e ("How Long Choir Low 2") - https://freesound.org/s/679481/
+189. How Long Low 2b (Stacks) - f-r-a-g-i-l-e ("How Long Choir Low 2") - https://freesound.org/s/679481/
+190. How Long Low 2c (Stacks) - f-r-a-g-i-l-e ("How Long Choir Low 2") - https://freesound.org/s/679481/
+191. Harmony 80a (Stacks) - bucephalus00 ("vocal harmony 80bpm") - https://freesound.org/s/221687/
+192. Harmony 80b (Stacks) - bucephalus00 ("vocal harmony 80bpm") - https://freesound.org/s/221687/
+193. Harmony 80c (Stacks) - bucephalus00 ("vocal harmony 80bpm") - https://freesound.org/s/221687/
+194. Harmony 80d (Stacks) - bucephalus00 ("vocal harmony 80bpm") - https://freesound.org/s/221687/
+195. Harmony 80e (Stacks) - bucephalus00 ("vocal harmony 80bpm") - https://freesound.org/s/221687/
+196. Harmony 80f (Stacks) - bucephalus00 ("vocal harmony 80bpm") - https://freesound.org/s/221687/
+197. Beatbox Harmonies 1 (Stacks) - Mattc90 ("Matt's Beatbox Harmonies Loop (100 bpm)") - https://freesound.org/s/203977/
+198. Beatbox Harmonies 2 (Stacks) - Mattc90 ("Matt's Beatbox Harmonies Loop (100 bpm)") - https://freesound.org/s/203977/
+199. Minor Third Duo (Stacks) - FullMetalJedi ("Voice2.wav") - https://freesound.org/s/339092/
+200. Sisters 1 (Stacks) - maurolupo ("Sisters voices.wav") - https://freesound.org/s/331130/
+201. Sisters 2 (Stacks) - maurolupo ("Sisters voices.wav") - https://freesound.org/s/331130/
+202. Experiment Duet (Stacks) - FullMetalJedi ("Experiment Is Coming To Its End.wav") - https://freesound.org/s/351523/
+203. Big Hey Crowd (Stacks) - letztergeist ("Big Hey") - https://freesound.org/s/653386/
+204. Church Choir 1 (Stacks) - kirmm ("Church choir") - https://freesound.org/s/503504/
+205. Church Choir 2 (Stacks) - kirmm ("Church choir") - https://freesound.org/s/503504/
+206. Church Choir 3 (Stacks) - kirmm ("Church choir") - https://freesound.org/s/503504/
+207. Church Choir 4 (Stacks) - kirmm ("Church choir") - https://freesound.org/s/503504/
+208. Chapel Choir 1 (Stacks) - zachrau ("Church atmosphere with choir") - https://freesound.org/s/449579/
+209. Chapel Choir 2 (Stacks) - zachrau ("Church atmosphere with choir") - https://freesound.org/s/449579/
+210. Chapel Choir 3 (Stacks) - zachrau ("Church atmosphere with choir") - https://freesound.org/s/449579/
+211. Chapel Choir 4 (Stacks) - zachrau ("Church atmosphere with choir") - https://freesound.org/s/449579/
+212. Prague Choir 1 (Stacks) - zachrau ("Church atmosphere with choir") - https://freesound.org/s/482568/
+213. Prague Choir 2 (Stacks) - zachrau ("Church atmosphere with choir") - https://freesound.org/s/482568/
+214. Prague Choir 3 (Stacks) - zachrau ("Church atmosphere with choir") - https://freesound.org/s/482568/
+215. Prague Choir 4 (Stacks) - zachrau ("Church atmosphere with choir") - https://freesound.org/s/482568/
+216. Orthodox Choir 1 (Stacks) - satoritec ("Orthodox choir singing in church.wav") - https://freesound.org/s/659759/
+217. Orthodox Choir 2 (Stacks) - satoritec ("Orthodox choir singing in church.wav") - https://freesound.org/s/659759/
+218. Orthodox Choir 3 (Stacks) - satoritec ("Orthodox choir singing in church.wav") - https://freesound.org/s/659759/
+219. Orthodox Choir 4 (Stacks) - satoritec ("Orthodox choir singing in church.wav") - https://freesound.org/s/659759/
+220. Women Choir 1 (Stacks) - alex_h_rosas ("Women choir at church") - https://freesound.org/s/506931/
+221. Women Choir 2 (Stacks) - alex_h_rosas ("Women choir at church") - https://freesound.org/s/506931/
+222. Women Choir 3 (Stacks) - alex_h_rosas ("Women choir at church") - https://freesound.org/s/506931/
+223. Women Choir 4 (Stacks) - alex_h_rosas ("Women choir at church") - https://freesound.org/s/506931/
+224. Sacrament 1 (Stacks) - younoise ("Untitled Sacrament.wav") - https://freesound.org/s/660440/
+225. Sacrament 2 (Stacks) - younoise ("Untitled Sacrament.wav") - https://freesound.org/s/660440/
+226. Sacrament 3 (Stacks) - younoise ("Untitled Sacrament.wav") - https://freesound.org/s/660440/
+227. Friends Choir 1 (Stacks) - Patrick_Corra ("Choir") - https://freesound.org/s/500862/
+228. Friends Choir 2 (Stacks) - Patrick_Corra ("Choir") - https://freesound.org/s/500862/
+229. Friends Choir 3 (Stacks) - Patrick_Corra ("Choir") - https://freesound.org/s/500862/
+230. Friends Choir 4 (Stacks) - Patrick_Corra ("Choir") - https://freesound.org/s/500862/
+231. Fly Away Trio 1 (Stacks) - freemanwalking ("I'll Fly Away intro.wav") - https://freesound.org/s/689756/
+232. Fly Away Trio 2 (Stacks) - freemanwalking ("I'll Fly Away intro.wav") - https://freesound.org/s/689756/
+233. Fly Away Trio 3 (Stacks) - freemanwalking ("I'll Fly Away intro.wav") - https://freesound.org/s/689756/
+234. Choir Octave 1 (Stacks) - BaDoink ("Choir Full Octave wExample.wav") - https://freesound.org/s/534114/
+235. Choir Octave 2 (Stacks) - BaDoink ("Choir Full Octave wExample.wav") - https://freesound.org/s/534114/
+236. Choir Octave 3 (Stacks) - BaDoink ("Choir Full Octave wExample.wav") - https://freesound.org/s/534114/
+237. Choir Octave 4 (Stacks) - BaDoink ("Choir Full Octave wExample.wav") - https://freesound.org/s/534114/
+238. So Long Judas 1 (Stacks) - bevibeldesign ("so long judas.aiff") - https://freesound.org/s/315854/
+239. So Long Judas 2 (Stacks) - bevibeldesign ("so long judas.aiff") - https://freesound.org/s/315854/
+240. So Long Judas 3 (Stacks) - bevibeldesign ("so long judas.aiff") - https://freesound.org/s/315854/
+241. So Long Judas 4 (Stacks) - bevibeldesign ("so long judas.aiff") - https://freesound.org/s/315854/
+242. So Long Judas 5 (Stacks) - bevibeldesign ("so long judas.aiff") - https://freesound.org/s/315854/
+243. Known Better Chorus 1 (Stacks) - vocalwarehouse ("Should Have Known Better_Chorus.wav") - https://freesound.org/s/698354/
+244. Known Better Chorus 2 (Stacks) - vocalwarehouse ("Should Have Known Better_Chorus.wav") - https://freesound.org/s/698354/
+245. Known Better Chorus 3 (Stacks) - vocalwarehouse ("Should Have Known Better_Chorus.wav") - https://freesound.org/s/698354/
+246. Known Better Chorus 4 (Stacks) - vocalwarehouse ("Should Have Known Better_Chorus.wav") - https://freesound.org/s/698354/
+247. One I Want Chorus 1 (Stacks) - vocalwarehouse ("One I Want_Chorus.wav") - https://freesound.org/s/698352/
+248. One I Want Chorus 2 (Stacks) - vocalwarehouse ("One I Want_Chorus.wav") - https://freesound.org/s/698352/
+249. One I Want Chorus 3 (Stacks) - vocalwarehouse ("One I Want_Chorus.wav") - https://freesound.org/s/698352/
+250. Let It Go Chorus 1 (Stacks) - vocalwarehouse ("Let It Go_Chorus.wav") - https://freesound.org/s/698357/
+251. Let It Go Chorus 2 (Stacks) - vocalwarehouse ("Let It Go_Chorus.wav") - https://freesound.org/s/698357/
+252. Let It Go Chorus 3 (Stacks) - vocalwarehouse ("Let It Go_Chorus.wav") - https://freesound.org/s/698357/
+253. Come On Everybody 1 (Stacks) - vocalwarehouse ("COME ON EVERYBODY.wav") - https://freesound.org/s/698351/
+254. Come On Everybody 2 (Stacks) - vocalwarehouse ("COME ON EVERYBODY.wav") - https://freesound.org/s/698351/
+255. Come On Everybody 3 (Stacks) - vocalwarehouse ("COME ON EVERYBODY.wav") - https://freesound.org/s/698351/
+256. Ah Yeah (Adlibs) - unfa ("Ah Yeah 1") - https://freesound.org/s/155864/
+257. Oh Yeah (Adlibs) - unfa ("Oh Yeah 1") - https://freesound.org/s/155890/
+258. Yeah 1 (Adlibs) - unfa ("Yeah 1") - https://freesound.org/s/155887/
+259. Yeah 2 (Adlibs) - unfa ("Yeah 2") - https://freesound.org/s/155892/
+260. Yeah 3 (Adlibs) - unfa ("Yeah 3") - https://freesound.org/s/155891/
+261. Yeah 4 (Adlibs) - unfa ("Yeah 4") - https://freesound.org/s/155894/
+262. Yeah 5 (Adlibs) - unfa ("Yeah 5") - https://freesound.org/s/155893/
+263. Huh-Haaa (Adlibs) - unfa ("Huh-haaa! (dry)") - https://freesound.org/s/213232/
+264. Are You Ready (Adlibs) - unfa ("Clean male shout: "Are you readyyy?!"") - https://freesound.org/s/258342/
+265. Yo 1 (Adlibs) - unfa ("Yo YO yo yO") - https://freesound.org/s/184432/
+266. Yo 2 (Adlibs) - unfa ("Yo YO yo yO") - https://freesound.org/s/184432/
+267. Yo 3 (Adlibs) - unfa ("Yo YO yo yO") - https://freesound.org/s/184432/
+268. Yo 4 (Adlibs) - unfa ("Yo YO yo yO") - https://freesound.org/s/184432/
+269. Yo 5 (Adlibs) - unfa ("Yo YO yo yO") - https://freesound.org/s/184432/
+270. Yo 6 (Adlibs) - unfa ("Yo YO yo yO") - https://freesound.org/s/184432/
+271. Yo 7 (Adlibs) - unfa ("Yo YO yo yO") - https://freesound.org/s/184432/
+272. Yo 8 (Adlibs) - unfa ("Yo YO yo yO") - https://freesound.org/s/184432/
+273. Shouts 1 (Adlibs) - unfa ("Short male shouts vocals beatbox") - https://freesound.org/s/237744/
+274. Shouts 2 (Adlibs) - unfa ("Short male shouts vocals beatbox") - https://freesound.org/s/237744/
+275. Shouts 3 (Adlibs) - unfa ("Short male shouts vocals beatbox") - https://freesound.org/s/237744/
+276. Shouts 4 (Adlibs) - unfa ("Short male shouts vocals beatbox") - https://freesound.org/s/237744/
+277. Shouts 5 (Adlibs) - unfa ("Short male shouts vocals beatbox") - https://freesound.org/s/237744/
+278. Shouts 6 (Adlibs) - unfa ("Short male shouts vocals beatbox") - https://freesound.org/s/237744/
+279. Shouts 7 (Adlibs) - unfa ("Short male shouts vocals beatbox") - https://freesound.org/s/237744/
+280. Shouts 8 (Adlibs) - unfa ("Short male shouts vocals beatbox") - https://freesound.org/s/237744/
+281. Oh Yeah Low (Adlibs) - metrostock99 ("OH YEAH LOW 4.WAV") - https://freesound.org/s/345086/
+282. Hey Low (Adlibs) - metrostock99 ("HEY VERY LOW 4.WAV") - https://freesound.org/s/345083/
+283. Hah (Adlibs) - metrostock99 ("HAH SHARP 1.WAV") - https://freesound.org/s/345078/
+284. Yeah-Uh (Adlibs) - metrostock99 ("YEAAAUH RASP NORMAL TONE.WAV") - https://freesound.org/s/345087/
+285. He-Ah (Adlibs) - metrostock99 ("HEAH 1.WAV") - https://freesound.org/s/345077/
+286. Woohoo (Adlibs) - melisandepope ("MaleVoiceWoohoo.wav") - https://freesound.org/s/557125/
+287. Woo Quiet (Adlibs) - melisandepope ("VOXWoo01.wav") - https://freesound.org/s/572603/
+288. Yeah Stone (Adlibs) - melisandepope ("VOXYeah01.wav") - https://freesound.org/s/572607/
+289. Brrt (Adlibs) - melisandepope ("VOXBrt01.wav") - https://freesound.org/s/572602/
+290. Wah (Adlibs) - melisandepope ("VOXWah01.wav") - https://freesound.org/s/572605/
+291. Yeaaah (Adlibs) - melisandepope ("Yeah03.wav") - https://freesound.org/s/572608/
+292. Alright (Adlibs) - melisandepope ("ManlyVoiceAlright.wav") - https://freesound.org/s/557126/
+293. Yes! (Adlibs) - melisandepope ("ManlySounds03.wav") - https://freesound.org/s/557132/
+294. Heyyy (Adlibs) - Artmasterrich ("Male_Heyyy_01") - https://freesound.org/s/345431/
+295. Yeah Short (Adlibs) - Artmasterrich ("Male_Yeah_02") - https://freesound.org/s/345424/
+296. Woo Stack (Adlibs) - Reitanna ("woo.wav") - https://freesound.org/s/215341/
+297. Yeow (Adlibs) - Reitanna ("YEOW!.wav") - https://freesound.org/s/324856/
+298. Aw Yeah Triumph (Adlibs) - Reitanna ("aw yeeeeeeeAH!.wav") - https://freesound.org/s/343892/
+299. Woo Hoo (Adlibs) - Rocotilos ("Woo Hoo") - https://freesound.org/s/341488/
+300. OH YEAH (Adlibs) - ImKoryu ("Oh yeah") - https://freesound.org/s/171261/
+301. Oh Yeahh 1 (Adlibs) - Huminaatio ("OH YEAH") - https://freesound.org/s/189279/
+302. Oh Yeahh 2 (Adlibs) - Huminaatio ("OH YEAH") - https://freesound.org/s/189279/
+303. Oh Yeahh 3 (Adlibs) - Huminaatio ("OH YEAH") - https://freesound.org/s/189279/
+304. Oh Yeahh 4 (Adlibs) - Huminaatio ("OH YEAH") - https://freesound.org/s/189279/
+305. Brraat (Adlibs) - Skiggz ("Bbbrrraaattt.wav") - https://freesound.org/s/256556/
+306. Brraat x2 (Adlibs) - Skiggz ("Bbbrrraaattt x2 loud.wav") - https://freesound.org/s/256551/
+307. Dude (Adlibs) - Skiggz ("Dude.wav") - https://freesound.org/s/256557/
+308. Yeeeah Yeah (Adlibs) - ecfike ("Yeeeeeaaaahh, Yeah!.wav") - https://freesound.org/s/196571/
+309. Aw Yeah (Adlibs) - NaBoKaMe ("aw yeah (awww yeah aww yeah) 2.wav") - https://freesound.org/s/541382/
+310. Aw Yeah 2 (Adlibs) - NaBoKaMe ("aw yeah (awww yeah aww yeah).wav") - https://freesound.org/s/541381/
+311. Hey Huge (Adlibs) - zvartafaran ("Hey huge") - https://freesound.org/s/698872/
+312. Hey Men (Adlibs) - khenshom ("Hey - Men Shouting together - Jewish Wedding") - https://freesound.org/s/527740/
+313. Damn (Adlibs) - Jaywist ("Damn 1.wav") - https://freesound.org/s/611762/
+314. Yuhhh (Adlibs) - harrisonlace ("yuhhh") - https://freesound.org/s/730085/
+315. Ah-Ha (Adlibs) - se2001 ("Ah-Ha! #1.wav") - https://freesound.org/s/473809/
+316. Oh! (Adlibs) - DrFortyseven ("Oh! (Male)") - https://freesound.org/s/436108/
+317. Ooooh My (Adlibs) - mvVoiceActing ("Ooooh my!") - https://freesound.org/s/368383/
+318. Ooh Male (Adlibs) - deleted_user_2104797 ("Ooh_male.wav") - https://freesound.org/s/166155/
+319. Ooh Aah 1 (Adlibs) - Luckybastard ("ooh aah.wav") - https://freesound.org/s/252046/
+320. Ooh Aah 2 (Adlibs) - Luckybastard ("ooh aah.wav") - https://freesound.org/s/252046/
+321. Ooh Aah 3 (Adlibs) - Luckybastard ("ooh aah.wav") - https://freesound.org/s/252046/
+322. Ooh Aah 4 (Adlibs) - Luckybastard ("ooh aah.wav") - https://freesound.org/s/252046/
+323. Ooh Aah 5 (Adlibs) - Luckybastard ("ooh aah.wav") - https://freesound.org/s/252046/
+324. Ooh Aah 6 (Adlibs) - Luckybastard ("ooh aah.wav") - https://freesound.org/s/252046/
+325. Hmm Ahh 1 (Adlibs) - esperar ("Hmm Ahh.wav") - https://freesound.org/s/170781/
+326. Hmm Ahh 2 (Adlibs) - esperar ("Hmm Ahh.wav") - https://freesound.org/s/170781/
+327. Hmm Ahh 3 (Adlibs) - esperar ("Hmm Ahh.wav") - https://freesound.org/s/170781/
+328. Hmm Ahh 4 (Adlibs) - esperar ("Hmm Ahh.wav") - https://freesound.org/s/170781/
+329. Hmm Ahh 5 (Adlibs) - esperar ("Hmm Ahh.wav") - https://freesound.org/s/170781/
+330. Hmm Ahh 6 (Adlibs) - esperar ("Hmm Ahh.wav") - https://freesound.org/s/170781/
+331. Ahs 1 (Adlibs) - esperar ("Ahs.wav") - https://freesound.org/s/170783/
+332. Ahs 2 (Adlibs) - esperar ("Ahs.wav") - https://freesound.org/s/170783/
+333. Ahs 3 (Adlibs) - esperar ("Ahs.wav") - https://freesound.org/s/170783/
+334. Ahs 4 (Adlibs) - esperar ("Ahs.wav") - https://freesound.org/s/170783/
+335. Oh Wonder (Adlibs) - esperar ("Oh_1.wav") - https://freesound.org/s/170780/
+336. Hmm? (Adlibs) - esperar ("Hmm question.wav") - https://freesound.org/s/170768/
+337. Ayy (Adlibs) - Sadiquecat ("Ayy (Hey)") - https://freesound.org/s/802501/
+338. Whoot (Adlibs) - Sadiquecat ("Whoot") - https://freesound.org/s/802537/
+339. Yep (Adlibs) - Sadiquecat ("Yep (vocal)") - https://freesound.org/s/802538/
+340. What (Adlibs) - Sadiquecat ("What (vocal)") - https://freesound.org/s/802536/
+341. Hold Up (Adlibs) - Sadiquecat ("Hold up") - https://freesound.org/s/802517/
+342. Hoold Up (Adlibs) - Sadiquecat ("Hoold up") - https://freesound.org/s/802519/
+343. Let's Get It (Adlibs) - Sadiquecat ("Lets get it") - https://freesound.org/s/802524/
+344. Let's Go (Adlibs) - Sadiquecat ("Lets go") - https://freesound.org/s/802526/
+345. Let's Goo (Adlibs) - Sadiquecat ("Lets goo") - https://freesound.org/s/802525/
+346. Let's Ride (Adlibs) - Sadiquecat ("Lets ride") - https://freesound.org/s/802527/
+347. Right Now (Adlibs) - Sadiquecat ("Right now") - https://freesound.org/s/802534/
+348. One More Time (Adlibs) - Sadiquecat ("One more time") - https://freesound.org/s/802533/
+349. Bring It Back (Adlibs) - Sadiquecat ("Bring it back") - https://freesound.org/s/802506/
+350. Make Some Noise (Adlibs) - Sadiquecat ("Make some noise") - https://freesound.org/s/802529/
+351. Wait For It (Adlibs) - Sadiquecat ("Wait for it") - https://freesound.org/s/802535/
+352. Turn It Up (Adlibs) - Sadiquecat ("turn it up") - https://freesound.org/s/802539/
+353. Go Crazy (Adlibs) - Sadiquecat ("Go crazy") - https://freesound.org/s/802516/
+354. Are You Ready 2 (Adlibs) - Sadiquecat ("Are you ready (readee)") - https://freesound.org/s/802500/
+355. Yeah Crowd 1a (Adlibs) - SuddenDice ("AS011216_yeah.flac") - https://freesound.org/s/564116/
+356. Yeah Crowd 1b (Adlibs) - SuddenDice ("AS011216_yeah.flac") - https://freesound.org/s/564116/
+357. Yeah Crowd 2a (Adlibs) - SuddenDice ("AS000834_yeah.flac") - https://freesound.org/s/559659/
+358. Yeah Crowd 2b (Adlibs) - SuddenDice ("AS000834_yeah.flac") - https://freesound.org/s/559659/
+359. Yeah Crowd 2c (Adlibs) - SuddenDice ("AS000834_yeah.flac") - https://freesound.org/s/559659/
+360. Yeah Crowd 2d (Adlibs) - SuddenDice ("AS000834_yeah.flac") - https://freesound.org/s/559659/
+361. Yeah Crowd 3 (Adlibs) - SuddenDice ("AS054715_yeah.flac") - https://freesound.org/s/643912/
+362. Yeah Crowd 4a (Adlibs) - SuddenDice ("AS055237 yeah.flac") - https://freesound.org/s/622584/
+363. Yeah Crowd 4b (Adlibs) - SuddenDice ("AS055237 yeah.flac") - https://freesound.org/s/622584/
+364. Yeah Crowd 4c (Adlibs) - SuddenDice ("AS055237 yeah.flac") - https://freesound.org/s/622584/
+365. Girlfriend Hum 1 (Hums) - nayruslove ("girlprettyvoicehumming.wav") - https://freesound.org/s/69979/
+366. Girlfriend Hum 2 (Hums) - nayruslove ("girlprettyvoicehumming.wav") - https://freesound.org/s/69979/
+367. Girlfriend Hum 3 (Hums) - nayruslove ("girlprettyvoicehumming.wav") - https://freesound.org/s/69979/
+368. Girlfriend Hum 4 (Hums) - nayruslove ("girlprettyvoicehumming.wav") - https://freesound.org/s/69979/
+369. Folk Hum 1 (Hums) - PSsoundproject ("woman humming ") - https://freesound.org/s/183565/
+370. Folk Hum 2 (Hums) - PSsoundproject ("woman humming ") - https://freesound.org/s/183565/
+371. Folk Hum 3 (Hums) - PSsoundproject ("woman humming ") - https://freesound.org/s/183565/
+372. Folk Hum 4 (Hums) - PSsoundproject ("woman humming ") - https://freesound.org/s/183565/
+373. Soft Hum 1 (Hums) - Engie201 ("Humming") - https://freesound.org/s/431524/
+374. Soft Hum 2 (Hums) - Engie201 ("Humming") - https://freesound.org/s/431524/
+375. Lullaby Hum 1 (Hums) - AlucardsBride ("hum.wav") - https://freesound.org/s/193938/
+376. Lullaby Hum 2 (Hums) - AlucardsBride ("hum.wav") - https://freesound.org/s/193938/
+377. Lullaby Hum 3 (Hums) - AlucardsBride ("hum.wav") - https://freesound.org/s/193938/
+378. Lullaby Hum 4 (Hums) - AlucardsBride ("hum.wav") - https://freesound.org/s/193938/
+379. Lullaby Hum 5 (Hums) - AlucardsBride ("hum.wav") - https://freesound.org/s/193938/
+380. Lullaby Hum 6 (Hums) - AlucardsBride ("hum.wav") - https://freesound.org/s/193938/
+381. Male Hum (Hums) - mahakush ("male_hum.wav") - https://freesound.org/s/368817/
+382. Thinking Hum (Hums) - bolkmar ("Voice Male humming - Thinking") - https://freesound.org/s/469603/
+383. Yes Hum (Hums) - bolkmar ("Voice Male humming - Positive") - https://freesound.org/s/469604/
+384. No Hum (Hums) - bolkmar ("Voice Male humming - Negative A") - https://freesound.org/s/469602/
+385. Doubt Hum (Hums) - bolkmar ("Voice Male humming - Doubting") - https://freesound.org/s/469605/
+386. Hum (Hums) - owstu ("vocal humming") - https://freesound.org/s/727689/
+387. Hum Notes (Hums) - owstu ("Female Vocal humming.wav") - https://freesound.org/s/508812/
+388. Hum Melody (Hums) - owstu ("female vocal melody humming") - https://freesound.org/s/727696/
+389. Two-Note Hum (Hums) - owstu ("2 notes female humming") - https://freesound.org/s/727698/
+390. High Hum (Hums) - owstu ("female vocal high humming") - https://freesound.org/s/727700/
+391. High Hum 2 (Hums) - owstu ("female vocal high hum") - https://freesound.org/s/727693/
+392. Ouuuhh (Hums) - Sadiquecat ("ouuuhh (hum/sing)") - https://freesound.org/s/802522/
+393. Mmh Proud 1 (Hums) - ValentinPetiteau ("Voice_Man_mmh_proud_closed-mouth.wav") - https://freesound.org/s/557373/
+394. Mmh Proud 2 (Hums) - ValentinPetiteau ("Voice_Man_mmh_proud_closed-mouth.wav") - https://freesound.org/s/557373/
+395. Mmh Proud 3 (Hums) - ValentinPetiteau ("Voice_Man_mmh_proud_closed-mouth.wav") - https://freesound.org/s/557373/
+396. Mmh Calling 1 (Hums) - ValentinPetiteau ("Voice_Man_mmh_calling_closed-mouth.wav") - https://freesound.org/s/557374/
+397. Mmh Calling 2 (Hums) - ValentinPetiteau ("Voice_Man_mmh_calling_closed-mouth.wav") - https://freesound.org/s/557374/
+398. Room Hum 1 (Hums) - Pennywind ("woman humming") - https://freesound.org/s/816688/
+399. Room Hum 2 (Hums) - Pennywind ("woman humming") - https://freesound.org/s/816688/
+400. Room Hum 3 (Hums) - Pennywind ("woman humming") - https://freesound.org/s/816688/
+401. Room Hum 4 (Hums) - Pennywind ("woman humming") - https://freesound.org/s/816688/
+402. Breath In (Breaths) - mooncubedesign ("Breath In") - https://freesound.org/s/319247/
+403. Breath Out (Breaths) - mooncubedesign ("Breath Out") - https://freesound.org/s/319246/
+404. Sigh (Breaths) - BlueSiren ("Girl sighs") - https://freesound.org/s/377736/
+405. Nose Sigh (Breaths) - ValentinPetiteau ("Sigh - man - voice - breath in nose - breath out mouth.wav") - https://freesound.org/s/569568/

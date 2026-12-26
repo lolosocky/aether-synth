@@ -108,6 +108,7 @@ lgn_plugin(LGN_Chop       LgCh "LGN Chop"       chop      "Instrument|Sampler" c
 lgn_plugin(LGN_Pixel      LgPx "LGN Pixel"      pixel     "Instrument|Synth" pixel/PixelPlugin.cpp INSTRUMENT)
 lgn_plugin(LGN_Gagaku     LgGk "LGN Gagaku"     gagaku    "Instrument|Sampler" gagaku/GagakuPlugin.cpp INSTRUMENT)
 lgn_plugin(LGN_Found      LgFd "LGN Found"      found     "Instrument|Sampler" found/FoundPlugin.cpp INSTRUMENT)
+lgn_plugin(LGN_Vox        LgVx "LGN Vox"        vox       "Instrument|Sampler" vox/VoxPlugin.cpp INSTRUMENT)
 lgn_plugin(LGN_Strings    LgSr "LGN Strings"    strings   "Instrument|Sampler" strings/StringsPlugin.cpp INSTRUMENT)
 lgn_plugin(LGN_Woodwinds  LgWw "LGN Woodwinds"  woodwinds "Instrument|Sampler" woodwinds/WoodwindsPlugin.cpp INSTRUMENT)
 lgn_plugin(LGN_Mallets    LgMa "LGN Mallets"    mallets   "Instrument|Sampler" mallets/MalletsPlugin.cpp INSTRUMENT)

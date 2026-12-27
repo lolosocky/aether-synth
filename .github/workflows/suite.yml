@@ -61,7 +61,7 @@ jobs:
         shell: bash
         run: |
           cmake --build build --config Release --target lgn_stems_bench -- -quiet
-          curl -sSL -o song.ogg https://raw.githubusercontent.com/librosa/data/main/audio/Karissa_Hobbs_-_Lets_Go_Fishin.hq.ogg
+          curl -sSL --retry 6 --retry-all-errors --retry-delay 10 -o song.ogg https://raw.githubusercontent.com/librosa/data/main/audio/Karissa_Hobbs_-_Lets_Go_Fishin.hq.ogg
           python -m pip install -q soundfile numpy
           python -c "import soundfile as sf, numpy as np; x,sr=sf.read('song.ogg',dtype='float32',always_2d=True); assert sr==44100; x[28*sr:48*sr].astype(np.float32).tofile('bench20.f32')"
           ./build/Release/lgn_stems_bench model.bin bench20.f32 3 suite/tests/stems_expected.txt | grep -v -E "Loading|tensor|magic|model_file"
@@ -121,7 +121,7 @@ jobs:
         shell: bash
         run: |
           cmake --build build --config Release --target lgn_stems_bench
-          curl -sSL -o song.ogg https://raw.githubusercontent.com/librosa/data/main/audio/Karissa_Hobbs_-_Lets_Go_Fishin.hq.ogg
+          curl -sSL --retry 6 --retry-all-errors --retry-delay 10 -o song.ogg https://raw.githubusercontent.com/librosa/data/main/audio/Karissa_Hobbs_-_Lets_Go_Fishin.hq.ogg
           python -m pip install -q soundfile numpy
           python -c "import soundfile as sf, numpy as np; x,sr=sf.read('song.ogg',dtype='float32',always_2d=True); assert sr==44100; x[28*sr:48*sr].astype(np.float32).tofile('bench20.f32')"
           ./build/Release/lgn_stems_bench.exe model.bin bench20.f32 3 suite/tests/stems_expected.txt | grep -v -E "Loading|tensor|magic|model_file"

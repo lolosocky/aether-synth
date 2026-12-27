@@ -836,7 +836,7 @@ FILTER = [
     ("Mix Utility", "Sub Only",                  fl(1, 90, 10)),
 ]
 
-import presets_more, vox_presets
+import presets_more, vox_presets, motion_presets
 presets_more.extend(globals())
 # Brass presets added later are level-matched by tools/sampler_level.py <build> brass (offsets on top of their own volume)
 _bv = smp_presets.VOLUME.get('brass', {})
@@ -881,6 +881,7 @@ PLUGINS = {
     "halo": (HALO, []),
     "filter": (FILTER, []),
     "vox": (vox_presets.VOX, []),
+    "motion": (motion_presets.MOTION, ["move", "xyon", "x", "y"]),
 }
 
 def num(x):

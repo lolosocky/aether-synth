@@ -323,6 +323,89 @@ S("Hat", "Knx Hat", HR, decay=55, tone=30, snap=25, ndecay=25, color=50, click=1
 S("Open Hat", "Knx Open Hat", HR, decay=350, tone=30, snap=25, ndecay=140, color=50, click=10, drive=5, dust=60)
 S("Perc", "Knx Rim", SS, tune=1, decay=70, tone=40, snap=10, ndecay=20, color=45, click=15, dust=60)
 
+# ---------------------------------------------------------------- modern artist tabs (Dec 2026): ten more lanes across genres
+# Metro Boomin: dark cinematic trap, a hard short kick, a long heavy 808, a dry crack snare, rolling hats, orchestral hits
+S("Kick", "Metro Kick", 2, tune=-1, decay=260, pitch=34, pdecay=22, click=65, color=50, drive=30, tone=68)
+S("808", "Metro 808", 4, tune=-1, decay=2800, pitch=9, pdecay=32, color=55, drive=45, click=25)
+S("Snare", "Metro Snare", 7, tune=2, decay=130, pitch=10, pdecay=11, tone=74, snap=82, ndecay=170, color=15, click=55, drive=20, send=15)
+S("Clap", "Metro Clap", 9, decay=230, tone=60, color=35, drive=20, click=20, send=25)
+S("Hat", "Metro Hat", 13, decay=28, tone=84, color=40, click=22)
+S("Open Hat", "Metro Open Hat", 14, decay=320, tone=80, color=45, send=15)
+S("Tom", "Orchestra Hit Tom", 17, tune=-7, decay=900, pitch=5, pdecay=80, snap=55, ndecay=140, color=80, click=50, drive=30, send=60)
+S("FX", "Dark Riser", 24, tune=-3, decay=1400, tone=30, color=60, send=55)
+# Playboi Carti / Opium rage: blown-out kicks and 808s, clipped snares, harsh hats, lasers
+S("Kick", "Vamp Kick", 2, tune=1, decay=240, pitch=36, pdecay=20, click=70, color=75, drive=85, tone=75)
+S("808", "Vamp 808", 4, decay=2400, pitch=14, pdecay=28, color=90, drive=95, click=35)
+S("Snare", "Vamp Snare", 7, tune=4, decay=150, pitch=12, pdecay=12, tone=85, snap=90, ndecay=200, color=55, click=65, drive=80)
+S("Clap", "Vamp Clap", 9, decay=200, tone=70, color=60, drive=75, click=30)
+S("Hat", "Vamp Hat", 13, tune=3, decay=26, tone=95, color=60, click=30, drive=40)
+S("FX", "Vamp Laser", 23, tune=12, decay=350, pitch=30, pdecay=180, color=60, drive=50, send=30)
+# Pop Smoke drill: sliding 808s, sharp tuned-up snares, skippy triplet hats, woody rims
+S("Kick", "Woo Kick", 2, tune=1, decay=250, pitch=36, pdecay=22, click=55, color=50, drive=30, tone=65)
+S("808", "Woo Slide 808", 4, tune=-1, decay=2600, pitch=14, pdecay=38, color=60, drive=50, click=20)
+S("Snare", "Woo Snare", 7, tune=7, decay=105, pitch=13, pdecay=9, tone=84, snap=86, ndecay=140, color=5, click=65, drive=20)
+S("Hat", "Woo Hat", 13, tune=3, decay=24, tone=92, color=50, click=28)
+S("Perc", "Woo Rim", 11, tune=5, decay=28, color=40, click=50, drive=20)
+S("Perc", "Drill Woodblock", 12, tune=2, decay=60, color=40, click=30)
+# Drake / OVO (40): muffled, filtered, roomy drums that sit way under the vocal
+S("Kick", "OVO Kick", 2, tune=-2, decay=380, pitch=18, pdecay=30, click=12, color=20, drive=5, tone=25)
+S("808", "OVO 808", 4, tune=-1, decay=2400, pitch=4, pdecay=30, color=15, drive=10, click=10)
+S("Snare", "OVO Rimshot", 8, tune=-1, decay=140, pitch=3, pdecay=14, tone=30, snap=50, ndecay=200, color=50, click=40, drive=10, send=55)
+S("Clap", "OVO Snap", 10, tune=-2, decay=140, tone=36, color=35, click=15, send=65)
+S("Hat", "OVO Hat", 13, decay=40, tone=45, color=30, click=10)
+S("Open Hat", "OVO Open Hat", 14, decay=380, tone=42, color=35, send=30)
+S("Perc", "Toronto Rim", 11, tune=-2, decay=40, color=30, click=25, send=60)
+# Kendrick Lamar / West Coast (Mustard to GNX): ratchet claps, snappy kicks, a bouncy 808, finger snaps
+S("Kick", "West Kick", 0, tune=2, decay=380, pitch=6, pdecay=16, click=45, tone=58, color=20, drive=15)
+S("808", "West Bounce 808", 4, tune=1, decay=900, pitch=10, pdecay=22, color=35, drive=25, click=30)
+S("Clap", "Ratchet Clap", 9, decay=180, tone=68, color=30, drive=20, click=30)
+S("Clap", "Compton Snap", 10, tune=2, decay=110, tone=62, color=30, click=35, send=20)
+S("Snare", "GNX Snare", 7, tune=2, decay=140, pitch=9, pdecay=12, tone=70, snap=78, ndecay=180, color=25, click=50, drive=25)
+S("Hat", "West Hat", 13, decay=34, tone=78, color=35, click=20)
+S("Perc", "Lowrider Cowbell", 16, tune=-2, decay=140, color=40, drive=15)
+S("Snare", "TPAB Snare", 26, tune=3, decay=220, pitch=1, pdecay=14, tone=60, snap=80, ndecay=220, color=40, click=40, drive=15, dust=20)
+# Tyler, The Creator: live funk drums with crunch, fuzzy kicks, ringing toms, bright ride
+S("Kick", "Igor Kick", 25, tune=-1, decay=420, pitch=4, pdecay=30, tone=45, snap=25, ndecay=50, color=40, click=45, drive=70, dust=25)
+S("Snare", "Igor Snare", 26, tune=2, decay=230, pitch=1, pdecay=16, tone=60, snap=85, ndecay=240, color=45, click=50, drive=65, dust=25)
+S("Snare", "Flower Boy Snare", 26, tune=4, decay=200, pitch=1, pdecay=14, tone=65, snap=75, ndecay=200, color=35, click=40, drive=15, send=25, dust=15)
+S("Hat", "Golf Hat", 28, decay=70, tone=60, snap=35, ndecay=30, color=30, click=30, drive=15)
+S("Open Hat", "Golf Open Hat", 28, decay=450, tone=60, snap=40, ndecay=170, color=30, click=25, drive=15)
+S("Tom", "Chromakopia Tom", 27, tune=-2, decay=600, pitch=3, pdecay=60, tone=50, snap=20, ndecay=60, color=55, click=35, drive=45)
+S("Cymbal", "Golf Ride", 29, decay=2600, tone=65, snap=30, ndecay=300, color=45, click=40)
+# Kaytranada: bouncy house kicks under R&B, crisp swung hats, short claps, congas
+S("Kick", "Kaytra Kick", 1, tune=1, decay=300, pitch=24, pdecay=22, snap=20, ndecay=12, click=45, drive=25, color=25, tone=60)
+S("Snare", "Kaytra Snare", 6, tune=2, decay=120, pitch=8, pdecay=12, tone=65, snap=70, ndecay=140, color=30, click=40, drive=20)
+S("Clap", "Kaytra Clap", 9, decay=150, tone=62, color=30, drive=15, click=25)
+S("Hat", "Kaytra Hat", 13, decay=38, tone=70, color=40, click=18, drive=10)
+S("Open Hat", "Kaytra Open Hat", 14, decay=220, tone=68, color=40)
+S("Perc", "Kaytra Conga", 19, tune=5, decay=160, pitch=3, pdecay=14, color=60, click=25)
+S("Perc", "Bubble Perc", 22, tune=12, decay=120, pitch=18, pdecay=16, color=25, send=25)
+# Burna Boy / Afrobeats: soft round kicks, rim-led snares, busy shakers, talking congas, log and bell
+S("Kick", "Lagos Kick", 2, tune=2, decay=240, pitch=16, pdecay=24, click=25, color=25, drive=8, tone=45)
+S("Snare", "Lagos Rim Snare", 11, tune=1, decay=60, color=55, click=40, drive=10, send=25)
+S("Clap", "Lagos Clap", 9, decay=170, tone=58, color=40, click=20, send=20)
+S("Perc", "Afro Shaker", 20, decay=70, tone=62, color=45)
+S("Perc", "Talking Conga", 19, tune=2, decay=200, pitch=6, pdecay=40, color=70, click=25)
+S("Perc", "Afro Bell", 16, tune=4, decay=120, color=25)
+S("Perc", "Afro Log", 22, tune=-7, decay=260, pitch=8, pdecay=26, color=20, drive=10)
+# Bad Bunny / reggaeton: dembow kick and snare, timbales, tight rims, trap-latino hats
+S("Kick", "Dembow Kick", 2, decay=300, pitch=26, pdecay=28, click=50, color=40, drive=20, tone=60)
+S("Snare", "Dembow Snare", 7, tune=4, decay=110, pitch=10, pdecay=10, tone=72, snap=75, ndecay=130, color=25, click=50, drive=15)
+S("Clap", "Perreo Clap", 9, decay=160, tone=64, color=35, drive=15, click=25)
+S("Perc", "Dembow Timbale", 17, tune=9, decay=180, pitch=4, pdecay=20, snap=30, ndecay=40, color=70, click=40)
+S("Perc", "Dembow Rim", 11, tune=4, decay=32, color=45, click=45)
+S("Hat", "Perreo Hat", 13, decay=32, tone=80, color=40, click=20)
+S("Perc", "Guiro", 20, decay=160, tone=55, color=70)
+# Tyla / amapiano: a deep soft kick, the log drum bass (plays in key on pad 6), shakers, wide claps
+S("Kick", "Piano Kick", 1, tune=-1, decay=340, pitch=18, pdecay=30, snap=10, ndecay=12, click=25, drive=10, color=15, tone=45)
+S("Perc", "Amapiano Log Drum", 22, tune=-12, decay=520, pitch=12, pdecay=34, color=20, drive=30)
+S("Perc", "Log Drum Short", 22, tune=-12, decay=260, pitch=14, pdecay=24, color=25, drive=35)
+S("Clap", "Piano Clap", 9, decay=260, tone=55, color=45, send=45)
+S("Perc", "Piano Shaker", 20, decay=110, tone=58, color=40)
+S("Hat", "Piano Hat", 13, decay=45, tone=62, color=35, click=12)
+S("Open Hat", "Piano Open Hat", 14, decay=300, tone=60, color=40, send=20)
+S("Perc", "Piano Woodblock", 12, tune=-1, decay=70, color=35, click=25, send=30)
+
 SOUND_BY_NAME = {n: (c, d) for c, n, d in SOUNDS}
 
 # ---------------------------------------------------------------- kits
@@ -703,6 +786,120 @@ kit(KX, "Warped Loop", ["Knx Tape Kick", "Dilla Ghost Snare", "Dilla Clap", "Knx
     tunes=[-2, -1, -1, 0, 0, 0, 0, 0], extras=real_extras("Real Kick Dry", "Real Snare Fat", "Real Bongo", "Real Ride"))
 
 ARTIST_TABS = ARTIST_TABS + (DL, PR, AL, ML, NW, AB, KX)
+
+# ---------------------------------------------------------------- modern artist tabs (Dec 2026)
+MB = "Metro Boomin Style"
+kit(MB, "Heroes & Villains", ["Metro Kick", "Metro Snare", "Metro Clap", "Metro Hat", "Metro Open Hat", "Metro 808", "ATL Rim", "Dark Riser"], char=7, amount=40, glue=40, clip=40, vsize=55, human=4, melodic=6, extras=["Trap Kick", "Trap Snare", "Pedal Hat", "Orchestra Hit Tom", "Taiko Tom", "Simmons Tom High", "Triplet Knock", "Crash"])
+kit(MB, "Savage Mode", ["Metro Kick", "Metro Snare", "Metro Clap", "Metro Hat", "Metro Open Hat", "Metro 808", "808 Rim", "Reverse Tail"], char=7, amount=45, glue=40, clip=45, vsize=40, human=3, melodic=6)
+kit(MB, "Spider Verse", ["Metro Kick", "Gated Snare", "Metro Clap", "Metro Hat", "Metro Open Hat", "Metro 808", "Orchestra Hit Tom", "Crash"], char=7, amount=40, glue=45, clip=40, vsize=70, human=4, melodic=6)
+kit(MB, "Dark Orchestra", ["Metro Kick", "Metro Snare", "Hall Clap", "Metro Hat", "Metro Open Hat", "Metro 808", "Orchestra Hit Tom", "Dark Riser"], char=7, amount=35, glue=40, vsize=80, human=4, melodic=6)
+kit(MB, "Mask Off Flutes", ["Trap Kick", "Metro Snare", "Metro Clap", "Metro Hat", "Metro Open Hat", "808 Boom Long", "Triplet Knock", "Splash"], char=7, amount=35, glue=35, clip=35, vsize=50, human=4, melodic=6)
+kit(MB, "Not All Heroes", ["Metro Kick", "Metro Snare", "Metro Clap", "Metro Hat", "Metro Open Hat", "Metro 808", "Taiko Tom", "Trash Crash"], char=7, amount=55, glue=45, clip=50, vsize=60, human=3, melodic=6)
+kit(MB, "Tape Metro", ["Metro Kick", "Metro Snare", "Metro Clap", "Metro Hat", "Metro Open Hat", "Metro 808", "ATL Rim", "Reverse Tail"], char=5, amount=65, glue=35, clip=35, vsize=55, human=5, melodic=6)
+kit(MB, "Young Metro Trust", ["Metro Kick", "ATL Snare", "Metro Clap", "Metro Hat", "ATL Open Hat", "Metro 808", "808 Cowbell", "Crash"], char=7, amount=45, glue=40, clip=45, vsize=35, human=3, melodic=6)
+
+PC = "Playboi Carti Style"
+kit(PC, "Whole Lotta Red", ["Vamp Kick", "Vamp Snare", "Vamp Clap", "Vamp Hat", "Sizzle Hat", "Vamp 808", "Electro Zap", "Trash Crash"], char=7, amount=70, glue=50, clip=65, vsize=35, human=3, melodic=6)
+kit(PC, "Opium Night", ["Vamp Kick", "Rage Snare", "Distorted Clap", "Vamp Hat", "Trap Open Hat", "Vamp 808", "Vamp Laser", "Reverse Tail"], char=7, amount=65, glue=45, clip=60, vsize=55, human=3, melodic=6)
+kit(PC, "Baby Voice Bounce", ["Rage Kick", "Vamp Snare", "Vamp Clap", "Vamp Hat", "Trap Open Hat", "Rage 808 Boom", "Pew", "Splash"], char=7, amount=60, glue=45, clip=55, vsize=30, human=3, melodic=6)
+kit(PC, "Blown Speakers", ["Vamp Kick", "Vamp Snare", "Distorted Clap", "Vamp Hat", "Sizzle Hat", "Vamp 808", "Distorted Cowbell", "Noise Burst"], char=7, amount=85, glue=55, clip=80, vsize=25, human=2, melodic=6)
+kit(PC, "Die Lit Synths", ["Rage Kick", "Rage Snare", "Vamp Clap", "Rage Hat", "Trap Open Hat", "Vamp 808", "Vamp Laser", "White Crash"], char=7, amount=55, glue=45, clip=55, vsize=45, human=3, melodic=6)
+kit(PC, "Music Vamps", ["Vamp Kick", "Vamp Snare", "Vamp Clap", "Vamp Hat", "Haze Open Hat", "Vamp 808", "Vamp Laser", "Siren Zap"], char=5, amount=60, glue=45, clip=60, vsize=50, human=3, melodic=6)
+kit(PC, "Hyper Rage", ["Hyperpop Kick", "Vamp Snare", "Distorted Clap", "Vamp Hat", "Sizzle Hat", "Vamp 808", "Electro Zap", "Trash Crash"], char=7, amount=80, glue=50, clip=70, vsize=30, human=2, melodic=6)
+kit(PC, "Mosh Pit", ["Distorted Room Kick", "Scream Snare", "Vamp Clap", "Vamp Hat", "Sizzle Hat", "Vamp 808", "Vamp Laser", "Trash Crash"], char=7, amount=75, glue=55, clip=70, vsize=50, human=3, melodic=6)
+
+PS = "Pop Smoke Style"
+kit(PS, "Woo Drill", ["Woo Kick", "Woo Snare", "Tight Clap", "Woo Hat", "Trap Open Hat", "Woo Slide 808", "Woo Rim", "Crash"], char=7, amount=40, glue=35, clip=40, vsize=35, human=3, melodic=6)
+kit(PS, "Brooklyn Slide", ["Woo Kick", "Woo Snare", "Trap Clap", "Woo Hat", "Pedal Hat", "Woo Slide 808", "Drill Woodblock", "Laser Zap"], char=7, amount=45, glue=35, clip=45, vsize=30, human=3, melodic=6)
+kit(PS, "Dior Bounce", ["Drill Kick", "Woo Snare", "Snap Tight", "Woo Hat", "Trap Open Hat", "Woo Slide 808", "Woo Rim", "Splash"], char=7, amount=40, glue=35, clip=40, vsize=40, human=3, melodic=6)
+kit(PS, "London Drill", ["Woo Kick", "Drill Snare", "Tight Clap", "Drill Hat", "Trap Open Hat", "Woo Slide 808", "Rim High", "Reverse Tail"], char=7, amount=35, glue=30, clip=35, vsize=40, human=3, melodic=6)
+kit(PS, "Canarsie Gloom", ["Woo Kick", "Woo Snare", "Tight Clap", "Woo Hat", "Trap Open Hat", "Woo Slide 808", "Drill Woodblock", "Dark Riser"], char=5, amount=55, glue=35, clip=40, vsize=55, human=3, melodic=6)
+kit(PS, "Faith Drill", ["Woo Kick", "Woo Snare", "Gospel Clap", "Woo Hat", "Trap Open Hat", "Woo Slide 808", "Woo Rim", "Crash"], char=7, amount=40, glue=40, clip=40, vsize=60, human=3, melodic=6)
+kit(PS, "Sample Drill", ["Woo Kick", "Woo Snare", "Lo-Fi Clap", "Woo Hat", "Lo-Fi Open Hat", "Woo Slide 808", "Woo Rim", "Vinyl Scratch"], char=6, amount=55, glue=35, clip=35, vsize=35, human=3, melodic=6)
+kit(PS, "Bronx Hard", ["Woo Kick", "Woo Snare", "Distorted Clap", "Woo Hat", "Pedal Hat", "808 Boom Distorted", "Drill Woodblock", "Trash Crash"], char=7, amount=60, glue=45, clip=55, vsize=30, human=3, melodic=6)
+
+DR = "Drake Style"
+kit(DR, "6 God Muffle", ["OVO Kick", "OVO Rimshot", "OVO Snap", "OVO Hat", "OVO Open Hat", "OVO 808", "Toronto Rim", "Reverse Tail"], char=1, amount=30, glue=25, vsize=80, vmix=110, human=10, melodic=6)
+kit(DR, "Marvins Room", ["OVO Kick", "OVO Rimshot", "Heartbreak Clap", "OVO Hat", "OVO Open Hat", "OVO 808", "Toronto Rim", "Noise Sweep"], char=5, amount=50, glue=25, vsize=90, vmix=120, human=10, melodic=6)
+kit(DR, "Take Care Bounce", ["OVO Kick", "Velvet Snare", "OVO Snap", "OVO Hat", "OVO Open Hat", "OVO 808", "Glass Rim", "FM Bell"], char=1, amount=30, glue=30, vsize=75, human=8, melodic=6)
+kit(DR, "Views Winter", ["OVO Kick", "OVO Rimshot", "OVO Snap", "Silk Hat", "OVO Open Hat", "OVO 808", "Toronto Rim", "Reverse Tail"], char=7, amount=30, glue=30, vsize=85, human=8, melodic=6)
+kit(DR, "Soul Sample Drake", ["Soul Chop Kick", "OVO Rimshot", "Snap Big", "Dusty Hat", "Lo-Fi Open Hat", "OVO 808", "Rim Wood", "Ride"], char=2, amount=55, glue=35, vsize=60, human=15, melodic=6)
+kit(DR, "Honestly Dance", ["Deep House Kick", "OVO Rimshot", "OVO Snap", "House Hat", "House Open Hat", "Shaker Soft", "Toronto Rim", "Splash"], char=1, amount=25, glue=30, vsize=70, human=12)
+kit(DR, "Toronto Drill", ["Drill Kick", "Woo Snare", "OVO Snap", "Drill Hat", "OVO Open Hat", "OVO 808", "Toronto Rim", "Reverse Tail"], char=7, amount=35, glue=30, vsize=60, human=3, melodic=6)
+kit(DR, "Late Night Filter", ["OVO Kick", "OVO Rimshot", "OVO Snap", "OVO Hat", "OVO Open Hat", "OVO 808", "Toronto Rim", "Noise Sweep"], char=5, amount=70, glue=25, vsize=85, vmix=120, human=10, melodic=6, levels=[0, -1, -1, -3, -3, 0, -2, -2])
+
+KL = "Kendrick Lamar Style"
+kit(KL, "GNX Bounce", ["West Kick", "GNX Snare", "Ratchet Clap", "West Hat", "Trap Open Hat", "West Bounce 808", "Compton Snap", "Crash"], char=7, amount=40, glue=40, clip=40, vsize=35, human=4, melodic=6)
+kit(KL, "Ratchet Claps", ["West Kick", "Ratchet Clap", "Compton Snap", "West Hat", "Pedal Hat", "West Bounce 808", "Lowrider Cowbell", "Splash"], char=7, amount=35, glue=40, clip=40, vsize=30, human=4, melodic=6)
+kit(KL, "Not Like Us", ["West Kick", "Ratchet Clap", "Compton Snap", "West Hat", "Trap Open Hat", "West Bounce 808", "Rim High", "Crash"], char=7, amount=40, glue=45, clip=45, vsize=30, human=3, melodic=6)
+kit(KL, "Butterfly Jazz", ["Real Kick Dry", "TPAB Snare", "Finger Snap", "Real Hat Closed", "Real Hat Open", "Real Bongo", "Side Stick", "Real Ride"], char=2, amount=55, glue=30, vsize=55, human=30,
+    extras=real_extras("Real Kick Open", "Brush Snare", "Shaker Soft", "Real Ride Bell"))
+kit(KL, "DAMN Humble", ["Boom Bap Kick", "GNX Snare", "Snap Big", "West Hat", "Pedal Hat", "808 Boom Long", "Rim Wood", "Crash"], char=7, amount=45, glue=40, clip=40, vsize=40, human=8, melodic=6)
+kit(KL, "Good Kid City", ["West Kick", "Boom Bap Snare", "Compton Snap", "Dusty Hat", "Lo-Fi Open Hat", "West Bounce 808", "Lowrider Cowbell", "Ride"], char=4, amount=55, glue=35, vsize=45, human=12, melodic=6)
+kit(KL, "Mr Morale Room", ["Real Kick Open", "TPAB Snare", "Finger Snap", "Real Hat Closed", "Real Hat Open", "Real Conga", "Side Stick", "Real Crash"], char=1, amount=40, glue=30, vsize=70, human=25,
+    extras=real_extras("Real Kick Dry", "Real Snare Tight", "Shaker", "Real Ride"))
+kit(KL, "Westside Funk", ["West Kick", "Funk Snare", "Ratchet Clap", "Shuffle Hat", "Pedal Hat", "West Bounce 808", "Lowrider Cowbell", "Tambourine"], char=1, amount=45, glue=35, vsize=40, human=15, melodic=6)
+
+TC = "Tyler The Creator Style"
+kit(TC, "Igor Fuzz", ["Igor Kick", "Igor Snare", "Distorted Clap", "Golf Hat", "Golf Open Hat", "Chromakopia Tom", "Side Stick", "Golf Ride"], char=7, amount=60, glue=50, clip=55, vsize=40, human=12,
+    extras=real_extras("Real Kick Open", "Flower Boy Snare", "Real Bongo", "Real Crash"))
+kit(TC, "Flower Boy Garden", ["Real Kick Open", "Flower Boy Snare", "Finger Snap", "Golf Hat", "Golf Open Hat", "Real Conga", "Side Stick", "Golf Ride"], char=1, amount=40, glue=30, vsize=65, human=18,
+    extras=real_extras("Real Kick Dry", "Brush Snare", "Shaker Soft", "Real Ride Bell"))
+kit(TC, "Chromakopia March", ["Igor Kick", "Igor Snare", "Gospel Clap", "Golf Hat", "Golf Open Hat", "Chromakopia Tom", "Real Bongo", "Real Crash"], char=3, amount=70, glue=50, clip=50, vsize=50, human=12,
+    extras=real_extras("Real Kick Dry", "Real Snare Rimshot", "Tambourine", "Golf Ride"))
+kit(TC, "Call Me Funk", ["Real Kick Dry", "Real Snare Rimshot", "Loose Clap", "Golf Hat", "Golf Open Hat", "Real Conga", "Side Stick", "Golf Ride"], char=2, amount=55, glue=40, vsize=45, human=20,
+    extras=real_extras("Igor Kick", "Flower Boy Snare", "Tambourine Shake", "Real Crash"))
+kit(TC, "Wolf Gang Knock", ["Igor Kick", "Real Snare Fat", "Lo-Fi Clap", "Golf Hat", "Golf Open Hat", "Chromakopia Tom", "Side Stick", "China"], char=6, amount=70, glue=45, clip=45, vsize=35, human=15,
+    extras=real_extras("Real Kick Open", "Igor Snare", "Real Bongo", "Golf Ride"))
+kit(TC, "Cherry Bomb Blast", ["Igor Kick", "Igor Snare", "Distorted Clap", "Golf Hat", "Sizzle Hat", "Chromakopia Tom", "Distorted Cowbell", "Trash Crash"], char=7, amount=85, glue=55, clip=75, vsize=35, human=10,
+    extras=real_extras("Distorted Room Kick", "Scream Snare", "Real Bongo", "Real Crash"))
+kit(TC, "Soft Neo Soul", ["Real Kick Dry", "Flower Boy Snare", "Finger Snap", "Golf Hat", "Golf Open Hat", "Real Bongo", "Side Stick", "Golf Ride"], char=5, amount=50, glue=25, vsize=55, human=25,
+    extras=real_extras("Real Kick Open", "Dilla Ghost Snare", "Shaker Soft", "Real Ride Bell"))
+kit(TC, "Golf Wang Live", ["Real Kick Open", "Real Snare Tight", "Snap Big", "Golf Hat", "Golf Open Hat", "Chromakopia Tom", "Side Stick", "Golf Ride"], char=7, amount=40, glue=40, vsize=50, human=18,
+    extras=real_extras("Igor Kick", "Igor Snare", "Real Conga", "Real Crash"))
+
+KT = "Kaytranada Style"
+kit(KT, "99.9 Bounce", ["Kaytra Kick", "Kaytra Snare", "Kaytra Clap", "Kaytra Hat", "Kaytra Open Hat", "Kaytra Conga", "Rim High", "Shaker"], char=1, amount=35, glue=35, vsize=40, human=30)
+kit(KT, "Bubba Groove", ["Kaytra Kick", "Kaytra Clap", "Snap Tight", "Kaytra Hat", "Kaytra Open Hat", "Bubble Perc", "Rim Wood", "Shaker Soft"], char=7, amount=30, glue=35, vsize=35, human=30)
+kit(KT, "Montreal Swing", ["Kaytra Kick", "Kaytra Snare", "Kaytra Clap", "Shuffle Hat", "Kaytra Open Hat", "Kaytra Conga", "Bubble Perc", "Ride"], char=2, amount=55, glue=35, vsize=40, human=40)
+kit(KT, "Timeless Filter", ["Kaytra Kick", "Kaytra Snare", "Kaytra Clap", "Kaytra Hat", "Kaytra Open Hat", "Kaytra Conga", "Rim High", "Noise Sweep"], char=5, amount=55, glue=30, vsize=50, human=30)
+kit(KT, "Disco Funk Kay", ["House Kick", "Funk Snare", "Kaytra Clap", "Kaytra Hat", "Kaytra Open Hat", "Kaytra Conga", "Tambourine", "Ride"], char=4, amount=50, glue=35, vsize=45, human=30)
+kit(KT, "Afterhours Kay", ["Deep House Kick", "Kaytra Snare", "Kaytra Clap", "Kaytra Hat", "Kaytra Open Hat", "Bubble Perc", "Rim Wood", "Shaker Soft"], char=1, amount=30, glue=30, vsize=60, human=30)
+kit(KT, "R&B Kay", ["Kaytra Kick", "Velvet Snare", "Wet Snap", "Kaytra Hat", "Kaytra Open Hat", "Kaytra Conga", "Glass Rim", "Shaker"], char=7, amount=30, glue=30, vsize=55, human=25)
+kit(KT, "Dusty Kay", ["Kaytra Kick", "Kaytra Snare", "Kaytra Clap", "Kaytra Hat", "Kaytra Open Hat", "Kaytra Conga", "Rim High", "Shaker"], char=6, amount=75, glue=35, vsize=40, human=35)
+
+BB = "Burna Boy Style"
+kit(BB, "African Giant", ["Lagos Kick", "Lagos Rim Snare", "Lagos Clap", "Afro Shaker", "Pedal Hat", "Talking Conga", "Afro Bell", "Cabasa"], char=1, amount=30, glue=30, vsize=40, human=30)
+kit(BB, "Lagos Nights", ["Lagos Kick", "Lagos Rim Snare", "Lagos Clap", "Afro Shaker", "House Open Hat", "Talking Conga", "Afro Log", "Tambourine"], char=7, amount=30, glue=30, vsize=50, human=25, melodic=6)
+kit(BB, "Twice As Tall", ["Lagos Kick", "Reggaeton Snare", "Lagos Clap", "Afro Shaker", "Pedal Hat", "Talking Conga", "Afro Bell", "Splash"], char=7, amount=35, glue=35, vsize=40, human=25)
+kit(BB, "Afro Fusion", ["Lagos Kick", "Lagos Rim Snare", "Snap Tight", "Afro Shaker", "Pedal Hat", "Slap Conga", "Afro Bell", "Agogo High"], char=1, amount=30, glue=30, vsize=40, human=35)
+kit(BB, "Highlife Groove", ["Afro Kick", "Lagos Rim Snare", "Lagos Clap", "Maracas", "Pedal Hat", "Talking Conga", "Agogo Low", "Agogo High"], char=2, amount=50, glue=30, vsize=45, human=35)
+kit(BB, "Afro Swing Bounce", ["Lagos Kick", "Pop Snare", "Lagos Clap", "Afro Shaker", "House Open Hat", "Afro Log", "Afro Bell", "Shaker Soft"], char=7, amount=30, glue=35, vsize=45, human=25, melodic=6)
+kit(BB, "Fela Live", ["Real Kick Dry", "Real Snare Tight", "Lagos Clap", "Afro Shaker", "Real Hat Open", "Talking Conga", "Afro Bell", "Real Ride"], char=6, amount=60, glue=30, vsize=50, human=40,
+    extras=real_extras("Lagos Kick", "Lagos Rim Snare", "Slap Conga", "Real Crash"))
+kit(BB, "Wizkid Smooth", ["Lagos Kick", "Lagos Rim Snare", "Wet Snap", "Afro Shaker", "Silk Open Hat", "Talking Conga", "Glass Rim", "Shaker Soft"], char=1, amount=25, glue=30, vsize=60, human=25)
+
+BN = "Bad Bunny Style"
+kit(BN, "Dembow Classic", ["Dembow Kick", "Dembow Snare", "Perreo Clap", "Perreo Hat", "Pedal Hat", "Dembow Timbale", "Dembow Rim", "Guiro"], char=7, amount=30, glue=35, vsize=35, human=4)
+kit(BN, "Perreo Night", ["Dembow Kick", "Dembow Snare", "Perreo Clap", "Perreo Hat", "Trap Open Hat", "808 Boom Short", "Dembow Rim", "Siren Zap"], char=7, amount=35, glue=40, clip=40, vsize=40, human=4, melodic=6)
+kit(BN, "Trap Latino", ["Trap Kick", "Dembow Snare", "Trap Clap", "Perreo Hat", "Trap Open Hat", "808 Boom Long", "Dembow Rim", "Crash"], char=7, amount=40, glue=35, clip=40, vsize=40, human=3, melodic=6)
+kit(BN, "San Juan Summer", ["Dembow Kick", "Dembow Snare", "Perreo Clap", "Perreo Hat", "Pedal Hat", "Dembow Timbale", "Bongo", "Guiro"], char=1, amount=30, glue=30, vsize=45, human=8)
+kit(BN, "Old School Reggaeton", ["Reggaeton Kick", "Reggaeton Snare", "Perreo Clap", "Perreo Hat", "Pedal Hat", "Dembow Timbale", "Dembow Rim", "Guiro"], char=4, amount=60, glue=35, vsize=35, human=6)
+kit(BN, "Moscow Dembow", ["Dembow Kick", "Dembow Snare", "Distorted Clap", "Perreo Hat", "Sizzle Hat", "808 Boom Distorted", "Dembow Rim", "Laser Zap"], char=7, amount=55, glue=45, clip=55, vsize=35, human=3, melodic=6)
+kit(BN, "Bachata Room", ["Jazz Kick", "Dembow Rim", "Finger Snap", "Guiro", "Pedal Hat", "Bongo", "Rim Wood", "Real Ride"], char=1, amount=30, glue=25, vsize=55, human=20)
+kit(BN, "Cassette Perreo", ["Dembow Kick", "Dembow Snare", "Perreo Clap", "Perreo Hat", "Pedal Hat", "Dembow Timbale", "Dembow Rim", "Guiro"], char=5, amount=70, glue=35, vsize=40, human=6)
+
+TY = "Tyla Style"
+kit(TY, "Water Log", ["Piano Kick", "808 Snare Tight", "Piano Clap", "Piano Shaker", "Piano Open Hat", "Amapiano Log Drum", "Piano Woodblock", "Cabasa"], char=1, amount=30, glue=30, vsize=55, human=20, melodic=6)
+kit(TY, "Amapiano Deep", ["Piano Kick", "Lagos Rim Snare", "Piano Clap", "Piano Shaker", "Piano Open Hat", "Amapiano Log Drum", "Piano Woodblock", "Shaker Soft"], char=7, amount=30, glue=30, vsize=60, human=20, melodic=6)
+kit(TY, "Joburg Groove", ["Piano Kick", "808 Snare Tight", "Piano Clap", "Piano Hat", "Piano Open Hat", "Log Drum Short", "Piano Woodblock", "Cabasa"], char=1, amount=30, glue=35, vsize=50, human=20, melodic=6)
+kit(TY, "Private School", ["Piano Kick", "Brush Snare", "Finger Snap", "Piano Shaker", "Piano Open Hat", "Amapiano Log Drum", "FM Marimba", "Shaker Soft"], char=5, amount=40, glue=25, vsize=65, human=25, melodic=6)
+kit(TY, "Log Drum Heavy", ["Piano Kick", "808 Snare Tight", "Piano Clap", "Piano Shaker", "Piano Open Hat", "Log Drum Short", "Piano Woodblock", "Cabasa"], char=7, amount=40, glue=40, clip=40, vsize=50, human=15, melodic=6, levels=[0, 0, 0, 0, 0, 2, 0, 0])
+kit(TY, "Pop Piano", ["Pop Kick", "Pop Snare", "Piano Clap", "Piano Hat", "Piano Open Hat", "Amapiano Log Drum", "Glass Rim", "Splash"], char=7, amount=30, glue=35, vsize=55, human=12, melodic=6)
+kit(TY, "Sunset Piano", ["Piano Kick", "808 Snare Tight", "Heartbreak Clap", "Piano Shaker", "Piano Open Hat", "Amapiano Log Drum", "FM Bell", "Shaker Soft"], char=1, amount=30, glue=25, vsize=75, human=20, melodic=6)
+kit(TY, "Gqom Night", ["Afro Kick", "Industrial Snare", "Piano Clap", "Piano Hat", "Piano Open Hat", "Log Drum Short", "Piano Woodblock", "Timbale"], char=7, amount=45, glue=40, clip=40, vsize=45, human=12, melodic=6)
+
+ARTIST_TABS = ARTIST_TABS + (MB, PC, PS, DR, KL, TC, KT, BB, BN, TY)
 
 # every kit again through the other machines, so any genre can sound vintage or modern
 MACHINES = [("SP-1200", 3, 80), ("MPC60", 2, 80), ("Cassette", 5, 80), ("Vinyl", 6, 80), ("Modern", 7, 60), ("LinnDrum", 4, 70)]

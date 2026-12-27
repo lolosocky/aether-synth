@@ -30,7 +30,7 @@
 {
 "name": "Ana E",
 "cat": "Notes",
-"root": 64.042,
+"root": 64.092,
 "pitched": true,
 "loop": true
 },
@@ -163,7 +163,7 @@
 {
 "name": "Long Notes High",
 "cat": "Notes",
-"root": 68.392,
+"root": 68.492,
 "pitched": true,
 "loop": true
 },
@@ -415,7 +415,7 @@
 {
 "name": "Baritone Eb2",
 "cat": "Notes",
-"root": 39.092,
+"root": 39.192,
 "pitched": true,
 "loop": true
 },
@@ -534,7 +534,7 @@
 {
 "name": "Questions Inside",
 "cat": "Phrases",
-"root": 57.692,
+"root": 57.792,
 "pitched": true,
 "loop": false
 },
@@ -548,14 +548,14 @@
 {
 "name": "Hey (Sung)",
 "cat": "Phrases",
-"root": 58.992,
+"root": 58.892,
 "pitched": true,
 "loop": false
 },
 {
 "name": "Hey (Sung) 2",
 "cat": "Phrases",
-"root": 63.442,
+"root": 63.392,
 "pitched": true,
 "loop": false
 },
@@ -604,7 +604,7 @@
 {
 "name": "In The Corner",
 "cat": "Phrases",
-"root": 57.942,
+"root": 57.992,
 "pitched": true,
 "loop": false
 },
@@ -632,7 +632,7 @@
 {
 "name": "Mine",
 "cat": "Phrases",
-"root": 57.842,
+"root": 57.792,
 "pitched": true,
 "loop": false
 },
@@ -653,7 +653,7 @@
 {
 "name": "Doodle 2",
 "cat": "Phrases",
-"root": 58.392,
+"root": 58.292,
 "pitched": true,
 "loop": false
 },
@@ -681,7 +681,7 @@
 {
 "name": "Doodle 7",
 "cat": "Phrases",
-"root": 65.992,
+"root": 65.942,
 "pitched": true,
 "loop": false
 },
@@ -877,7 +877,7 @@
 {
 "name": "You And Me",
 "cat": "Phrases",
-"root": 63.492,
+"root": 63.392,
 "pitched": true,
 "loop": false
 },
@@ -954,7 +954,7 @@
 {
 "name": "Scat Fast 2",
 "cat": "Phrases",
-"root": 50.592,
+"root": 50.542,
 "pitched": true,
 "loop": false
 },
@@ -1248,7 +1248,7 @@
 {
 "name": "How Long Mid 1",
 "cat": "Stacks",
-"root": 61.992,
+"root": 62.092,
 "pitched": true,
 "loop": true
 },
@@ -1283,7 +1283,7 @@
 {
 "name": "How Long Mid 2c",
 "cat": "Stacks",
-"root": 61.692,
+"root": 60.792,
 "pitched": true,
 "loop": true
 },
@@ -1381,7 +1381,7 @@
 {
 "name": "Beatbox Harmonies 2",
 "cat": "Stacks",
-"root": 45.892,
+"root": 43.942,
 "pitched": true,
 "loop": true
 },
@@ -1416,7 +1416,7 @@
 {
 "name": "Big Hey Crowd",
 "cat": "Stacks",
-"root": 79.892,
+"root": 79.992,
 "pitched": true,
 "loop": true
 },
@@ -1465,14 +1465,14 @@
 {
 "name": "Chapel Choir 3",
 "cat": "Stacks",
-"root": 57.892,
+"root": 57.692,
 "pitched": true,
 "loop": true
 },
 {
 "name": "Chapel Choir 4",
 "cat": "Stacks",
-"root": 58.392,
+"root": 58.892,
 "pitched": true,
 "loop": true
 },
@@ -1507,14 +1507,14 @@
 {
 "name": "Orthodox Choir 1",
 "cat": "Stacks",
-"root": 68.592,
+"root": 62.392,
 "pitched": true,
 "loop": true
 },
 {
 "name": "Orthodox Choir 2",
 "cat": "Stacks",
-"root": 56.992,
+"root": 56.692,
 "pitched": true,
 "loop": true
 },
@@ -1535,7 +1535,7 @@
 {
 "name": "Women Choir 1",
 "cat": "Stacks",
-"root": 61.142,
+"root": 61.192,
 "pitched": true,
 "loop": true
 },
@@ -1619,7 +1619,7 @@
 {
 "name": "Fly Away Trio 2",
 "cat": "Stacks",
-"root": 44.392,
+"root": 44.742,
 "pitched": true,
 "loop": true
 },
@@ -1696,14 +1696,14 @@
 {
 "name": "Known Better Chorus 1",
 "cat": "Stacks",
-"root": 62.192,
+"root": 62.392,
 "pitched": true,
 "loop": true
 },
 {
 "name": "Known Better Chorus 2",
 "cat": "Stacks",
-"root": 58.992,
+"root": 59.092,
 "pitched": true,
 "loop": true
 },
@@ -1766,7 +1766,7 @@
 {
 "name": "Come On Everybody 1",
 "cat": "Stacks",
-"root": 51.092,
+"root": 52.042,
 "pitched": true,
 "loop": true
 },
@@ -2571,7 +2571,7 @@
 {
 "name": "Girlfriend Hum 4",
 "cat": "Hums",
-"root": 61.692,
+"root": 61.592,
 "pitched": true,
 "loop": false
 },
@@ -2585,7 +2585,7 @@
 {
 "name": "Folk Hum 2",
 "cat": "Hums",
-"root": 63.242,
+"root": 63.192,
 "pitched": true,
 "loop": false
 },
@@ -2606,7 +2606,7 @@
 {
 "name": "Soft Hum 1",
 "cat": "Hums",
-"root": 66.392,
+"root": 66.492,
 "pitched": true,
 "loop": false
 },
@@ -2655,7 +2655,7 @@
 {
 "name": "Lullaby Hum 6",
 "cat": "Hums",
-"root": 58.292,
+"root": 58.592,
 "pitched": true,
 "loop": false
 },

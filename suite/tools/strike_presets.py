@@ -406,6 +406,37 @@ S("Hat", "Piano Hat", 13, decay=45, tone=62, color=35, click=12)
 S("Open Hat", "Piano Open Hat", 14, decay=300, tone=60, color=40, send=20)
 S("Perc", "Piano Woodblock", 12, tune=-1, decay=70, color=35, click=25, send=30)
 
+# ---------------------------------------------------------------- drum packs (Dec 2026): more 808s, toms, cymbals and FX so every
+# one-drum pack has 16 different sounds
+S("808", "Tape 808", 4, decay=2200, pitch=6, pdecay=34, color=30, drive=20, click=15, dust=40)
+S("808", "Clean Sub 808", 4, tune=-2, decay=2600, pitch=2, pdecay=40, color=0, drive=0, click=5, tone=35)
+S("808", "Short Punch 808", 4, decay=600, pitch=12, pdecay=22, color=35, drive=25, click=40)
+S("808", "Grit 808", 4, decay=2000, pitch=8, pdecay=30, color=75, drive=65, click=20, dust=20)
+S("808", "Knock 808", 4, decay=1200, pitch=16, pdecay=20, color=45, drive=35, click=50)
+S("808", "Dark Long 808", 4, tune=-3, decay=3400, pitch=5, pdecay=45, color=20, drive=15, click=10, tone=30)
+S("808", "Bright 808", 4, tune=1, decay=1800, pitch=10, pdecay=28, color=60, drive=40, click=30, tone=70)
+S("808", "Growl 808", 4, tune=-1, decay=2400, pitch=11, pdecay=32, color=95, drive=80, click=25, tone=60)
+S("808", "Round 808", 4, decay=1600, pitch=4, pdecay=36, color=10, drive=5, click=12, tone=45)
+S("Tom", "Dusty Tom Low", TR, tune=-6, decay=700, pitch=2, pdecay=60, tone=40, snap=20, ndecay=40, color=50, click=25, drive=15, dust=55)
+S("Tom", "Dusty Tom High", TR, tune=5, decay=450, pitch=2, pdecay=45, tone=45, snap=20, ndecay=35, color=45, click=25, drive=15, dust=55)
+S("Tom", "Lo-Fi Tom", 17, tune=-1, decay=420, pitch=4, pdecay=50, snap=20, ndecay=50, color=55, click=20, drive=20, dust=50)
+S("Tom", "Trap Tom", 17, tune=2, decay=350, pitch=10, pdecay=40, snap=15, ndecay=40, color=35, click=35, drive=20)
+S("Tom", "Room Tom Low", TR, tune=-8, decay=1000, pitch=2, pdecay=80, tone=40, snap=25, ndecay=50, color=55, click=20, drive=5, send=35, dust=20)
+S("Tom", "Synth Tom Drop", 18, tune=-2, decay=600, pitch=18, pdecay=260, snap=20, ndecay=80, color=45, send=25)
+S("Cymbal", "Dusty Crash", RR, tune=-1, decay=3000, tone=50, snap=60, ndecay=500, color=15, click=20, dust=55)
+S("Cymbal", "Lo-Fi Ride", RR, tune=-1, decay=2400, tone=40, snap=20, ndecay=250, color=40, click=35, dust=60)
+S("Cymbal", "Real Splash", RR, tune=4, decay=1100, tone=70, snap=60, ndecay=400, color=10, click=25, dust=20)
+S("Cymbal", "Real China", RR, tune=-4, decay=2200, tone=60, snap=75, ndecay=600, color=5, click=30, drive=30, dust=20)
+S("Cymbal", "Sizzle Ride", RR, decay=3200, tone=65, snap=60, ndecay=900, color=30, click=35, dust=20)
+S("Cymbal", "Tape Crash", 15, decay=2000, tone=55, color=65, snap=55, ndecay=1500, dust=45)
+S("Cymbal", "Choked Crash", 15, decay=350, tone=68, color=70, snap=60, ndecay=300)
+S("FX", "Glitch Zap", 23, tune=18, decay=60, pitch=30, pdecay=10, color=80, drive=40)
+S("FX", "Impact Boom", 4, tune=-5, decay=2500, pitch=24, pdecay=60, color=60, drive=50, click=60, send=50)
+S("FX", "Noise Wash", 24, decay=1600, pitch=0, pdecay=900, tone=55, color=40, send=40)
+S("FX", "Tape Hit", 24, decay=300, pitch=6, pdecay=80, tone=40, color=70, drive=40, dust=60)
+S("FX", "Air Swish", 24, decay=500, pitch=18, pdecay=200, tone=80, color=10, send=45)
+S("FX", "Sub Drop", 4, tune=-7, decay=1800, pitch=36, pdecay=500, color=10, click=5)
+
 SOUND_BY_NAME = {n: (c, d) for c, n, d in SOUNDS}
 
 # ---------------------------------------------------------------- kits
@@ -484,7 +515,7 @@ def extra_pads(pads, char):
 _TOM_TUNE = {('909 Tom High', 13): -3, ('Acoustic Tom Rack', 14): 4}
 
 
-def kit(cat, name, pads, char=0, amount=60, glue=20, clip=20, vmix=100, vsize=35, human=15, width=100, vol=0, melodic=0, levels=None, tunes=None, extras=None):
+def kit(cat, name, pads, char=0, amount=60, glue=20, clip=20, vmix=100, vsize=35, human=15, width=100, vol=0, melodic=0, levels=None, tunes=None, extras=None, chokes=None):
     vals = dict(character=char, amount=amount, glue=glue, clip=clip, vmix=vmix, vsize=vsize, humanize=human, width=width, volume=vol, melodic=melodic)
     assert len(pads) == 8, name
     pads = list(pads) + (list(extras) if extras else extra_pads(pads, char))
@@ -493,7 +524,7 @@ def kit(cat, name, pads, char=0, amount=60, glue=20, clip=20, vmix=100, vsize=35
         c, d = SOUND_BY_NAME[sname]
         for k, v in d.items(): vals[f"p{i+1}{k}"] = v
         vals[f"p{i+1}note"] = NOTES[i]
-        vals[f"p{i+1}choke"] = 1 if i in (3, 4, 10) else 0
+        vals[f"p{i+1}choke"] = chokes[i] if chokes is not None else (1 if i in (3, 4, 10) else 0)
         vals[f"p{i+1}sound"] = sname
         if (sname, i + 1) in _TOM_TUNE: vals[f"p{i+1}tune"] = vals.get(f"p{i+1}tune", 0) + _TOM_TUNE[(sname, i + 1)]
         if levels and i < len(levels) and levels[i]: vals[f"p{i+1}level"] = vals.get(f"p{i+1}level", 0) + levels[i]
@@ -901,10 +932,205 @@ kit(TY, "Gqom Night", ["Afro Kick", "Industrial Snare", "Piano Clap", "Piano Hat
 
 ARTIST_TABS = ARTIST_TABS + (MB, PC, PS, DR, KL, TC, KT, BB, BN, TY)
 
+# ---------------------------------------------------------------- drum packs: one drum, 16 different versions of it on the pads
+# Each tab is one kind of drum; each kit fills all 16 pads with a different sound of that drum. A kit names its anchor sounds,
+# then fills the rest from the tab's pool (rotated per kit so the kits differ), optionally ordered by a sound control
+# (darkest to brightest, shortest to longest, lowest to highest), so the pads read like a range.
+def _pool(*cats, extra=(), without=()):
+    return [n for c, n, d in SOUNDS if c in cats and n not in without] + [n for n in extra if n not in without]
+
+
+def _sv(n, k, dflt=0):
+    return SOUND_BY_NAME[n][1].get(k, dflt)
+
+
+def pack(tab, name, pool, picks=(), rot=0, order=None, reverse=False, choke=0, **kw):
+    pads = []
+    for p in picks:
+        assert p in SOUND_BY_NAME, p
+        if p not in pads: pads.append(p)
+    rest = pool[rot % len(pool):] + pool[:rot % len(pool)]
+    for p in rest:
+        if len(pads) >= 16: break
+        if p not in pads: pads.append(p)
+    assert len(pads) == 16, (tab, name, len(pads))
+    if order: pads.sort(key=order, reverse=reverse)
+    kit(tab, name, pads[:8], extras=pads[8:], chokes=[choke] * 16, **kw)
+
+
+_pitch = lambda n: _sv(n, 'tune') - (_sv(n, 'decay', 400) > 800) * 0.5   # low to high
+
+
+KP = "Kick Pack"
+_k = _pool("Kick")
+pack(KP, "Boom Bap Kicks", _k, ["Boom Bap Kick", "Dusty Kick", "Knock Kick", "Crate Kick", "Soul Chop Kick", "Dilla Knock Kick", "Pete Rock SP Kick", "Alc Dust Kick",
+     "Madlib Crunch Kick", "9th Soul Kick", "Apollo Brick Kick", "Knx Tape Kick", "Lo-Fi Kick", "Funk Kick", "Jazz Kick", "Real Kick Dry"], char=3, amount=70, human=25)
+pack(KP, "Trap Kicks", _k, ["Trap Kick", "Rage Kick", "Drill Kick", "ATL Kick", "Metro Kick", "Vamp Kick", "Woo Kick", "OVO Kick", "Astro Kick", "Heartbreak Kick",
+     "Phonk Kick", "Hyperpop Kick", "Distorted Room Kick", "808 Kick Short", "808 Kick Tight", "Grime Kick"], char=7, amount=40, glue=30)
+pack(KP, "808 & 909 Kicks", _k, ["808 Kick Classic", "808 Kick Long", "808 Kick Short", "808 Kick Tight", "808 Kick Saturated", "808 Kick Deep", "808 Kick High",
+     "909 Kick Classic", "909 Kick Hard", "909 Kick Long", "909 Kick Punchy", "909 Kick Techno", "909 Kick Soft", "Electro Kick", "Minimal Kick", "Piano Kick"], char=1, amount=35)
+pack(KP, "Live Kicks", _k, ["Real Kick Dry", "Real Kick Open", "Acoustic Kick Dry", "Acoustic Kick Open", "Funk Kick", "Jazz Kick", "Rock Kick", "Silk Kick",
+     "Igor Kick", "West Kick", "Kaytra Kick", "Lagos Kick", "Knx Tape Kick", "9th Soul Kick", "Dilla Knock Kick", "Crate Kick"], char=6, amount=55, human=25)
+pack(KP, "Club Kicks", _k, ["House Kick", "Deep House Kick", "Afro Kick", "Jersey Kick", "EDM Kick", "Hardstyle Kick", "Techno Rumble Kick", "Industrial Kick",
+     "Reggaeton Kick", "Dembow Kick", "Synthwave Kick", "Pop Kick", "Kaytra Kick", "Lagos Kick", "Piano Kick", "909 Kick Punchy"], char=7, amount=35)
+pack(KP, "Soft to Hard Kicks", _k, ["Jazz Kick", "909 Kick Soft", "Silk Kick", "Deep House Kick", "Real Kick Open", "Acoustic Kick Dry", "Boom Bap Kick", "Pop Kick",
+     "Trap Kick", "Knock Kick", "909 Kick Hard", "Rage Kick", "Phonk Kick", "Industrial Kick", "Hardstyle Kick", "Distorted Room Kick"],
+     order=lambda n: _sv(n, 'drive') + _sv(n, 'click') * 0.5, char=0, amount=30)
+pack(KP, "Low to High Kicks", _k, rot=9, order=lambda n: _sv(n, 'tune') + _sv(n, 'pitch') * 0.1 - _sv(n, 'decay', 400) * 0.002, char=1, amount=30)
+pack(KP, "Tape Kicks", _k, rot=33, char=5, amount=85, human=30, glue=35)
+
+EP = "808 Pack"
+_8 = _pool("808")
+pack(EP, "Clean 808s", _8, ["Clean Sub 808", "Round 808", "OVO 808", "Sub Boom", "808 Boom Long", "Glide 808", "Haze 808 Sub", "Dark Long 808"], order=lambda n: _sv(n, 'color') + _sv(n, 'drive'),
+     char=0, amount=20, choke=1)
+pack(EP, "Dirty 808s", _8, ["Growl 808", "Vamp 808", "Rage 808 Boom", "Grit 808", "Astro 808", "808 Boom Distorted", "Metro 808", "Woo Slide 808"],
+     order=lambda n: _sv(n, 'drive'), char=7, amount=50, clip=45, choke=1)
+pack(EP, "Short to Long 808s", _8, order=lambda n: _sv(n, 'decay', 400), char=1, amount=30, choke=1)
+pack(EP, "Knock 808s", _8, ["Knock 808", "Short Punch 808", "808 Boom Punch", "West Bounce 808", "ATL 808", "Bright 808", "808 Boom Short"], rot=5,
+     order=lambda n: -_sv(n, 'click'), char=7, amount=40, glue=35, choke=1)
+pack(EP, "Tape 808s", _8, ["Tape 808", "Haze 808 Sub", "Round 808", "Grit 808"], rot=10, char=5, amount=80, choke=1)
+pack(EP, "Vinyl 808s", _8, ["Tape 808", "Dark Long 808", "808 Boom Long", "Glide 808"], rot=3, char=6, amount=75, choke=1)
+pack(EP, "Artist 808s", _8, ["Metro 808", "Vamp 808", "Woo Slide 808", "OVO 808", "West Bounce 808", "ATL 808", "Astro 808", "Haze 808 Sub"], rot=12, char=7, amount=35, choke=1)
+pack(EP, "Dark to Bright 808s", _8, order=lambda n: _sv(n, 'tone', 50) + _sv(n, 'color') * 0.3, char=1, amount=35, choke=1)
+
+SP_ = "Snare Pack"
+_s = _pool("Snare")
+pack(SP_, "Boom Bap Snares", _s, ["Boom Bap Snare", "Dusty Snare", "Lo-Fi Snare", "Concrete Snare", "Cold Crack Snare", "Pyrex Snare", "Thin Crunch Snare", "Library Snare",
+     "Dilla Loose Snare", "Dilla Ghost Snare", "Pete Rock Crack Snare", "Alc Thud Snare", "Madlib Crunch Snare", "9th Hard Snare", "Apollo Thick Snare", "Knx Soft Snare"], char=3, amount=70, human=25)
+pack(SP_, "Trap Snares", _s, ["Trap Snare", "Drill Snare", "Rage Snare", "Clap Snare", "Hyperpop Snare", "Phonk Snare", "ATL Snare", "Astro Snare", "Scream Snare",
+     "Metro Snare", "Vamp Snare", "Woo Snare", "OVO Rimshot", "GNX Snare", "Velvet Snare", "Jersey Snare"], char=7, amount=40, glue=30)
+pack(SP_, "Machine Snares", _s, ["808 Snare Classic", "808 Snare Snappy", "808 Snare Tight", "808 Snare Low", "909 Snare Classic", "909 Snare Bright", "909 Snare Fat",
+     "909 Snare Short", "Electro Snare", "Synthwave Snare", "Gated Snare", "Linn Snare Hard", "Garage Snare", "Industrial Snare", "Reggaeton Snare", "Dembow Snare"], char=1, amount=35)
+pack(SP_, "Live Snares", _s, ["Real Snare Tight", "Real Snare Fat", "Real Snare Rimshot", "Acoustic Snare Tight", "Acoustic Snare Fat", "Funk Snare", "Piccolo Snare",
+     "Brush Snare", "Rock Snare", "Rimshot Snare", "TPAB Snare", "Igor Snare", "Flower Boy Snare", "Kaytra Snare", "Lagos Rim Snare", "Velvet Snare"], char=6, amount=50, human=25)
+pack(SP_, "Fat to Crack Snares", _s, ["Acoustic Snare Fat", "Apollo Thick Snare", "Alc Thud Snare", "909 Snare Fat", "Real Snare Fat", "808 Snare Low", "Knx Soft Snare", "Boom Bap Snare",
+     "Funk Snare", "Trap Snare", "Pete Rock Crack Snare", "Cold Crack Snare", "Piccolo Snare", "909 Snare Bright", "Real Snare Rimshot", "Drill Snare"],
+     order=lambda n: _sv(n, 'tune') + _sv(n, 'tone', 50) * 0.1, char=0, amount=30)
+pack(SP_, "Dark Snares", _s, rot=0, order=lambda n: _sv(n, 'tone', 50) - _sv(n, 'dust') * 0.3, char=5, amount=75, human=20)
+pack(SP_, "Bright Snares", _s, rot=0, order=lambda n: -_sv(n, 'tone', 50) - _sv(n, 'click') * 0.3, char=7, amount=35)
+pack(SP_, "Vinyl Snares", _s, rot=37, char=6, amount=85, human=30)
+
+CP = "Clap Pack"
+_c = _pool("Clap")
+pack(CP, "Trap Claps", _c, ["Trap Clap", "Tight Clap", "ATL Clap", "Metro Clap", "Vamp Clap", "Ratchet Clap", "Distorted Clap", "Heartbreak Clap", "Haze Clap",
+     "808 Clap", "Jersey Clap", "Perreo Clap", "Big Room Clap", "Hall Clap", "OVO Snap", "Compton Snap"], char=7, amount=40, glue=30)
+pack(CP, "Snaps", _c, ["Finger Snap", "Snap Tight", "Snap Big", "Snap Low", "Basement Snap", "Mobsta Snap", "Flygod Snap", "Wet Snap", "OVO Snap", "Compton Snap"],
+     rot=4, char=0, amount=30)
+pack(CP, "Dusty Claps", _c, ["Lo-Fi Clap", "Loose Clap", "Dilla Clap", "9th Clap Layer", "Butcher Clap", "Basement Snap", "Mobsta Snap", "Flygod Snap", "Gospel Clap",
+     "Snap Big", "Snap Low", "Haze Clap", "Wet Snap", "Finger Snap", "Hall Clap", "Kaytra Clap"], char=3, amount=75, human=25)
+pack(CP, "Machine Claps", _c, ["808 Clap", "909 Clap", "Big Room Clap", "Tight Clap", "Jersey Clap", "Kaytra Clap", "Lagos Clap", "Piano Clap", "Perreo Clap", "Gospel Clap"],
+     rot=10, char=1, amount=35)
+pack(CP, "Short to Long Claps", _c, rot=8, order=lambda n: _sv(n, 'decay', 400) + _sv(n, 'send') * 5, char=0, amount=30)
+pack(CP, "Big Room Claps", _c, ["Hall Clap", "Big Room Clap", "Gospel Clap", "Wet Snap", "Haze Clap", "Piano Clap", "Lagos Clap", "Heartbreak Clap"], rot=16,
+     char=7, amount=30, vsize=60)
+pack(CP, "Tape Claps", _c, rot=20, char=5, amount=85, human=30)
+pack(CP, "Vinyl Claps", _c, rot=27, char=6, amount=85, human=30)
+
+HP = "Hat Pack"
+_h = _pool("Hat")
+pack(HP, "Trap Hats", _h, ["Trap Hat", "Drill Hat", "Tight Hat", "Rage Hat", "ATL Hat", "Metro Hat", "Vamp Hat", "Woo Hat", "OVO Hat", "West Hat", "Perreo Hat",
+     "Pyrex Hat", "Astro Hat", "Winter Hat", "808 Hat Closed", "Metallic Hat"], char=7, amount=40)
+pack(HP, "Boom Bap Hats", _h, ["Dusty Hat", "Lo-Fi Hat", "Shuffle Hat", "Rust Hat", "Loose Hat", "Dilla Hat", "Pete Rock Hat", "Alc Hat", "Madlib Hat", "9th Hat",
+     "Apollo Hat", "Knx Hat", "Real Hat Closed", "Silk Hat", "Noise Hat", "Golf Hat"], char=3, amount=70, human=25)
+pack(HP, "Machine Hats", _h, ["808 Hat Closed", "909 Hat Closed", "Metallic Hat", "Noise Hat", "House Hat", "Tight Hat", "Kaytra Hat", "Piano Hat", "Perreo Hat",
+     "Trap Hat", "Drill Hat", "Rage Hat", "Shuffle Hat", "Winter Hat", "Pyrex Hat", "Silk Hat"], char=1, amount=35)
+pack(HP, "Live Hats", _h, ["Real Hat Closed", "Golf Hat", "Silk Hat", "Loose Hat", "Shuffle Hat", "Dilla Hat", "Pete Rock Hat", "9th Hat", "Knx Hat", "Alc Hat",
+     "Kaytra Hat", "Apollo Hat", "Madlib Hat", "House Hat", "Rust Hat", "Winter Hat"], char=6, amount=50, human=30)
+pack(HP, "Dark to Bright Hats", _h, rot=0, order=lambda n: _sv(n, 'tone', 50) - _sv(n, 'dust') * 0.2, char=0, amount=30)
+pack(HP, "Tight to Loose Hats", _h, rot=18, order=lambda n: _sv(n, 'decay', 400), char=1, amount=30)
+pack(HP, "Tape Hats", _h, rot=10, char=5, amount=85, human=30)
+pack(HP, "Dance Hats", _h, ["House Hat", "909 Hat Closed", "Kaytra Hat", "Piano Hat", "Perreo Hat", "Shuffle Hat", "Tight Hat", "Noise Hat", "Metallic Hat", "808 Hat Closed",
+     "Silk Hat", "Golf Hat", "West Hat", "OVO Hat", "Woo Hat", "Real Hat Closed"], char=7, amount=30, human=15)
+
+OP = "Open Hat Pack"
+_o = _pool("Open Hat")
+pack(OP, "Trap Open Hats", _o, ["Trap Open Hat", "808 Open Hat", "ATL Open Hat", "Metro Open Hat", "OVO Open Hat", "Sizzle Hat", "Long Open Hat", "Haze Open Hat"], rot=0,
+     char=7, amount=40)
+pack(OP, "Boom Bap Open Hats", _o, ["Lo-Fi Open Hat", "Rust Open Hat", "Library Open Hat", "Dilla Open Hat", "Pete Rock Open Hat", "Alc Open Hat", "Madlib Open Hat",
+     "9th Open Hat", "Apollo Open Hat", "Knx Open Hat", "Real Hat Open", "Real Hat Pedal", "Silk Open Hat", "Pedal Hat", "Golf Open Hat", "Haze Open Hat"], char=3, amount=70, human=25)
+pack(OP, "Machine Open Hats", _o, ["808 Open Hat", "909 Open Hat", "House Open Hat", "Sizzle Hat", "Long Open Hat", "Pedal Hat", "Kaytra Open Hat", "Piano Open Hat"], rot=4,
+     char=1, amount=35)
+pack(OP, "Live Open Hats", _o, ["Real Hat Open", "Real Hat Pedal", "Golf Open Hat", "Silk Open Hat", "Pedal Hat", "Kaytra Open Hat", "Dilla Open Hat", "9th Open Hat"], rot=12,
+     char=6, amount=50, human=30)
+pack(OP, "Short to Long Open Hats", _o, rot=6, order=lambda n: _sv(n, 'decay', 400), char=0, amount=30)
+pack(OP, "Dark to Bright Open Hats", _o, rot=14, order=lambda n: _sv(n, 'tone', 50) - _sv(n, 'dust') * 0.2, char=1, amount=30)
+pack(OP, "Tape Open Hats", _o, rot=20, char=5, amount=85, human=30)
+pack(OP, "Dance Open Hats", _o, ["House Open Hat", "909 Open Hat", "Kaytra Open Hat", "Piano Open Hat", "Sizzle Hat", "Pedal Hat", "Long Open Hat", "OVO Open Hat"], rot=9,
+     char=7, amount=30)
+
+PP = "Perc Pack"
+_RIMS = ("808 Rim", "Rim Wood", "Rim High", "808 Clave", "Woodblock", "FM Woodblock", "Gutter Rim", "Cave Rim", "Glass Rim", "Tape Rim", "ATL Rim", "Triplet Knock",
+         "Side Stick", "Dilla Side Stick", "Mecca Rim", "Alc Side Stick", "Knx Rim", "Woo Rim", "Drill Woodblock", "Toronto Rim", "Dembow Rim", "Piano Woodblock")
+_p = _pool("Perc", without=_RIMS)
+pack(PP, "Hand Drums", _p, ["Conga Low", "Conga High", "Slap Conga", "Real Conga", "Madlib Conga", "Kaytra Conga", "Talking Conga", "Bongo", "Dusty Bongo", "Real Bongo",
+     "Madlib Bongo", "Timbale", "Dembow Timbale", "Afro Log", "FM Log Drum", "Log Drum Short"], order=_pitch, char=6, amount=50, human=30)
+pack(PP, "Shakers & Tambs", _p, ["Shaker", "Shaker Soft", "Maracas", "Cabasa", "Dilla Shaker", "Afro Shaker", "Piano Shaker", "Tambourine", "Tambourine Shake",
+     "Pete Rock Tambourine", "Guiro", "Bubble Perc", "Bounce Perc", "Agogo High", "Afro Bell", "808 Cowbell"], char=0, amount=30, human=25)
+pack(PP, "Bells & Metals", _p, ["808 Cowbell", "Phonk Cowbell", "Distorted Cowbell", "Lowrider Cowbell", "Agogo High", "Agogo Low", "Afro Bell", "FM Bell", "FM Metal",
+     "FM Marimba", "FM Pluck", "Bubble Perc", "Bounce Perc", "Amapiano Log Drum", "Log Drum Short", "Tambourine"], order=_pitch, char=1, amount=35)
+pack(PP, "Afro & Latin Perc", _p, ["Talking Conga", "Afro Shaker", "Afro Bell", "Afro Log", "Kaytra Conga", "Dembow Timbale", "Guiro", "Conga Low", "Conga High",
+     "Slap Conga", "Bongo", "Timbale", "Agogo High", "Agogo Low", "Cabasa", "Maracas"], char=7, amount=30, human=30)
+pack(PP, "Amapiano Logs", _p, ["Amapiano Log Drum", "Log Drum Short", "FM Log Drum", "Afro Log", "FM Marimba", "FM Pluck", "Piano Shaker", "Afro Shaker", "Bubble Perc",
+     "Kaytra Conga", "Talking Conga", "FM Bell", "Afro Bell", "Agogo High", "Cabasa", "Shaker Soft"], char=7, amount=35, human=15)
+pack(PP, "Dusty Perc", _p, ["Dusty Bongo", "Madlib Bongo", "Madlib Conga", "Dilla Shaker", "Pete Rock Tambourine", "Real Conga", "Real Bongo", "Conga Low", "Tambourine",
+     "Shaker Soft", "Cabasa", "Timbale", "Agogo Low", "808 Cowbell", "Guiro", "Maracas"], char=3, amount=75, human=30)
+pack(PP, "Trap Perc", _p, ["Phonk Cowbell", "Distorted Cowbell", "808 Cowbell", "Lowrider Cowbell", "Bounce Perc", "Bubble Perc", "FM Bell", "FM Metal", "FM Pluck",
+     "Agogo Low", "Agogo High", "Shaker", "Tambourine Shake", "FM Marimba", "Slap Conga", "Afro Bell"], char=7, amount=45, glue=30)
+pack(PP, "Low to High Perc", _p, rot=7, order=_pitch, char=1, amount=30)
+
+RP = "Rim Pack"
+_r = list(_RIMS) + ["Rimshot Snare", "Real Snare Rimshot", "OVO Rimshot", "Lagos Rim Snare", "Finger Snap", "Snap Tight"]
+pack(RP, "Rims & Sticks", _r, ["808 Rim", "Rim Wood", "Rim High", "Side Stick", "Dilla Side Stick", "Alc Side Stick", "Gutter Rim", "Cave Rim", "Glass Rim", "Tape Rim",
+     "Mecca Rim", "Knx Rim", "Toronto Rim", "Woo Rim", "ATL Rim", "Dembow Rim"], char=0, amount=30)
+pack(RP, "Woodblocks & Claves", _r, ["808 Clave", "Woodblock", "FM Woodblock", "Drill Woodblock", "Piano Woodblock", "Triplet Knock"], rot=0, order=_pitch, char=1, amount=35)
+pack(RP, "Boom Bap Rims", _r, ["Rim Wood", "Side Stick", "Dilla Side Stick", "Alc Side Stick", "Mecca Rim", "Knx Rim", "Tape Rim", "Gutter Rim", "Cave Rim", "Rimshot Snare",
+     "Real Snare Rimshot", "Woodblock", "808 Clave", "Glass Rim", "Rim High", "808 Rim"], char=3, amount=75, human=25)
+pack(RP, "Trap Rims", _r, ["ATL Rim", "Triplet Knock", "Woo Rim", "Drill Woodblock", "Toronto Rim", "Rim High", "808 Rim", "Glass Rim", "OVO Rimshot", "808 Clave",
+     "FM Woodblock", "Dembow Rim", "Cave Rim", "Tape Rim", "Gutter Rim", "Rim Wood"], char=7, amount=40)
+pack(RP, "Rimshots", _r, ["Rimshot Snare", "Real Snare Rimshot", "OVO Rimshot", "Lagos Rim Snare", "Side Stick", "Dilla Side Stick", "Alc Side Stick", "Rim High"], rot=8, char=6, amount=55)
+pack(RP, "Low to High Rims", _r, rot=3, order=_pitch, char=0, amount=30)
+pack(RP, "Tape Rims", _r, rot=11, char=5, amount=85, human=30)
+pack(RP, "Dance Rims", _r, ["Dembow Rim", "Piano Woodblock", "808 Clave", "Rim High", "Woodblock", "FM Woodblock", "808 Rim", "Toronto Rim"], rot=14, char=7, amount=30)
+
+TP = "Tom Pack"
+_t = _pool("Tom")
+pack(TP, "Live Toms", _t, ["Real Tom Floor", "Room Tom Low", "Real Tom Rack", "Real Tom High", "Acoustic Tom Floor", "Acoustic Tom Rack", "Dusty Tom Low", "Dusty Tom High",
+     "Chromakopia Tom", "Taiko Tom", "Villain Tom", "Lo-Fi Tom"], rot=0, order=_pitch, char=6, amount=50, human=25, vsize=45)
+pack(TP, "Machine Toms", _t, ["808 Tom Low", "808 Tom Mid", "808 Tom High", "909 Tom Low", "909 Tom High", "Simmons Tom Low", "Simmons Tom Mid", "Simmons Tom High",
+     "Electro Tom", "Synth Tom Drop", "Trap Tom", "Lo-Fi Tom"], rot=0, order=_pitch, char=1, amount=35)
+pack(TP, "Boom Bap Toms", _t, ["Dusty Tom Low", "Dusty Tom High", "Lo-Fi Tom", "Acoustic Tom Floor", "Acoustic Tom Rack", "Real Tom Floor", "Real Tom Rack", "Real Tom High"],
+     rot=4, order=_pitch, char=3, amount=75, human=25)
+pack(TP, "Big Toms", _t, ["Taiko Tom", "Orchestra Hit Tom", "Room Tom Low", "Villain Tom", "Chromakopia Tom", "Real Tom Floor", "Simmons Tom Low", "Acoustic Tom Floor"],
+     rot=8, order=_pitch, char=7, amount=40, vsize=70)
+pack(TP, "Trap Toms", _t, ["Trap Tom", "808 Tom Low", "808 Tom Mid", "808 Tom High", "Villain Tom", "Orchestra Hit Tom", "Taiko Tom", "Electro Tom"], rot=12,
+     order=_pitch, char=7, amount=40, glue=30)
+pack(TP, "80s Toms", _t, ["Simmons Tom Low", "Simmons Tom Mid", "Simmons Tom High", "Synth Tom Drop", "Electro Tom", "909 Tom Low", "909 Tom High"], rot=16,
+     order=_pitch, char=4, amount=60, vsize=60)
+pack(TP, "Low to High Toms", _t, rot=2, order=_pitch, char=0, amount=30)
+pack(TP, "Tape Toms", _t, rot=20, order=_pitch, char=5, amount=85, human=30)
+
+XP = "Cymbal & FX Pack"
+_cy = _pool("Cymbal")
+_fx = _pool("FX")
+pack(XP, "Crashes & Rides", _cy, rot=0, char=0, amount=30)
+pack(XP, "Live Cymbals", _cy, ["Real Ride", "Real Ride Bell", "Real Crash", "Real Splash", "Real China", "Sizzle Ride", "Dusty Crash", "Lo-Fi Ride", "Alc Dark Ride", "Golf Ride"],
+     rot=4, char=6, amount=55, human=20)
+pack(XP, "Dusty Cymbals", _cy, ["Dusty Crash", "Lo-Fi Ride", "Tape Crash", "Alc Dark Ride", "Dark Ride", "Real Ride", "Ride Bell", "Real Crash"], rot=8, char=3, amount=75)
+pack(XP, "Short Cymbals", _cy, rot=10, order=lambda n: _sv(n, 'decay', 400), char=1, amount=35)
+pack(XP, "Trap FX", _fx + _cy, ["Laser Zap", "Pew", "Electro Zap", "Vamp Laser", "Glitch Zap", "Siren Zap", "Drop Zap", "Sub Drop", "Impact Boom", "Dark Riser",
+     "Vinyl Scratch", "Noise Burst", "Trash Crash", "China", "Crash", "Choked Crash"], char=7, amount=40)
+pack(XP, "Transitions", _fx + _cy, ["Noise Sweep", "Noise Wash", "Dark Riser", "Reverse Tail", "White Crash", "Air Swish", "Impact Boom", "Sub Drop", "Drop Zap",
+     "Crash", "Real Crash", "Tape Crash", "Dusty Crash", "Splash", "Real Splash", "Choked Crash"], char=0, amount=30, vsize=60)
+pack(XP, "Tape FX", _fx + _cy, ["Tape Hit", "Vinyl Scratch", "Reverse Tail", "Noise Burst", "Noise Wash", "Glitch Zap", "Air Swish", "Dark Riser", "Sub Drop",
+     "Tape Crash", "Dusty Crash", "Lo-Fi Ride", "Alc Dark Ride", "Dark Ride", "Real Crash", "Ride Bell"], char=5, amount=85)
+pack(XP, "All FX", _fx + _cy, rot=0, char=1, amount=35)
+
+PACK_TABS = (KP, EP, SP_, CP, HP, OP, PP, RP, TP, XP)
+
 # every kit again through the other machines, so any genre can sound vintage or modern
 MACHINES = [("SP-1200", 3, 80), ("MPC60", 2, 80), ("Cassette", 5, 80), ("Vinyl", 6, 80), ("Modern", 7, 60), ("LinnDrum", 4, 70)]
 for cat, name, vals in list(STRIKE):
-    if cat in ("Melodic",) + ARTIST_TABS: continue
+    if cat in ("Melodic",) + ARTIST_TABS + PACK_TABS: continue
     for mname, mchar, mamt in MACHINES:
         if cat in ("Vintage",) and mname in ("Modern",): continue
         if cat in ("Trap", "Electronic", "Techno") and mname in ("LinnDrum",): continue
